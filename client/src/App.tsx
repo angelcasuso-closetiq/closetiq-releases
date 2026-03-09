@@ -5,11 +5,21 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 
+// Pages
+import WardrobePage from "@/pages/wardrobe";
+import AddClothingPage from "@/pages/add-clothing";
+import OutfitsPage from "@/pages/outfits";
+import CreateOutfitPage from "@/pages/create-outfit";
+import AssistantPage from "@/pages/assistant";
+
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
+      <Route path="/" component={WardrobePage} />
+      <Route path="/add" component={AddClothingPage} />
+      <Route path="/outfits" component={OutfitsPage} />
+      <Route path="/outfits/new" component={CreateOutfitPage} />
+      <Route path="/assistant" component={AssistantPage} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
@@ -20,8 +30,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <div className="bg-muted min-h-screen">
+          <Router />
+        </div>
         <Toaster />
-        <Router />
       </TooltipProvider>
     </QueryClientProvider>
   );

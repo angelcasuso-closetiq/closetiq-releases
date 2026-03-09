@@ -1,0 +1,132 @@
+import { z } from "zod";
+import { insertClothingSchema, insertOutfitSchema, clothes, outfits } from "./schema";
+
+export const errorSchemas = {
+  validation: z.object({
+    message: z.string(),
+    field: z.string().optional(),
+  }),
+  notFound: z.object({
+    message: z.string(),
+  }),
+  internal: z.object({
+    message: z.string(),
+  }),
+};
+
+export const api = {
+  clothes: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/clothes' as const,
+      responses: {
+        200: z.array(z.custom<typeof clothes.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/clothes' as const,
+      input: insertClothingSchema,
+      responses: {
+        201: z.custom<typeof clothes.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/clothes/:id' as const,
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    }
+  },
+  outfits: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/outfits' as const,
+      responses: {
+        200: z.array(
+          z.custom<typeof outfits.$inferSelect>().and(
+            z.object({
+              clothes: z.array(z.custom<typeof clothes.$inferSelect>()),
+            })
+          )
+        ),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/outfits' as const,
+      input: insertOutfitSchema.extend({
+        clothingIds: z.array(z.number()),
+      }),
+      responses: {
+        201: z.custom<typeof outfits.$inferSelect>().and(
+            z.object({
+              clothes: z.array(z.custom<typeof clothes.$inferSelect>()),
+            })
+          ),
+        400: errorSchemas.validation,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/outfits/:id' as const,
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    }
+  },
+  ai: {
+    suggestOutfit: {
+      method: 'POST' as const,
+      path: '/api/ai/suggest-outfit' as const,
+      input: z.object({}), // AI will read existing wardrobe
+      responses: {
+        200: z.object({
+          clothingIds: z.array(z.number()),
+          reasoning: z.string()
+        }),
+      }
+    },
+    shoppingAssistant: {
+      method: 'POST' as const,
+      path: '/api/ai/shopping-assistant' as const,
+      input: z.object({
+        category: z.string(),
+        color: z.string().optional(),
+      }),
+      responses: {
+        200: z.object({
+          advice: z.string(),
+          similarItemsCount: z.number()
+        })
+      }
+    }
+  },
+  uploads: {
+    uploadImage: {
+      method: 'POST' as const,
+      path: '/api/upload' as const,
+      responses: {
+        200: z.object({
+          url: z.string()
+        })
+      }
+    }
+  }
+};
+
+export function buildUrl(path: string, params?: Record<string, string | number>): string {
+  let url = path;
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (url.includes(`:${key}`)) {
+        url = url.replace(`:${key}`, String(value));
+      }
+    });
+  }
+  return url;
+}
