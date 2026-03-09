@@ -47,6 +47,7 @@ const en = {
     aiAutoDetect: "AI will auto-detect the details",
     poweredByAI: "Powered by AI vision",
     scanning: "AI analyzing photo...",
+    photoSaved: "Photo saved",
     aiBanner: {
       title: "AI auto-filled the details",
       subtitle: "Review and edit as needed.",
@@ -332,6 +333,7 @@ const es: Translations = {
     aiAutoDetect: "La IA detectará los detalles automáticamente",
     poweredByAI: "Impulsado por visión IA",
     scanning: "IA analizando la foto...",
+    photoSaved: "Foto guardada",
     aiBanner: {
       title: "La IA ha completado los campos",
       subtitle: "Revisa y edita si es necesario.",
@@ -609,6 +611,7 @@ const fr: Translations = {
     aiAutoDetect: "L'IA détectera les détails automatiquement",
     poweredByAI: "Propulsé par la vision IA",
     scanning: "L'IA analyse la photo...",
+    photoSaved: "Photo enregistrée",
     aiBanner: {
       title: "L'IA a rempli les champs automatiquement",
       subtitle: "Vérifiez et modifiez si nécessaire.",
@@ -886,6 +889,7 @@ const pt: Translations = {
     aiAutoDetect: "A IA vai detectar os detalhes automaticamente",
     poweredByAI: "Desenvolvido com visão de IA",
     scanning: "IA analisando a foto...",
+    photoSaved: "Foto salva",
     aiBanner: {
       title: "A IA preencheu os detalhes automaticamente",
       subtitle: "Revise e edite se necessário.",
@@ -1163,6 +1167,7 @@ const it: Translations = {
     aiAutoDetect: "L'IA rileverà i dettagli automaticamente",
     poweredByAI: "Alimentato dalla visione IA",
     scanning: "L'IA sta analizzando la foto...",
+    photoSaved: "Foto salvata",
     aiBanner: {
       title: "L'IA ha compilato i dettagli automaticamente",
       subtitle: "Controlla e modifica se necessario.",

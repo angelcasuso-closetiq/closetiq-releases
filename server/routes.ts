@@ -121,12 +121,13 @@ export async function registerRoutes(
               {
                 type: "text",
                 text: `Analyze this clothing item photo and respond ONLY with a JSON object (no markdown, no code block) with these exact keys:
+- "clothingType": specific item name in 2-5 words (e.g. "white linen button-up shirt", "blue straight-leg jeans", "floral maxi dress", "white leather sneakers")
 - "category": one of: tops, bottoms, dresses, outerwear, shoes, accessories
-- "color": main color in 1-3 words (e.g. "navy blue", "white", "black")  
+- "color": main color in 1-3 words (e.g. "navy blue", "white", "black")
 - "style": one of: casual, formal, sport, evening, work
 - "season": one of: all, spring, summer, fall, winter
 
-Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
+Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":"white","style":"casual","season":"all"}`,
               },
             ],
           },
@@ -140,6 +141,7 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
 
       return res.json({
         url,
+        detectedType: detected.clothingType,
         detectedCategory: detected.category,
         detectedColor: detected.color,
         detectedStyle: detected.style,

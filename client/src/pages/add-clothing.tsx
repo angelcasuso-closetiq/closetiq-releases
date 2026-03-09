@@ -4,7 +4,7 @@ import { Button, Input, Select, Label } from "@/components/ui-elements";
 import { useCreateClothing } from "@/hooks/use-clothes";
 import { useImageUpload, type UploadResult } from "@/hooks/use-upload";
 import { useLocation } from "wouter";
-import { UploadCloud, ImageIcon, X, Camera, CheckCircle2, Sparkles, Wand2, AlertCircle } from "lucide-react";
+import { X, Camera, CheckCircle2, Sparkles, Wand2, AlertCircle, Tag, Palette, Shirt, Leaf, Layers } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
 
@@ -37,6 +37,7 @@ export default function AddClothingPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [aiDetected, setAiDetected] = useState<AIDetectedFields>(new Set());
+  const [detectedType, setDetectedType] = useState<string | null>(null);
   const [showAiBanner, setShowAiBanner] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -54,20 +55,23 @@ export default function AddClothingPage() {
     const detected: AIDetectedFields = new Set();
     const updates: Partial<FormState> = {};
 
-    if (result.category) {
-      updates.category = result.category;
+    if (result.detectedType) {
+      setDetectedType(result.detectedType);
+    }
+    if (result.detectedCategory) {
+      updates.category = result.detectedCategory;
       detected.add("category");
     }
-    if (result.color) {
-      updates.color = result.color;
+    if (result.detectedColor) {
+      updates.color = result.detectedColor;
       detected.add("color");
     }
-    if (result.style) {
-      updates.style = result.style;
+    if (result.detectedStyle) {
+      updates.style = result.detectedStyle;
       detected.add("style");
     }
-    if (result.season) {
-      updates.season = result.season;
+    if (result.detectedSeason) {
+      updates.season = result.detectedSeason;
       detected.add("season");
     }
 
@@ -75,7 +79,7 @@ export default function AddClothingPage() {
       setForm((prev) => ({ ...prev, ...updates }));
       setAiDetected(detected);
       setShowAiBanner(true);
-      setTimeout(() => setShowAiBanner(false), 5000);
+      setTimeout(() => setShowAiBanner(false), 6000);
     }
   };
 
@@ -113,6 +117,7 @@ export default function AddClothingPage() {
     setUploadedUrl(null);
     setUploadError(null);
     setAiDetected(new Set());
+    setDetectedType(null);
     setShowAiBanner(false);
     uploadMutation.reset();
     setForm(DEFAULT_FORM);
@@ -226,10 +231,12 @@ export default function AddClothingPage() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0 }}
-                          className="absolute top-3 left-3 bg-white/95 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-lg"
+                          className="absolute top-3 left-3 right-10 flex flex-col gap-1.5"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Photo saved
+                          <span className="self-start bg-white/95 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-lg capitalize">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                            {detectedType ?? t.addClothing.photoSaved}
+                          </span>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -295,7 +302,7 @@ export default function AddClothingPage() {
             </div>
           </div>
 
-          {/* ── AI Banner ── */}
+          {/* ── AI Detection Results Banner ── */}
           <AnimatePresence>
             {showAiBanner && (
               <motion.div
@@ -304,19 +311,51 @@ export default function AddClothingPage() {
                 exit={{ opacity: 0, y: -8, height: 0 }}
                 className="overflow-hidden"
               >
-                <div className="flex items-start gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-3">
-                  <Sparkles className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{t.addClothing.aiBanner.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{t.addClothing.aiBanner.subtitle}</p>
+                <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                        <Sparkles className="w-3.5 h-3.5" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-foreground">{t.addClothing.aiBanner.title}</p>
+                        <p className="text-xs text-muted-foreground">{t.addClothing.aiBanner.subtitle}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAiBanner(false)}
+                      className="text-muted-foreground shrink-0 p-0.5"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAiBanner(false)}
-                    className="text-muted-foreground ml-auto shrink-0"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    {aiDetected.has("category") && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-background border border-primary/20 text-foreground px-2.5 py-1.5 rounded-full capitalize">
+                        <Layers className="w-3 h-3 text-primary" />
+                        {form.category}
+                      </span>
+                    )}
+                    {aiDetected.has("color") && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-background border border-primary/20 text-foreground px-2.5 py-1.5 rounded-full capitalize">
+                        <Palette className="w-3 h-3 text-primary" />
+                        {form.color}
+                      </span>
+                    )}
+                    {aiDetected.has("style") && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-background border border-primary/20 text-foreground px-2.5 py-1.5 rounded-full capitalize">
+                        <Shirt className="w-3 h-3 text-primary" />
+                        {form.style}
+                      </span>
+                    )}
+                    {aiDetected.has("season") && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-background border border-primary/20 text-foreground px-2.5 py-1.5 rounded-full capitalize">
+                        <Leaf className="w-3 h-3 text-primary" />
+                        {form.season}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </motion.div>
             )}

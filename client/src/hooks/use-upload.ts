@@ -3,6 +3,7 @@ import { api } from "@shared/routes";
 
 export type UploadResult = {
   url: string;
+  detectedType?: string;
   detectedCategory?: string;
   detectedColor?: string;
   detectedStyle?: string;
@@ -26,6 +27,7 @@ export function useImageUpload() {
       const data = api.uploads.uploadImage.responses[200].parse(await res.json());
       return {
         url: data.url,
+        detectedType: data.detectedType,
         detectedCategory: data.detectedCategory,
         detectedColor: data.detectedColor,
         detectedStyle: data.detectedStyle,

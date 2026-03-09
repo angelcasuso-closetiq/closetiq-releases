@@ -196,6 +196,7 @@ export const api = {
       responses: {
         200: z.object({
           url: z.string(),
+          detectedType: z.string().optional(),
           detectedCategory: z.string().optional(),
           detectedColor: z.string().optional(),
           detectedStyle: z.string().optional(),
