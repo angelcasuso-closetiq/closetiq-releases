@@ -83,11 +83,17 @@ export const api = {
     suggestOutfit: {
       method: 'POST' as const,
       path: '/api/ai/suggest-outfit' as const,
-      input: z.object({}), // AI will read existing wardrobe
+      input: z.object({
+        occasion: z.enum(['any', 'casual', 'formal', 'work', 'sport', 'evening']).optional(),
+      }),
       responses: {
         200: z.object({
-          clothingIds: z.array(z.number()),
-          reasoning: z.string()
+          outfits: z.array(z.object({
+            clothingIds: z.array(z.number()),
+            name: z.string(),
+            reasoning: z.string(),
+            colorHarmony: z.array(z.string()),
+          })),
         }),
       }
     },

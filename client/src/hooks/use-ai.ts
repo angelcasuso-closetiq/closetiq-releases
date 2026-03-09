@@ -5,6 +5,13 @@ import { z } from "zod";
 type SuggestOutfitInput = z.infer<typeof api.ai.suggestOutfit.input>;
 type ShoppingAssistantInput = z.infer<typeof api.ai.shoppingAssistant.input>;
 
+export type OutfitSuggestion = {
+  clothingIds: number[];
+  name: string;
+  reasoning: string;
+  colorHarmony: string[];
+};
+
 export function useSuggestOutfit() {
   return useMutation({
     mutationFn: async (data: SuggestOutfitInput) => {
@@ -15,7 +22,8 @@ export function useSuggestOutfit() {
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to get AI suggestion");
-      return api.ai.suggestOutfit.responses[200].parse(await res.json());
+      const json = await res.json();
+      return json as { outfits: OutfitSuggestion[] };
     },
   });
 }

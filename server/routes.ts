@@ -152,31 +152,70 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
     }
   });
 
-  // --- AI: Suggest Outfit ---
-  app.post(api.ai.suggestOutfit.path, async (_req, res) => {
+  // --- AI: Suggest Outfits ---
+  app.post(api.ai.suggestOutfit.path, async (req, res) => {
     try {
+      const { occasion = "any" } = req.body;
       const clothes = await storage.getClothes();
+
       if (clothes.length === 0) {
-        return res.json({ clothingIds: [], reasoning: "Your wardrobe is empty. Add some clothes first to get AI outfit suggestions!" });
+        return res.json({
+          outfits: [{
+            clothingIds: [],
+            name: "Empty Wardrobe",
+            reasoning: "Your wardrobe is empty. Add some clothes first to get AI outfit suggestions!",
+            colorHarmony: [],
+          }]
+        });
       }
 
       const wardrobeContext = clothes
-        .map((c) => `ID: ${c.id}, Category: ${c.category}, Color: ${c.color || "unknown"}, Style: ${c.style || "unknown"}, Season: ${c.season || "unknown"}`)
+        .map((c) => `ID: ${c.id}, Category: ${c.category}, Color: ${c.color || "unknown"}, Style: ${c.style || "unknown"}, Season: ${c.season || "all"}`)
         .join("\n");
+
+      const occasionNote = occasion && occasion !== "any"
+        ? `The user wants outfits suitable for: ${occasion}.`
+        : "Generate versatile outfit combinations.";
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: "You are a professional fashion stylist. Given a list of clothes, create ONE stylish outfit using ONLY the provided items. Respond with a JSON object containing 'clothingIds' (array of integers from the IDs listed) and 'reasoning' (a short explanation). Aim to include a top/dress and bottom, plus shoes/jacket if available.",
+            content: `You are a professional fashion stylist with expert knowledge of color theory and style coordination. 
+${occasionNote}
+Given the user's wardrobe items, generate UP TO 3 distinct outfit combinations. Use ONLY the IDs provided.
+
+For each outfit:
+- Pick 2-4 items that work well together
+- Aim for variety: don't repeat the same items across outfits unless the wardrobe is small
+- Consider color harmony (complementary, neutral, monochromatic etc.)
+- Prioritize a top/dress + bottom combination; add shoes and jacket if available
+
+Respond ONLY with a valid JSON object (no markdown):
+{
+  "outfits": [
+    {
+      "clothingIds": [1, 2, 3],
+      "name": "Short outfit name (2-4 words)",
+      "reasoning": "One sentence explanation of why this combination works, mentioning the specific colors and style.",
+      "colorHarmony": ["color1", "color2", "color3"]
+    }
+  ]
+}`,
           },
-          { role: "user", content: `Here is my wardrobe:\n${wardrobeContext}` },
+          {
+            role: "user",
+            content: `My wardrobe:\n${wardrobeContext}`,
+          },
         ],
         response_format: { type: "json_object" },
       });
 
-      const result = JSON.parse(response.choices[0]?.message?.content || '{"clothingIds":[],"reasoning":"Could not generate an outfit."}');
+      const raw = response.choices[0]?.message?.content || '{"outfits":[]}';
+      const result = JSON.parse(raw);
+      // Ensure outfits is always an array
+      if (!Array.isArray(result.outfits)) result.outfits = [];
       res.json(result);
     } catch (err) {
       console.error("AI Suggestion Error:", err);
