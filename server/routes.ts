@@ -433,8 +433,8 @@ Respond ONLY with valid JSON (no markdown, no explanation):
         });
 
         if (validatedOutfits.length === 3) break;
-      }
-
+        }
+          try { 
       res.json({
         weather: weather ?? undefined,
         outfits: validatedOutfits,
@@ -443,7 +443,6 @@ Respond ONLY with valid JSON (no markdown, no explanation):
       console.error("AI Suggestion Error:", err);
       res.status(500).json({ message: "Failed to generate AI suggestion" });
     }
-  });
 
   // --- AI: Shopping Assistant ---
   app.post(api.ai.shoppingAssistant.path, async (req, res) => {
