@@ -201,6 +201,7 @@ export const api = {
           detectedColor: z.string().optional(),
           detectedStyle: z.string().optional(),
           detectedSeason: z.string().optional(),
+          detectedPattern: z.string().optional(),
         })
       }
     }

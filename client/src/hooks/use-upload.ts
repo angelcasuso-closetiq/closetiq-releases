@@ -8,6 +8,7 @@ export type UploadResult = {
   detectedColor?: string;
   detectedStyle?: string;
   detectedSeason?: string;
+  detectedPattern?: string;
 };
 
 export function useImageUpload() {
@@ -32,6 +33,7 @@ export function useImageUpload() {
         detectedColor: data.detectedColor,
         detectedStyle: data.detectedStyle,
         detectedSeason: data.detectedSeason,
+        detectedPattern: data.detectedPattern,
       };
     },
   });

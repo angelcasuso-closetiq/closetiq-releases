@@ -126,8 +126,9 @@ export async function registerRoutes(
 - "color": main color in 1-3 words (e.g. "navy blue", "white", "black")
 - "style": one of: casual, formal, sport, evening, work
 - "season": one of: all, spring, summer, fall, winter
+- "pattern": one of: solid, stripes, floral, denim, plaid, checkered, graphic, animal — choose the best match based on the visible texture or print; use "solid" if no pattern is visible
 
-Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":"white","style":"casual","season":"all"}`,
+Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":"white","style":"casual","season":"all","pattern":"solid"}`,
               },
             ],
           },
@@ -146,6 +147,7 @@ Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":
         detectedColor: detected.color,
         detectedStyle: detected.style,
         detectedSeason: detected.season,
+        detectedPattern: detected.pattern,
       });
     } catch (err) {
       console.error("AI vision analysis failed (non-fatal):", err);

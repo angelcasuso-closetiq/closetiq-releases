@@ -4,7 +4,7 @@ import { Button, Input, Select, Label } from "@/components/ui-elements";
 import { useCreateClothing } from "@/hooks/use-clothes";
 import { useImageUpload, type UploadResult } from "@/hooks/use-upload";
 import { useLocation } from "wouter";
-import { X, Camera, CheckCircle2, Sparkles, Wand2, AlertCircle, Tag, Palette, Shirt, Leaf, Layers } from "lucide-react";
+import { X, Camera, CheckCircle2, Sparkles, Wand2, AlertCircle, Tag, Palette, Shirt, Leaf, Layers, Grid3X3 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
 
@@ -14,6 +14,7 @@ type FormState = {
   brand: string;
   season: string;
   style: string;
+  pattern: string;
 };
 
 const DEFAULT_FORM: FormState = {
@@ -22,6 +23,7 @@ const DEFAULT_FORM: FormState = {
   brand: "",
   season: "all",
   style: "casual",
+  pattern: "solid",
 };
 
 type AIDetectedFields = Set<keyof FormState>;
@@ -73,6 +75,10 @@ export default function AddClothingPage() {
     if (result.detectedSeason) {
       updates.season = result.detectedSeason;
       detected.add("season");
+    }
+    if (result.detectedPattern) {
+      updates.pattern = result.detectedPattern;
+      detected.add("pattern");
     }
 
     if (detected.size > 0) {
@@ -136,6 +142,7 @@ export default function AddClothingPage() {
         brand: form.brand || null,
         season: form.season || null,
         style: form.style || null,
+        pattern: form.pattern || null,
       },
       { onSuccess: () => setLocation("/") }
     );
@@ -169,6 +176,17 @@ export default function AddClothingPage() {
     { value: "sport",   label: t.addClothing.styles.sport },
     { value: "evening", label: t.addClothing.styles.evening },
     { value: "work",    label: t.addClothing.styles.work },
+  ];
+
+  const PATTERNS = [
+    { value: "solid",     label: t.addClothing.patterns.solid },
+    { value: "stripes",   label: t.addClothing.patterns.stripes },
+    { value: "floral",    label: t.addClothing.patterns.floral },
+    { value: "denim",     label: t.addClothing.patterns.denim },
+    { value: "plaid",     label: t.addClothing.patterns.plaid },
+    { value: "checkered", label: t.addClothing.patterns.checkered },
+    { value: "graphic",   label: t.addClothing.patterns.graphic },
+    { value: "animal",    label: t.addClothing.patterns.animal },
   ];
 
   return (
@@ -355,6 +373,12 @@ export default function AddClothingPage() {
                         {form.season}
                       </span>
                     )}
+                    {aiDetected.has("pattern") && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-background border border-primary/20 text-foreground px-2.5 py-1.5 rounded-full capitalize">
+                        <Grid3X3 className="w-3 h-3 text-primary" />
+                        {form.pattern}
+                      </span>
+                    )}
                   </div>
                 </div>
               </motion.div>
@@ -407,6 +431,24 @@ export default function AddClothingPage() {
               onChange={(e) => setField("brand", e.target.value)}
               data-testid="input-brand"
             />
+          </div>
+
+          <div>
+            <div className="flex items-center gap-1.5 mb-2">
+              <label className="block text-sm font-medium text-foreground">{t.addClothing.pattern}</label>
+              {aiDetected.has("pattern") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
+            </div>
+            <Select
+              name="pattern"
+              value={form.pattern}
+              onChange={(e) => setField("pattern", e.target.value)}
+              data-testid="select-pattern"
+              className={aiDetected.has("pattern") ? "border-primary/40 bg-primary/5" : ""}
+            >
+              {PATTERNS.map((p) => (
+                <option key={p.value} value={p.value}>{p.label}</option>
+              ))}
+            </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
