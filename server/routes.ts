@@ -587,6 +587,81 @@ Respond ONLY with a JSON object (no markdown):
     }
   });
 
+  // --- AI: Rate My Outfit ---
+  app.post('/api/ai/rate-outfit', upload.single('photo'), async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ message: "No photo uploaded" });
+    }
+
+    try {
+      const url = `/uploads/${req.file.filename}`;
+      const imageBuffer = fs.readFileSync(req.file.path);
+      const base64Image = imageBuffer.toString("base64");
+      const mimeType = req.file.mimetype || "image/jpeg";
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_tokens: 600,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:${mimeType};base64,${base64Image}`,
+                  detail: "low",
+                },
+              },
+              {
+                type: "text",
+                text: `You are a professional fashion stylist. Analyze this outfit photo and respond ONLY with a valid JSON object (no markdown):
+{
+  "score": integer 1-10 (10 = perfect, 1 = major issues),
+  "overallVibe": "2-4 word style label (e.g. Smart Casual, Boho Chic, Athleisure, Classic Elegant)",
+  "colorHarmony": "1-2 sentences describing the color combination and whether it works",
+  "styleCompatibility": "1-2 sentences on how well the pieces work together stylistically",
+  "suggestions": ["specific actionable tip 1", "specific actionable tip 2", "specific actionable tip 3"]
+}
+
+Scoring guide:
+- 9-10: Exceptional — cohesive, stylish, well-put-together
+- 7-8: Good — works well with minor room for improvement
+- 5-6: Average — decent but noticeable clashes or missing elements
+- 3-4: Needs work — significant style or color issues
+- 1-2: Major issues — clashing colors, incompatible styles
+
+Keep suggestions concise, specific and actionable (e.g. "Swap white sneakers for tan loafers" not "Choose better shoes").`,
+              },
+            ],
+          },
+        ],
+      });
+
+      const raw = response.choices[0]?.message?.content?.trim() || "{}";
+      const jsonStr = raw.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/i, "").trim();
+      const rating = JSON.parse(jsonStr);
+
+      // Validate and normalize
+      const score = Math.min(10, Math.max(1, Math.round(Number(rating.score) || 5)));
+      const suggestions = Array.isArray(rating.suggestions)
+        ? rating.suggestions.slice(0, 3).map(String)
+        : ["Try adding a statement accessory.", "Experiment with layering.", "Consider your shoe choice."];
+
+      res.json({
+        photoUrl: url,
+        score,
+        overallVibe: rating.overallVibe || "Casual",
+        colorHarmony: rating.colorHarmony || "",
+        styleCompatibility: rating.styleCompatibility || "",
+        suggestions,
+      });
+    } catch (err) {
+      console.error("Rate Outfit Error:", err);
+      res.status(500).json({ message: "Failed to analyze outfit" });
+    }
+  });
+
   // --- User Profile ---
   app.get(api.profile.get.path, async (_req, res) => {
     const profile = await storage.getProfile();

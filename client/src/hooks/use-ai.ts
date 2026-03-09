@@ -89,3 +89,31 @@ export function useShoppingAssistant() {
     },
   });
 }
+
+export type OutfitRating = {
+  photoUrl: string;
+  score: number;           // 1–10
+  overallVibe: string;     // e.g. "Smart Casual"
+  colorHarmony: string;    // 1-2 sentences
+  styleCompatibility: string;
+  suggestions: string[];   // 2-3 tips
+};
+
+export function useRateOutfit() {
+  return useMutation({
+    mutationFn: async (file: File): Promise<OutfitRating> => {
+      const formData = new FormData();
+      formData.append("photo", file);
+      const res = await fetch("/api/ai/rate-outfit", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as any).message || "Failed to rate outfit");
+      }
+      return res.json();
+    },
+  });
+}

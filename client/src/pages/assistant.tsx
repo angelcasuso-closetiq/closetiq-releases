@@ -5,8 +5,10 @@ import {
   useShoppingAssistant,
   useOutfitFromPhoto,
   useWeather,
+  useRateOutfit,
   type OutfitSuggestion,
   type OutfitFromPhotoResult,
+  type OutfitRating,
 } from "@/hooks/use-ai";
 import { useClothes } from "@/hooks/use-clothes";
 import { useCreateOutfit } from "@/hooks/use-outfits";
@@ -15,7 +17,7 @@ import {
   Sparkles, ShoppingBag, Wand2, ArrowRight,
   RefreshCw, BookMarked, Check, Camera, Upload,
   Shirt, Tag, Palette, X, MapPin,
-  History,
+  History, Star, Lightbulb,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
@@ -243,7 +245,7 @@ function SkeletonCard({ index }: { index: number }) {
 }
 
 // ── Main page ─────────────────────────────────────────────────────────────────
-type Tab = "stylist" | "photo" | "shopping";
+type Tab = "stylist" | "photo" | "shopping" | "rate";
 
 export default function AssistantPage() {
   const { t } = useT();
@@ -265,10 +267,16 @@ export default function AssistantPage() {
   const [photoSavingIndex, setPhotoSavingIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // ── Rate My Outfit tab state ──────────────────────────────────────────────
+  const [ratePreview, setRatePreview] = useState<string | null>(null);
+  const [rateFile, setRateFile] = useState<File | null>(null);
+  const rateFileInputRef = useRef<HTMLInputElement>(null);
+
   const { data: clothes = [] } = useClothes();
   const suggestMutation = useSuggestOutfit();
   const photoMutation = useOutfitFromPhoto();
   const shoppingMutation = useShoppingAssistant();
+  const rateMutation = useRateOutfit();
   const createOutfitMutation = useCreateOutfit();
   const { data: weather } = useWeather(
     coords?.lat ?? null,
@@ -359,10 +367,34 @@ export default function AssistantPage() {
     });
   };
 
+  // ── Rate My Outfit handlers ──────────────────────────────────────────────
+  const handleRateFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setRateFile(file);
+    const reader = new FileReader();
+    reader.onload = (ev) => setRatePreview(ev.target?.result as string);
+    reader.readAsDataURL(file);
+    rateMutation.reset();
+  }, [rateMutation]);
+
+  const handleRateClear = useCallback(() => {
+    setRatePreview(null);
+    setRateFile(null);
+    rateMutation.reset();
+    if (rateFileInputRef.current) rateFileInputRef.current.value = "";
+  }, [rateMutation]);
+
+  const handleRateSubmit = useCallback(() => {
+    if (!rateFile) return;
+    rateMutation.mutate(rateFile);
+  }, [rateFile, rateMutation]);
+
   const TABS: { id: Tab; label: string }[] = [
     { id: "stylist",  label: t.assistant.tabs.generator },
     { id: "photo",    label: t.assistant.tabs.fromPhoto },
     { id: "shopping", label: t.assistant.tabs.shopper },
+    { id: "rate",     label: t.assistant.tabs.rate },
   ];
 
   return (
@@ -804,6 +836,242 @@ export default function AssistantPage() {
                   </div>
                 </motion.div>
               )}
+            </motion.div>
+          )}
+
+          {/* ── Rate My Outfit ───────────────────────────────────────── */}
+          {activeTab === "rate" && (
+            <motion.div
+              key="rate"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              className="space-y-5"
+            >
+              {/* Explainer */}
+              <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center shrink-0">
+                    <Star className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-base mb-1">{t.assistant.rate.title}</h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {t.assistant.rate.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Upload area */}
+              {!ratePreview ? (
+                <button
+                  type="button"
+                  onClick={() => rateFileInputRef.current?.click()}
+                  data-testid="rate-upload-area"
+                  className="w-full aspect-[4/3] rounded-3xl border-2 border-dashed border-border bg-secondary/20 flex flex-col items-center justify-center gap-3 text-muted-foreground transition-colors active:bg-secondary/40"
+                >
+                  <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center">
+                    <Upload className="w-7 h-7" />
+                  </div>
+                  <div className="text-center px-6">
+                    <p className="font-semibold text-foreground text-sm">{t.assistant.rate.tapToAdd}</p>
+                    <p className="text-xs mt-1">{t.assistant.rate.photoHint}</p>
+                  </div>
+                </button>
+              ) : (
+                <div className="relative rounded-3xl overflow-hidden aspect-[4/3] bg-secondary/30">
+                  <img
+                    src={ratePreview}
+                    alt="Outfit to rate"
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRateClear}
+                    data-testid="button-clear-rate-photo"
+                    className="absolute top-3 right-3 w-8 h-8 bg-black/50 text-white rounded-full flex items-center justify-center backdrop-blur-sm"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  {rateMutation.data && (
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold bg-white/20 backdrop-blur-sm text-white px-3 py-1.5 rounded-full">
+                        <Star className="w-3.5 h-3.5 fill-yellow-300 text-yellow-300" />
+                        {rateMutation.data.overallVibe}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <input
+                ref={rateFileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleRateFileChange}
+                data-testid="input-rate-photo-file"
+              />
+
+              {ratePreview && !rateMutation.data && (
+                <Button
+                  type="button"
+                  className="w-full"
+                  onClick={handleRateSubmit}
+                  isLoading={rateMutation.isPending}
+                  data-testid="button-rate-outfit"
+                >
+                  {rateMutation.isPending
+                    ? t.assistant.rate.analyzing
+                    : <><Star className="w-4 h-4 mr-2" /> {t.assistant.rate.rateButton}</>}
+                </Button>
+              )}
+
+              {ratePreview && rateMutation.data && (
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={handleRateClear}
+                    data-testid="button-rate-new-photo"
+                  >
+                    <Camera className="w-4 h-4 mr-2" /> {t.assistant.rate.newPhoto}
+                  </Button>
+                  <Button
+                    type="button"
+                    className="flex-1"
+                    onClick={handleRateSubmit}
+                    isLoading={rateMutation.isPending}
+                    data-testid="button-rerate-outfit"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" /> {t.assistant.rate.rerate}
+                  </Button>
+                </div>
+              )}
+
+              {rateMutation.isPending && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground animate-pulse">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <span>{t.assistant.rate.analyzingText}</span>
+                </div>
+              )}
+
+              {rateMutation.isError && (
+                <div className="text-center py-6 text-destructive bg-destructive/5 rounded-2xl">
+                  <p className="font-medium">{t.assistant.rate.error}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{t.assistant.rate.errorHint}</p>
+                </div>
+              )}
+
+              {/* Rating Result Card */}
+              {rateMutation.data && (() => {
+                const r = rateMutation.data;
+                const scoreColor =
+                  r.score >= 8 ? "text-emerald-500" :
+                  r.score >= 5 ? "text-amber-500" : "text-red-500";
+                const ringColor =
+                  r.score >= 8 ? "border-emerald-400" :
+                  r.score >= 5 ? "border-amber-400" : "border-red-400";
+                const bgColor =
+                  r.score >= 8 ? "bg-emerald-50 dark:bg-emerald-900/10" :
+                  r.score >= 5 ? "bg-amber-50 dark:bg-amber-900/10" : "bg-red-50 dark:bg-red-900/10";
+                const label =
+                  r.score >= 9 ? t.assistant.rate.scoreLabels.exceptional :
+                  r.score >= 8 ? t.assistant.rate.scoreLabels.great :
+                  r.score >= 7 ? t.assistant.rate.scoreLabels.good :
+                  r.score >= 5 ? t.assistant.rate.scoreLabels.average :
+                  r.score >= 3 ? t.assistant.rate.scoreLabels.needsWork :
+                  t.assistant.rate.scoreLabels.majorIssues;
+                return (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-card border border-border/60 rounded-3xl overflow-hidden shadow-sm"
+                    data-testid="rate-result-card"
+                  >
+                    {/* Score header */}
+                    <div className={`px-6 py-6 flex items-center gap-5 ${bgColor}`}>
+                      <div className={`w-20 h-20 rounded-full border-4 ${ringColor} flex flex-col items-center justify-center shrink-0 bg-background shadow-sm`}>
+                        <span className={`text-3xl font-black leading-none ${scoreColor}`} data-testid="rate-score">
+                          {r.score}
+                        </span>
+                        <span className="text-[10px] font-semibold text-muted-foreground leading-none mt-0.5">/10</span>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                          {t.assistant.rate.yourScore}
+                        </p>
+                        <h3 className="text-xl font-black text-foreground leading-tight">{label}</h3>
+                        <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-background/80 border border-border px-2.5 py-1 rounded-full">
+                          <Palette className="w-3 h-3 text-primary" />
+                          {r.overallVibe}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="px-5 py-5 space-y-4">
+                      {/* Color Harmony */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                            <Palette className="w-3.5 h-3.5" />
+                          </div>
+                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                            {t.assistant.rate.colorHarmonyLabel}
+                          </p>
+                        </div>
+                        <p className="text-sm text-foreground leading-relaxed pl-8" data-testid="rate-color-harmony">
+                          {r.colorHarmony}
+                        </p>
+                      </div>
+
+                      {/* Style Compatibility */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                            <Shirt className="w-3.5 h-3.5" />
+                          </div>
+                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                            {t.assistant.rate.styleCompatLabel}
+                          </p>
+                        </div>
+                        <p className="text-sm text-foreground leading-relaxed pl-8" data-testid="rate-style-compat">
+                          {r.styleCompatibility}
+                        </p>
+                      </div>
+
+                      {/* Suggestions */}
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                            <Lightbulb className="w-3.5 h-3.5" />
+                          </div>
+                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                            {t.assistant.rate.suggestionsLabel}
+                          </p>
+                        </div>
+                        <div className="space-y-2 pl-8" data-testid="rate-suggestions">
+                          {r.suggestions.map((tip, i) => (
+                            <div
+                              key={i}
+                              className="flex items-start gap-2.5 bg-secondary/40 rounded-xl px-3 py-2.5"
+                              data-testid={`rate-suggestion-${i}`}
+                            >
+                              <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                {i + 1}
+                              </span>
+                              <p className="text-sm text-foreground leading-relaxed">{tip}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })()}
             </motion.div>
           )}
 
