@@ -135,6 +135,15 @@ function OutfitCard({
     .map((id) => clothes.find((c) => c.id === id))
     .filter(Boolean) as Clothing[];
 
+  // Sort items into named slots for structured visual layout
+  const topItem     = items.find(i => normalizeCat(i.category) === "tops");
+  const dressItem   = items.find(i => normalizeCat(i.category) === "dresses");
+  const bottomItem  = items.find(i => normalizeCat(i.category) === "bottoms");
+  const shoesItem   = items.find(i => normalizeCat(i.category) === "shoes");
+  const outerItem   = items.find(i => normalizeCat(i.category) === "outerwear");
+  const primaryTop  = dressItem ?? topItem ?? null;
+  const isDress     = !!dressItem;
+
   const harmonyStyle = outfit.harmonyType
     ? HARMONY_COLORS[outfit.harmonyType] ?? "bg-secondary text-secondary-foreground"
     : null;
@@ -180,45 +189,57 @@ function OutfitCard({
         )}
       </div>
 
-      {/* Clothing strip */}
-      <div className="px-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none">
-        {leadPhoto && (
-          <div className="relative flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
-            <img src={leadPhoto} alt="Your item" className="w-full h-full object-cover" />
-            <span className="absolute bottom-1 left-1 text-[9px] font-bold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full leading-none">
-              {t.assistant.fromPhoto.yours}
-            </span>
-          </div>
-        )}
+      {/* ── Visual Outfit Grid ── */}
+      <div className="px-4 pb-3 space-y-2">
         {items.length === 0 && !leadPhoto ? (
           <div className="w-full h-36 bg-secondary/40 rounded-2xl flex items-center justify-center text-muted-foreground text-sm">
             {t.assistant.fromPhoto.emptyWardrobe}
           </div>
         ) : (
-          items.map((item) => {
-            const catLabel = CATEGORY_LABELS[item.category];
-            return (
-              <div
-                key={item.id}
-                className="relative flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30"
-                data-testid={`outfit-item-${item.id}`}
-              >
-                <img
-                  src={item.imageUrl}
-                  alt={`${item.color} ${item.category}`}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-                {catLabel && (
-                  <span
-                    className={`absolute bottom-1 left-1 text-[8px] font-bold px-1.5 py-0.5 rounded-full leading-none ${catLabel.color}`}
-                  >
-                    {catLabel.short}
+          <>
+            {/* Row 1: Top/Dress + Shoes (or leadPhoto + Shoes) */}
+            <div className="flex gap-2 h-44">
+              {leadPhoto ? (
+                <div className="relative flex-1 rounded-2xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
+                  <img src={leadPhoto} alt="Your item" className="w-full h-full object-cover" />
+                  <span className="absolute bottom-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none bg-primary text-primary-foreground">
+                    {t.assistant.fromPhoto.yours}
                   </span>
-                )}
+                </div>
+              ) : primaryTop ? (
+                <OutfitSlot
+                  item={primaryTop}
+                  className="flex-1 h-full"
+                  badgeOverride={isDress ? CATEGORY_LABELS.dresses.short : CATEGORY_LABELS.tops.short}
+                />
+              ) : (
+                <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                  <Shirt className="w-8 h-8 text-muted-foreground/30" />
+                </div>
+              )}
+              {shoesItem ? (
+                <OutfitSlot item={shoesItem} className="w-[42%] h-full" />
+              ) : (
+                <div className="w-[42%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                  <span className="text-[10px] text-muted-foreground/40 font-medium">SHOES</span>
+                </div>
+              )}
+            </div>
+
+            {/* Row 2: Bottom (only if no dress) */}
+            {!isDress && bottomItem && (
+              <div className="h-32">
+                <OutfitSlot item={bottomItem} className="w-full h-full" />
               </div>
-            );
-          })
+            )}
+
+            {/* Row 3: Outerwear (if present) */}
+            {outerItem && (
+              <div className="h-28">
+                <OutfitSlot item={outerItem} className="w-full h-full" />
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -280,10 +301,12 @@ function SkeletonCard({ index }: { index: number }) {
         <div className="h-3 bg-secondary rounded-full w-1/4" />
         <div className="h-5 bg-secondary rounded-full w-2/3" />
       </div>
-      <div className="px-4 pb-4 flex gap-2">
-        {[0, 1, 2].map((j) => (
-          <div key={j} className="w-24 aspect-[3/4] bg-secondary rounded-xl flex-shrink-0" />
-        ))}
+      <div className="px-4 pb-4 space-y-2">
+        <div className="flex gap-2 h-44">
+          <div className="flex-1 bg-secondary rounded-2xl" />
+          <div className="w-[42%] bg-secondary rounded-2xl" />
+        </div>
+        <div className="h-32 bg-secondary rounded-2xl" />
       </div>
       <div className="px-5 pb-5 space-y-2">
         <div className="h-3 bg-secondary rounded-full w-full" />
