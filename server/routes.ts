@@ -152,45 +152,141 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
     }
   });
 
+  // --- Weather helper ---
+  async function fetchWeather(lat: number, lon: number) {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=celsius&timezone=auto`;
+      const weatherRes = await fetch(url);
+      if (!weatherRes.ok) return null;
+      const data = await weatherRes.json() as any;
+      const tempC: number = Math.round(data.current?.temperature_2m ?? 20);
+      const code: number = data.current?.weather_code ?? 0;
+      // WMO code → friendly label + emoji
+      let condition = "Clear";
+      let emoji = "☀️";
+      if (code === 0) { condition = "Clear"; emoji = "☀️"; }
+      else if (code <= 3) { condition = "Partly Cloudy"; emoji = "⛅"; }
+      else if (code <= 48) { condition = "Foggy"; emoji = "🌫️"; }
+      else if (code <= 67) { condition = "Rainy"; emoji = "🌧️"; }
+      else if (code <= 77) { condition = "Snowy"; emoji = "❄️"; }
+      else if (code <= 82) { condition = "Showery"; emoji = "🌦️"; }
+      else if (code <= 86) { condition = "Snow Showers"; emoji = "🌨️"; }
+      else { condition = "Stormy"; emoji = "⛈️"; }
+      return { tempC, condition, emoji };
+    } catch {
+      return null;
+    }
+  }
+
+  // GET /api/weather — used by the frontend weather widget
+  app.get('/api/weather', async (req, res) => {
+    const lat = parseFloat(req.query.lat as string);
+    const lon = parseFloat(req.query.lon as string);
+    if (isNaN(lat) || isNaN(lon)) {
+      return res.status(400).json({ message: "lat and lon are required" });
+    }
+    const weather = await fetchWeather(lat, lon);
+    if (!weather) return res.status(502).json({ message: "Could not fetch weather" });
+    res.json(weather);
+  });
+
   // --- AI: Suggest Outfits ---
   app.post(api.ai.suggestOutfit.path, async (req, res) => {
     try {
-      const { occasion = "any" } = req.body;
-      const clothes = await storage.getClothes();
+      const { occasion = "any", lat, lon } = req.body;
+      const [clothes, calendarEntries] = await Promise.all([
+        storage.getClothes(),
+        storage.getCalendarEntries(),
+      ]);
 
       if (clothes.length === 0) {
         return res.json({
           outfits: [{
             clothingIds: [],
             name: "Empty Wardrobe",
-            reasoning: "Your wardrobe is empty. Add some clothes first to get AI outfit suggestions!",
+            reasoning: "Your wardrobe is empty. Add some clothes first!",
             colorHarmony: [],
           }]
         });
       }
 
+      // Fetch weather if coordinates provided
+      const weather = (lat && lon) ? await fetchWeather(Number(lat), Number(lon)) : null;
+
+      // Build past-outfit context (last 30 days)
+      const today = new Date();
+      const cutoff = new Date(today);
+      cutoff.setDate(cutoff.getDate() - 30);
+      const cutoffStr = cutoff.toISOString().slice(0, 10);
+
+      const recentEntries = calendarEntries.filter(e => e.date >= cutoffStr && e.outfitId);
+      // outfitId → most recent date worn
+      const recentOutfitMap: Record<number, string> = {};
+      for (const e of recentEntries) {
+        if (!e.outfitId) continue;
+        if (!recentOutfitMap[e.outfitId] || e.date > recentOutfitMap[e.outfitId]) {
+          recentOutfitMap[e.outfitId] = e.date;
+        }
+      }
+
+      // Build worn-recently note for prompt
+      const wornRecentlyLines = Object.entries(recentOutfitMap).map(([oid, date]) => {
+        const daysAgo = Math.round((today.getTime() - new Date(date).getTime()) / 86400000);
+        return `Outfit ID ${oid} was worn ${daysAgo} day${daysAgo !== 1 ? "s" : ""} ago — prefer avoiding if possible.`;
+      });
+
+      // Wardrobe context
       const wardrobeContext = clothes
         .map((c) => `ID: ${c.id}, Category: ${c.category}, Color: ${c.color || "unknown"}, Style: ${c.style || "unknown"}, Season: ${c.season || "all"}`)
         .join("\n");
 
+      // Weather context
+      let weatherNote = "";
+      if (weather) {
+        const { tempC, condition } = weather;
+        let tempAdvice = "";
+        if (tempC >= 25) tempAdvice = "It's warm — prefer light fabrics, avoid heavy outerwear.";
+        else if (tempC >= 15) tempAdvice = "Mild weather — layers like jackets are great.";
+        else if (tempC >= 5) tempAdvice = "Cool — recommend adding a jacket or coat.";
+        else tempAdvice = "Very cold — prioritize warm outerwear and layering.";
+        weatherNote = `Current weather: ${condition}, ${tempC}°C. ${tempAdvice}`;
+        if (condition === "Rainy" || condition === "Stormy" || condition === "Showery") {
+          weatherNote += " Avoid suede and delicate fabrics; practical footwear is key.";
+        }
+        if (condition === "Snowy" || condition === "Snow Showers") {
+          weatherNote += " Prioritize warm boots and heavy outerwear.";
+        }
+      }
+
       const occasionNote = occasion && occasion !== "any"
-        ? `The user wants outfits suitable for: ${occasion}.`
-        : "Generate versatile outfit combinations.";
+        ? `Occasion: ${occasion}.`
+        : "Occasion: everyday versatile wear.";
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: `You are a professional fashion stylist with expert knowledge of color theory and style coordination. 
+      const systemPrompt = `You are an expert fashion stylist with deep knowledge of color theory, outfit composition, and weather-appropriate dressing.
+
+## Context
 ${occasionNote}
-Given the user's wardrobe items, generate UP TO 3 distinct outfit combinations. Use ONLY the IDs provided.
+${weatherNote ? `## Weather\n${weatherNote}` : ""}
+${wornRecentlyLines.length > 0 ? `## Recently Worn (avoid repeating if wardrobe allows)\n${wornRecentlyLines.join("\n")}` : ""}
 
-For each outfit:
-- Pick 2-4 items that work well together
-- Aim for variety: don't repeat the same items across outfits unless the wardrobe is small
-- Consider color harmony (complementary, neutral, monochromatic etc.)
-- Prioritize a top/dress + bottom combination; add shoes and jacket if available
+## Your Task
+Generate UP TO 3 distinct outfit combinations using ONLY the IDs provided. Each outfit must follow these rules:
+
+### Category completeness
+- Always include at least one top (shirt/dress) AND one bottom (pants/skirt) OR a dress alone
+- Add shoes if available; add outerwear if the weather is cool/cold or rainy
+- Do NOT create an outfit of only bottoms or only accessories
+
+### Color compatibility
+- NEUTRAL base: white/beige/black/grey pairs with almost anything
+- COMPLEMENTARY: opposite colors on the wheel (e.g. blue + orange, purple + yellow)
+- ANALOGOUS: neighboring colors (e.g. navy + sky blue + white)
+- MONOCHROMATIC: same hue in different tones (e.g. light blue + denim blue)
+- AVOID clashing combinations (red + pink, orange + purple) unless it's a bold fashion choice
+
+### Variety
+- Use different items across the 3 outfits as much as the wardrobe allows
+- If an outfit was recently worn, try not to repeat it
 
 Respond ONLY with a valid JSON object (no markdown):
 {
@@ -198,25 +294,29 @@ Respond ONLY with a valid JSON object (no markdown):
     {
       "clothingIds": [1, 2, 3],
       "name": "Short outfit name (2-4 words)",
-      "reasoning": "One sentence explanation of why this combination works, mentioning the specific colors and style.",
+      "reasoning": "2 sentences: first explain the color harmony, then explain why it suits the weather/occasion.",
       "colorHarmony": ["color1", "color2", "color3"]
     }
   ]
-}`,
-          },
-          {
-            role: "user",
-            content: `My wardrobe:\n${wardrobeContext}`,
-          },
+}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: `My wardrobe:\n${wardrobeContext}` },
         ],
         response_format: { type: "json_object" },
       });
 
       const raw = response.choices[0]?.message?.content || '{"outfits":[]}';
       const result = JSON.parse(raw);
-      // Ensure outfits is always an array
       if (!Array.isArray(result.outfits)) result.outfits = [];
-      res.json(result);
+
+      res.json({
+        weather: weather ?? undefined,
+        outfits: result.outfits,
+      });
     } catch (err) {
       console.error("AI Suggestion Error:", err);
       res.status(500).json({ message: "Failed to generate AI suggestion" });

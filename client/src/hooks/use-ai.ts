@@ -1,9 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { api } from "@shared/routes";
 import { z } from "zod";
 
 type SuggestOutfitInput = z.infer<typeof api.ai.suggestOutfit.input>;
 type ShoppingAssistantInput = z.infer<typeof api.ai.shoppingAssistant.input>;
+
+export type WeatherInfo = {
+  tempC: number;
+  condition: string;
+  emoji: string;
+};
 
 export type OutfitSuggestion = {
   clothingIds: number[];
@@ -28,9 +34,24 @@ export function useSuggestOutfit() {
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to get AI suggestion");
-      const json = await res.json();
-      return json as { outfits: OutfitSuggestion[] };
+      return res.json() as Promise<{ weather?: WeatherInfo; outfits: OutfitSuggestion[] }>;
     },
+  });
+}
+
+export function useWeather(lat: number | null, lon: number | null) {
+  return useQuery<WeatherInfo>({
+    queryKey: [api.ai.weather.path, lat, lon],
+    queryFn: async () => {
+      const res = await fetch(`${api.ai.weather.path}?lat=${lat}&lon=${lon}`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Could not fetch weather");
+      return res.json();
+    },
+    enabled: lat !== null && lon !== null,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    retry: false,
   });
 }
 

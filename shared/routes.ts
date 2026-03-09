@@ -85,15 +85,33 @@ export const api = {
       path: '/api/ai/suggest-outfit' as const,
       input: z.object({
         occasion: z.enum(['any', 'casual', 'formal', 'work', 'sport', 'evening']).optional(),
+        lat: z.number().optional(),
+        lon: z.number().optional(),
       }),
       responses: {
         200: z.object({
+          weather: z.object({
+            tempC: z.number(),
+            condition: z.string(),
+            emoji: z.string(),
+          }).optional(),
           outfits: z.array(z.object({
             clothingIds: z.array(z.number()),
             name: z.string(),
             reasoning: z.string(),
             colorHarmony: z.array(z.string()),
           })),
+        }),
+      }
+    },
+    weather: {
+      method: 'GET' as const,
+      path: '/api/weather' as const,
+      responses: {
+        200: z.object({
+          tempC: z.number(),
+          condition: z.string(),
+          emoji: z.string(),
         }),
       }
     },

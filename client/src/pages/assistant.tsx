@@ -1,9 +1,10 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Layout } from "@/components/layout";
 import {
   useSuggestOutfit,
   useShoppingAssistant,
   useOutfitFromPhoto,
+  useWeather,
   type OutfitSuggestion,
   type OutfitFromPhotoResult,
 } from "@/hooks/use-ai";
@@ -13,7 +14,8 @@ import { Button, Input, Select, Label } from "@/components/ui-elements";
 import {
   Sparkles, ShoppingBag, Wand2, ArrowRight,
   RefreshCw, BookMarked, Check, Camera, Upload,
-  Shirt, Tag, Palette, X,
+  Shirt, Tag, Palette, X, MapPin, Thermometer,
+  History, Droplets,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
@@ -213,6 +215,10 @@ export default function AssistantPage() {
   const [savedIndexes, setSavedIndexes] = useState<Set<number>>(new Set());
   const [savingIndex, setSavingIndex] = useState<number | null>(null);
 
+  // ── Geolocation state ────────────────────────────────────────────────────
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [geoStatus, setGeoStatus] = useState<"idle" | "loading" | "granted" | "denied">("idle");
+
   // ── From Photo tab state ─────────────────────────────────────────────────
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -225,13 +231,37 @@ export default function AssistantPage() {
   const photoMutation = useOutfitFromPhoto();
   const shoppingMutation = useShoppingAssistant();
   const createOutfitMutation = useCreateOutfit();
+  const { data: weather, isLoading: weatherLoading } = useWeather(
+    coords?.lat ?? null,
+    coords?.lon ?? null
+  );
+
+  // Request geolocation when the Generator tab is active
+  useEffect(() => {
+    if (activeTab !== "stylist" || geoStatus !== "idle") return;
+    if (!navigator.geolocation) { setGeoStatus("denied"); return; }
+    setGeoStatus("loading");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+        setGeoStatus("granted");
+      },
+      () => setGeoStatus("denied"),
+      { timeout: 8000 }
+    );
+  }, [activeTab, geoStatus]);
 
   const outfits = suggestMutation.data?.outfits ?? [];
+  const resultWeather = suggestMutation.data?.weather;
 
   // ── Generator tab handlers ───────────────────────────────────────────────
   const handleGenerate = () => {
     setSavedIndexes(new Set());
-    suggestMutation.mutate({ occasion: occasion === "any" ? undefined : occasion });
+    suggestMutation.mutate({
+      occasion: occasion === "any" ? undefined : occasion,
+      lat: coords?.lat,
+      lon: coords?.lon,
+    });
   };
 
   const handleSave = async (outfit: OutfitSuggestion, index: number, setSaved: (fn: (prev: Set<number>) => Set<number>) => void, setSaving: (n: number | null) => void) => {
@@ -352,6 +382,39 @@ export default function AssistantPage() {
                 </div>
               </div>
 
+              {/* AI context signals */}
+              <div className="flex flex-wrap gap-2">
+                {/* Weather chip */}
+                {geoStatus === "loading" && (
+                  <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground animate-pulse">
+                    <MapPin className="w-3 h-3" /> Detecting location…
+                  </span>
+                )}
+                {geoStatus === "granted" && weather && (
+                  <span
+                    className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-200/60 dark:border-blue-700/40 rounded-full text-blue-700 dark:text-blue-300 font-medium"
+                    data-testid="weather-chip"
+                  >
+                    <span>{weather.emoji}</span>
+                    <span>{weather.condition}</span>
+                    <span className="text-blue-500 dark:text-blue-400">{weather.tempC}°C</span>
+                  </span>
+                )}
+                {geoStatus === "denied" && (
+                  <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
+                    <MapPin className="w-3 h-3" /> No location
+                  </span>
+                )}
+                {/* History chip */}
+                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
+                  <History className="w-3 h-3" /> Wear history used
+                </span>
+                {/* Color chip */}
+                <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
+                  <Palette className="w-3 h-3" /> Color theory
+                </span>
+              </div>
+
               <Button
                 type="button"
                 className="w-full"
@@ -387,6 +450,22 @@ export default function AssistantPage() {
                       <Sparkles className="w-3.5 h-3.5 text-primary" /> AI curated
                     </span>
                   </div>
+
+                  {/* Weather context card shown with results */}
+                  {resultWeather && (
+                    <div className="flex items-center gap-3 bg-blue-50/70 dark:bg-blue-900/15 border border-blue-200/50 dark:border-blue-700/30 rounded-2xl px-4 py-3" data-testid="weather-context-card">
+                      <span className="text-2xl">{resultWeather.emoji}</span>
+                      <div>
+                        <p className="text-sm font-semibold text-blue-800 dark:text-blue-200">
+                          {resultWeather.condition} · {resultWeather.tempC}°C
+                        </p>
+                        <p className="text-xs text-blue-600 dark:text-blue-400">
+                          AI picked weather-appropriate items for you
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   {outfits.map((outfit, i) => (
                     <OutfitCard
                       key={i}
@@ -403,14 +482,27 @@ export default function AssistantPage() {
               )}
 
               {!suggestMutation.isPending && outfits.length === 0 && !suggestMutation.isError && (
-                <div className="text-center py-10 px-4 bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10">
+                <div className="py-8 px-4 bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10">
                   <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
                     <Wand2 className="w-8 h-8" />
                   </div>
-                  <h2 className="text-xl font-bold mb-2">Your AI Stylist is ready</h2>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    Pick an occasion, then tap Generate to get up to 3 outfit combinations from your wardrobe with color harmony analysis.
+                  <h2 className="text-xl font-bold mb-2 text-center">Your AI Stylist is ready</h2>
+                  <p className="text-muted-foreground text-sm leading-relaxed text-center mb-4">
+                    Pick an occasion and tap Generate. The AI will consider:
                   </p>
+                  <div className="space-y-2">
+                    {[
+                      { icon: "🌤️", label: "Today's weather & temperature" },
+                      { icon: "🎨", label: "Color harmony & compatibility" },
+                      { icon: "👗", label: "Category balance (top + bottom + shoes)" },
+                      { icon: "📅", label: "Your wear history — no repeats" },
+                    ].map(({ icon, label }) => (
+                      <div key={label} className="flex items-center gap-3 bg-background/60 rounded-xl px-3 py-2.5">
+                        <span className="text-base">{icon}</span>
+                        <span className="text-sm text-foreground">{label}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </motion.div>
