@@ -99,6 +99,30 @@ export type OutfitRating = {
   suggestions: string[];   // 2-3 tips
 };
 
+export type MixMatchResult = {
+  anchorId: number;
+  matches: { clothingId: number; category: string; reason: string }[];
+  reasoning: string;
+};
+
+export function useMixMatch() {
+  return useMutation({
+    mutationFn: async (clothingId: number): Promise<MixMatchResult> => {
+      const res = await fetch("/api/ai/mix-match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clothingId }),
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as any).message || "Failed to find matches");
+      }
+      return res.json();
+    },
+  });
+}
+
 export function useRateOutfit() {
   return useMutation({
     mutationFn: async (file: File): Promise<OutfitRating> => {

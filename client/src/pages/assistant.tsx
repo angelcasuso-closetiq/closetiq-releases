@@ -6,9 +6,11 @@ import {
   useOutfitFromPhoto,
   useWeather,
   useRateOutfit,
+  useMixMatch,
   type OutfitSuggestion,
   type OutfitFromPhotoResult,
   type OutfitRating,
+  type MixMatchResult,
 } from "@/hooks/use-ai";
 import { useClothes } from "@/hooks/use-clothes";
 import { useCreateOutfit } from "@/hooks/use-outfits";
@@ -17,7 +19,7 @@ import {
   Sparkles, ShoppingBag, Wand2, ArrowRight,
   RefreshCw, BookMarked, Check, Camera, Upload,
   Shirt, Tag, Palette, X, MapPin,
-  History, Star, Lightbulb, Share2, Download,
+  History, Star, Lightbulb, Share2, Download, Shuffle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
@@ -440,7 +442,7 @@ async function generateShareImage(
 }
 
 // ── Main page ─────────────────────────────────────────────────────────────────
-type Tab = "stylist" | "photo" | "shopping" | "rate";
+type Tab = "stylist" | "photo" | "shopping" | "rate" | "mixmatch";
 
 export default function AssistantPage() {
   const { t } = useT();
@@ -469,11 +471,17 @@ export default function AssistantPage() {
   const [shareMode, setShareMode] = useState<"idle" | "shared" | "downloaded">("idle");
   const rateFileInputRef = useRef<HTMLInputElement>(null);
 
+  // ── Mix & Match tab state ─────────────────────────────────────────────────
+  const [mmSelected, setMmSelected] = useState<number | null>(null);
+  const [mmSaved, setMmSaved] = useState(false);
+  const [mmSaving, setMmSaving] = useState(false);
+
   const { data: clothes = [] } = useClothes();
   const suggestMutation = useSuggestOutfit();
   const photoMutation = useOutfitFromPhoto();
   const shoppingMutation = useShoppingAssistant();
   const rateMutation = useRateOutfit();
+  const mixMatchMutation = useMixMatch();
   const createOutfitMutation = useCreateOutfit();
   const { data: weather } = useWeather(
     coords?.lat ?? null,
@@ -635,6 +643,7 @@ export default function AssistantPage() {
     { id: "photo",    label: t.assistant.tabs.fromPhoto },
     { id: "shopping", label: t.assistant.tabs.shopper },
     { id: "rate",     label: t.assistant.tabs.rate },
+    { id: "mixmatch", label: t.assistant.tabs.mixmatch },
   ];
 
   return (
@@ -1337,6 +1346,250 @@ export default function AssistantPage() {
                           </p>
                         )}
                       </div>
+                    </div>
+                  </motion.div>
+                );
+              })()}
+            </motion.div>
+          )}
+
+          {/* ── Mix & Match Tab ── */}
+          {activeTab === "mixmatch" && (
+            <motion.div
+              key="mixmatch"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              className="space-y-5"
+            >
+              {/* Explainer */}
+              <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center shrink-0">
+                    <Shuffle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-base mb-1">{t.assistant.mixmatch.title}</h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {t.assistant.mixmatch.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Empty wardrobe */}
+              {clothes.length < 3 ? (
+                <div className="text-center py-10 bg-secondary/20 rounded-3xl">
+                  <Shirt className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground px-4">{t.assistant.mixmatch.noWardrobe}</p>
+                </div>
+              ) : !mixMatchMutation.data ? (
+                <>
+                  {/* Item picker */}
+                  <div>
+                    <p className="text-sm font-bold text-foreground mb-1">{t.assistant.mixmatch.pickItem}</p>
+                    <p className="text-xs text-muted-foreground mb-3">{t.assistant.mixmatch.pickHint}</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {clothes.map((item) => {
+                        const cat = normalizeCat(item.category);
+                        const catLabel = CATEGORY_LABELS[cat];
+                        const isSelected = mmSelected === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              setMmSelected(item.id);
+                              mixMatchMutation.reset();
+                              setMmSaved(false);
+                            }}
+                            data-testid={`mm-item-${item.id}`}
+                            className={`relative aspect-[3/4] rounded-2xl overflow-hidden bg-secondary/30 transition-all ${
+                              isSelected
+                                ? "ring-2 ring-primary ring-offset-2"
+                                : "opacity-75 active:opacity-100"
+                            }`}
+                          >
+                            <img src={item.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+                            {catLabel && (
+                              <span className={`absolute bottom-1 left-1 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}>
+                                {catLabel.short}
+                              </span>
+                            )}
+                            {isSelected && (
+                              <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow">
+                                <Check className="w-3 h-3 text-primary-foreground" />
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Find Matches button */}
+                  {mmSelected && (
+                    <Button
+                      type="button"
+                      className="w-full"
+                      onClick={() => {
+                        setMmSaved(false);
+                        mixMatchMutation.mutate(mmSelected);
+                      }}
+                      isLoading={mixMatchMutation.isPending}
+                      data-testid="button-find-matches"
+                    >
+                      {mixMatchMutation.isPending ? (
+                        t.assistant.mixmatch.matching
+                      ) : (
+                        <><Shuffle className="w-4 h-4 mr-2" />{t.assistant.mixmatch.matchButton}</>
+                      )}
+                    </Button>
+                  )}
+
+                  {mixMatchMutation.isError && (
+                    <p className="text-sm text-destructive text-center">{t.assistant.mixmatch.error}</p>
+                  )}
+                </>
+              ) : (() => {
+                const result = mixMatchMutation.data;
+                const anchorItem = clothes.find(c => c.id === result.anchorId) ?? null;
+                const matchedItems = result.matches
+                  .map(m => clothes.find(c => c.id === m.clothingId))
+                  .filter(Boolean) as Clothing[];
+                const allItems = anchorItem ? [anchorItem, ...matchedItems] : matchedItems;
+
+                const topItem    = allItems.find(i => normalizeCat(i.category) === "tops") ?? null;
+                const dressItem  = allItems.find(i => normalizeCat(i.category) === "dresses") ?? null;
+                const bottomItem = allItems.find(i => normalizeCat(i.category) === "bottoms") ?? null;
+                const shoesItem  = allItems.find(i => normalizeCat(i.category) === "shoes") ?? null;
+                const outerItem  = allItems.find(i => normalizeCat(i.category) === "outerwear") ?? null;
+                const primaryTop = dressItem ?? topItem;
+                const isDress    = !!dressItem;
+
+                const handleMmSave = async () => {
+                  if (allItems.length === 0) return;
+                  setMmSaving(true);
+                  try {
+                    await createOutfitMutation.mutateAsync({
+                      name: `Mix & Match: ${anchorItem?.color ?? ""} ${anchorItem?.category ?? ""}`.trim(),
+                      clothingIds: allItems.map(i => i.id),
+                    });
+                    setMmSaved(true);
+                  } finally {
+                    setMmSaving(false);
+                  }
+                };
+
+                return (
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-4"
+                  >
+                    {/* Result header */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <h3 className="text-base font-bold">{t.assistant.mixmatch.resultTitle}</h3>
+                      {anchorItem && (
+                        <span className="text-xs text-primary font-semibold bg-primary/10 px-2.5 py-1 rounded-full capitalize">
+                          {t.assistant.mixmatch.anchor}: {[anchorItem.color, anchorItem.category].filter(Boolean).join(" ")}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Visual outfit grid */}
+                    <div className="space-y-2">
+                      <div className="flex gap-2 h-48">
+                        {primaryTop ? (
+                          <OutfitSlot
+                            item={primaryTop}
+                            className="flex-1 h-full"
+                            badgeOverride={isDress ? CATEGORY_LABELS.dresses.short : CATEGORY_LABELS.tops.short}
+                            isYours={primaryTop.id === result.anchorId}
+                          />
+                        ) : (
+                          <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                            <Shirt className="w-8 h-8 text-muted-foreground/30" />
+                          </div>
+                        )}
+                        {shoesItem ? (
+                          <OutfitSlot item={shoesItem} className="w-[40%] h-full" isYours={shoesItem.id === result.anchorId} />
+                        ) : (
+                          <div className="w-[40%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                            <span className="text-[10px] text-muted-foreground/40 font-medium">SHOES</span>
+                          </div>
+                        )}
+                      </div>
+                      {!isDress && bottomItem && (
+                        <div className="h-32">
+                          <OutfitSlot item={bottomItem} className="w-full h-full" isYours={bottomItem.id === result.anchorId} />
+                        </div>
+                      )}
+                      {outerItem && (
+                        <div className="h-28">
+                          <OutfitSlot item={outerItem} className="w-full h-full" isYours={outerItem.id === result.anchorId} />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Match reasons */}
+                    {result.matches.length > 0 && (
+                      <div className="space-y-2">
+                        {result.matches.map((match) => {
+                          const item = clothes.find(c => c.id === match.clothingId);
+                          if (!item) return null;
+                          return (
+                            <div key={match.clothingId} className="flex items-center gap-3 bg-secondary/30 rounded-xl p-3">
+                              <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
+                                <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-foreground capitalize">
+                                  {[item.color, item.category].filter(Boolean).join(" ")}
+                                </p>
+                                <p className="text-xs text-muted-foreground leading-snug">{match.reason}</p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* AI reasoning */}
+                    {result.reasoning && (
+                      <p className="text-sm text-muted-foreground italic leading-relaxed">"{result.reasoning}"</p>
+                    )}
+
+                    {/* Actions */}
+                    <div className="space-y-2 pt-1">
+                      <Button
+                        type="button"
+                        variant={mmSaved ? "secondary" : "primary"}
+                        className="w-full"
+                        onClick={handleMmSave}
+                        isLoading={mmSaving}
+                        disabled={mmSaved || allItems.length === 0}
+                        data-testid="button-mm-save"
+                      >
+                        {mmSaved ? (
+                          <><Check className="w-4 h-4 mr-2" />{t.assistant.mixmatch.savedToLookbook}</>
+                        ) : (
+                          <><BookMarked className="w-4 h-4 mr-2" />{t.assistant.mixmatch.saveToLookbook}</>
+                        )}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="w-full"
+                        onClick={() => {
+                          mixMatchMutation.reset();
+                          setMmSaved(false);
+                        }}
+                        data-testid="button-mm-try-another"
+                      >
+                        <RefreshCw className="w-4 h-4 mr-2" />
+                        {t.assistant.mixmatch.tryAnother}
+                      </Button>
                     </div>
                   </motion.div>
                 );

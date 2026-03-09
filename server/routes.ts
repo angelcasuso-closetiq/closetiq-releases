@@ -455,6 +455,98 @@ Respond ONLY with valid JSON (no markdown, no explanation):
     }
   });
 
+  // --- AI: Mix & Match ---
+  app.post('/api/ai/mix-match', async (req, res) => {
+    try {
+      const { clothingId } = z.object({ clothingId: z.number() }).parse(req.body);
+      const [allClothes, profile] = await Promise.all([storage.getClothes(), storage.getProfile()]);
+
+      const anchor = allClothes.find(c => c.id === clothingId);
+      if (!anchor) return res.status(404).json({ message: "Clothing item not found" });
+
+      if (allClothes.length < 3) {
+        return res.json({
+          anchorId: clothingId,
+          matches: [],
+          reasoning: "Add more items to your wardrobe to get mix & match suggestions.",
+        });
+      }
+
+      const others = allClothes.filter(c => c.id !== clothingId);
+
+      function normCat(cat: string): string {
+        const c = (cat || "").toLowerCase();
+        if (["tops","shirt","blouse","tee","t-shirt","sweater","hoodie"].some(k => c.includes(k))) return "tops";
+        if (["bottoms","pant","jean","trouser","skirt","short","legging"].some(k => c.includes(k))) return "bottoms";
+        if (["dress","gown","frock"].some(k => c.includes(k))) return "dresses";
+        if (["outerwear","jacket","coat","blazer","cardigan"].some(k => c.includes(k))) return "outerwear";
+        if (["shoes","shoe","boot","sneaker","heel","sandal","loafer"].some(k => c.includes(k))) return "shoes";
+        return cat;
+      }
+
+      const anchorCat = normCat(anchor.category);
+      const othersByCategory = others.reduce((acc, c) => {
+        const cat = normCat(c.category);
+        if (!acc[cat]) acc[cat] = [];
+        acc[cat].push(c);
+        return acc;
+      }, {} as Record<string, typeof others>);
+
+      const wardrobeLines = Object.entries(othersByCategory).map(([cat, items]) => {
+        return `${cat.toUpperCase()}: ${items.map(c => `ID:${c.id}(${c.color || "?"},${c.style || "any"},${c.season || "all"})`).join(", ")}`;
+      }).join("\n");
+
+      let profileNote = "";
+      if (profile) {
+        const parts: string[] = [];
+        if (profile.preferredStyle) parts.push(`Preferred style: ${profile.preferredStyle}`);
+        if (profile.favoriteColors) parts.push(`Favorite colors: ${profile.favoriteColors}`);
+        if (parts.length > 0) profileNote = parts.join(". ") + ".";
+      }
+
+      const prompt = `You are a fashion stylist. The user has selected this anchor piece:
+ANCHOR: ID:${anchor.id} | Category:${anchorCat} | Color:${anchor.color || "unknown"} | Style:${anchor.style || "any"} | Season:${anchor.season || "all"}
+
+Their remaining wardrobe:
+${wardrobeLines}
+
+${profileNote ? `User profile: ${profileNote}` : ""}
+
+Find the BEST matching items from the wardrobe to pair with the anchor piece. Select ONE item from each relevant category (excluding the anchor's own category). Prioritize color harmony, style compatibility, and season. If no shoes exist, skip shoes.
+
+Respond ONLY with a JSON object (no markdown):
+{
+  "matches": [
+    { "clothingId": <number>, "category": "<category>", "reason": "<1 sentence why it pairs well>" },
+    ...
+  ],
+  "reasoning": "<2-3 sentence overall styling note for this combination>"
+}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_tokens: 400,
+        messages: [{ role: "user", content: prompt }],
+      });
+
+      const raw = response.choices[0]?.message?.content?.trim() || "{}";
+      const jsonStr = raw.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/i, "").trim();
+      const result = JSON.parse(jsonStr);
+
+      return res.json({
+        anchorId: clothingId,
+        matches: (result.matches || []).filter((m: any) =>
+          typeof m.clothingId === "number" && allClothes.some(c => c.id === m.clothingId)
+        ),
+        reasoning: result.reasoning || "",
+      });
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      console.error("Mix & Match error:", err);
+      res.status(500).json({ message: "Failed to find matches" });
+    }
+  });
+
   // --- Calendar ---
   app.get(api.calendar.list.path, async (_req, res) => {
     const entries = await storage.getCalendarEntries();

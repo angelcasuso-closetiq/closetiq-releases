@@ -189,6 +189,23 @@ export const api = {
       },
     },
   },
+  mixMatch: {
+    method: 'POST' as const,
+    path: '/api/ai/mix-match' as const,
+    input: z.object({ clothingId: z.number() }),
+    responses: {
+      200: z.object({
+        anchorId: z.number(),
+        matches: z.array(z.object({
+          clothingId: z.number(),
+          category: z.string(),
+          reason: z.string(),
+        })),
+        reasoning: z.string(),
+      }),
+      404: errorSchemas.notFound,
+    },
+  },
   uploads: {
     uploadImage: {
       method: 'POST' as const,
