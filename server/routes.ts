@@ -220,7 +220,6 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
       const cutoffStr = cutoff.toISOString().slice(0, 10);
 
       const recentEntries = calendarEntries.filter(e => e.date >= cutoffStr && e.outfitId);
-      // outfitId → most recent date worn
       const recentOutfitMap: Record<number, string> = {};
       for (const e of recentEntries) {
         if (!e.outfitId) continue;
@@ -229,73 +228,95 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
         }
       }
 
-      // Build worn-recently note for prompt
       const wornRecentlyLines = Object.entries(recentOutfitMap).map(([oid, date]) => {
         const daysAgo = Math.round((today.getTime() - new Date(date).getTime()) / 86400000);
         return `Outfit ID ${oid} was worn ${daysAgo} day${daysAgo !== 1 ? "s" : ""} ago — prefer avoiding if possible.`;
       });
 
-      // Wardrobe context
-      const wardrobeContext = clothes
-        .map((c) => `ID: ${c.id}, Category: ${c.category}, Color: ${c.color || "unknown"}, Style: ${c.style || "unknown"}, Season: ${c.season || "all"}`)
-        .join("\n");
+      // Normalize category names for the AI context (handles legacy seed data)
+      function normalizeCategory(cat: string): string {
+        const c = (cat || "").toLowerCase().trim();
+        if (["shirt","blouse","tee","t-shirt","top","sweater","hoodie","jumper","pullover"].some(k => c.includes(k))) return "tops";
+        if (["pant","jean","trouser","skirt","short","legging","bottom"].some(k => c.includes(k))) return "bottoms";
+        if (["dress","gown","frock"].some(k => c.includes(k))) return "dresses";
+        if (["jacket","coat","blazer","outerwear","cardigan","vest"].some(k => c.includes(k))) return "outerwear";
+        if (["shoe","boot","sneaker","heel","sandal","loafer","pump","flat"].some(k => c.includes(k))) return "shoes";
+        if (["bag","belt","hat","scarf","jewelry","watch","accessory","accessories"].some(k => c.includes(k))) return "accessories";
+        return cat;
+      }
 
-      // Weather context
+      // Group wardrobe by normalized category for clearer AI context
+      const byCategory: Record<string, typeof clothes> = {};
+      for (const c of clothes) {
+        const cat = normalizeCategory(c.category);
+        if (!byCategory[cat]) byCategory[cat] = [];
+        byCategory[cat].push(c);
+      }
+      const wardrobeContext = Object.entries(byCategory)
+        .map(([cat, items]) => {
+          const list = items.map(c =>
+            `  ID:${c.id} | Color:${c.color || "unknown"} | Style:${c.style || "any"} | Season:${c.season || "all"}`
+          ).join("\n");
+          return `${cat.toUpperCase()}:\n${list}`;
+        })
+        .join("\n\n");
+
+      // Weather context + advice
       let weatherNote = "";
+      let needsOuterwear = false;
       if (weather) {
         const { tempC, condition } = weather;
-        let tempAdvice = "";
-        if (tempC >= 25) tempAdvice = "It's warm — prefer light fabrics, avoid heavy outerwear.";
-        else if (tempC >= 15) tempAdvice = "Mild weather — layers like jackets are great.";
-        else if (tempC >= 5) tempAdvice = "Cool — recommend adding a jacket or coat.";
-        else tempAdvice = "Very cold — prioritize warm outerwear and layering.";
-        weatherNote = `Current weather: ${condition}, ${tempC}°C. ${tempAdvice}`;
-        if (condition === "Rainy" || condition === "Stormy" || condition === "Showery") {
-          weatherNote += " Avoid suede and delicate fabrics; practical footwear is key.";
+        if (tempC >= 25) weatherNote = `${condition}, ${tempC}°C — light fabrics only, skip heavy outerwear.`;
+        else if (tempC >= 15) { weatherNote = `${condition}, ${tempC}°C — mild, a light jacket is optional.`; }
+        else if (tempC >= 5) { weatherNote = `${condition}, ${tempC}°C — cool, include a jacket or coat.`; needsOuterwear = true; }
+        else { weatherNote = `${condition}, ${tempC}°C — very cold, prioritize warm outerwear and layers.`; needsOuterwear = true; }
+        if (["Rainy","Stormy","Showery"].includes(condition)) {
+          weatherNote += " Practical footwear is important — avoid suede.";
         }
-        if (condition === "Snowy" || condition === "Snow Showers") {
-          weatherNote += " Prioritize warm boots and heavy outerwear.";
+        if (["Snowy","Snow Showers"].includes(condition)) {
+          weatherNote += " Warm boots and heavy outerwear are essential.";
         }
       }
 
       const occasionNote = occasion && occasion !== "any"
-        ? `Occasion: ${occasion}.`
-        : "Occasion: everyday versatile wear.";
+        ? `Occasion: ${occasion}`
+        : "Occasion: everyday versatile wear";
 
-      const systemPrompt = `You are an expert fashion stylist with deep knowledge of color theory, outfit composition, and weather-appropriate dressing.
+      const outerwearRule = needsOuterwear && byCategory["outerwear"]?.length
+        ? "- MUST include one outerwear item from the OUTERWEAR section due to the cold/wet weather."
+        : "- Outerwear is optional unless the weather requires it.";
 
-## Context
-${occasionNote}
-${weatherNote ? `## Weather\n${weatherNote}` : ""}
-${wornRecentlyLines.length > 0 ? `## Recently Worn (avoid repeating if wardrobe allows)\n${wornRecentlyLines.join("\n")}` : ""}
+      const systemPrompt = `You are a professional fashion stylist. Generate EXACTLY 3 distinct outfit suggestions using ONLY the clothing IDs listed below.
 
-## Your Task
-Generate UP TO 3 distinct outfit combinations using ONLY the IDs provided. Each outfit must follow these rules:
+## Rules — every outfit MUST follow all of these:
+1. TOPS/DRESS: Include exactly one top OR one dress. A dress alone satisfies both top and bottom.
+2. BOTTOMS: Include exactly one bottom (pants/skirt/shorts) UNLESS the outfit already has a dress.
+3. SHOES: You MUST include one item from the SHOES section in every outfit (if shoes exist in wardrobe).
+4. OUTERWEAR: ${outerwearRule}
+5. NO DUPLICATES: Do not use the same clothing ID in multiple outfits.
+6. ONLY USE VALID IDs: Use only the IDs listed below — never invent IDs.
 
-### Category completeness
-- Always include at least one top (shirt/dress) AND one bottom (pants/skirt) OR a dress alone
-- Add shoes if available; add outerwear if the weather is cool/cold or rainy
-- Do NOT create an outfit of only bottoms or only accessories
+## Color compatibility rules:
+- Neutral base (white/black/grey/beige) pairs with almost anything.
+- Complementary colors (blue+orange, purple+yellow) create bold contrast.
+- Analogous colors (navy+sky blue+white) are harmonious and safe.
+- Monochromatic (same hue, different tones) is always elegant.
+- Avoid clashing: red+pink, orange+purple.
 
-### Color compatibility
-- NEUTRAL base: white/beige/black/grey pairs with almost anything
-- COMPLEMENTARY: opposite colors on the wheel (e.g. blue + orange, purple + yellow)
-- ANALOGOUS: neighboring colors (e.g. navy + sky blue + white)
-- MONOCHROMATIC: same hue in different tones (e.g. light blue + denim blue)
-- AVOID clashing combinations (red + pink, orange + purple) unless it's a bold fashion choice
+## Context:
+- ${occasionNote}
+${weatherNote ? `- Weather: ${weatherNote}` : ""}
+${wornRecentlyLines.length > 0 ? `- Wear history (avoid repeating):\n  ${wornRecentlyLines.join("\n  ")}` : ""}
 
-### Variety
-- Use different items across the 3 outfits as much as the wardrobe allows
-- If an outfit was recently worn, try not to repeat it
-
-Respond ONLY with a valid JSON object (no markdown):
+Respond ONLY with valid JSON (no markdown, no explanation):
 {
   "outfits": [
     {
-      "clothingIds": [1, 2, 3],
-      "name": "Short outfit name (2-4 words)",
-      "reasoning": "2 sentences: first explain the color harmony, then explain why it suits the weather/occasion.",
-      "colorHarmony": ["color1", "color2", "color3"]
+      "clothingIds": [array of integer IDs],
+      "name": "2-4 word outfit name",
+      "reasoning": "One sentence on color harmony. One sentence on weather/occasion fit.",
+      "colorHarmony": ["color1", "color2", "color3"],
+      "harmonyType": "one of: Neutral Base | Complementary | Analogous | Monochromatic | Bold Contrast"
     }
   ]
 }`;
@@ -304,18 +325,76 @@ Respond ONLY with a valid JSON object (no markdown):
         model: "gpt-4o-mini",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: `My wardrobe:\n${wardrobeContext}` },
+          { role: "user", content: `My wardrobe:\n\n${wardrobeContext}` },
         ],
         response_format: { type: "json_object" },
       });
 
       const raw = response.choices[0]?.message?.content || '{"outfits":[]}';
-      const result = JSON.parse(raw);
-      if (!Array.isArray(result.outfits)) result.outfits = [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.outfits)) parsed.outfits = [];
+
+      // ── Server-side validation + auto-fix ───────────────────────────────
+      const validIds = new Set(clothes.map(c => c.id));
+      const clotheById = new Map(clothes.map(c => [c.id, c]));
+      const shoeItems = clothes.filter(c => normalizeCategory(c.category) === "shoes");
+      const usedIds = new Set<number>();
+
+      const TOP_CATS = new Set(["tops", "dresses", "outerwear"]);
+      const BOTTOM_CATS = new Set(["bottoms", "dresses"]);
+      const DRESS_CATS = new Set(["dresses"]);
+
+      const validatedOutfits = [];
+
+      for (const outfit of parsed.outfits) {
+        if (!Array.isArray(outfit.clothingIds)) continue;
+
+        // 1. Filter to only valid, known IDs
+        let ids: number[] = outfit.clothingIds
+          .map((id: unknown) => Number(id))
+          .filter((id: number) => validIds.has(id));
+
+        const items = ids.map(id => clotheById.get(id)!);
+        const hasDress = items.some(i => DRESS_CATS.has(normalizeCategory(i.category)));
+        const hasTop = items.some(i => TOP_CATS.has(normalizeCategory(i.category)));
+        const hasBottom = items.some(i => BOTTOM_CATS.has(normalizeCategory(i.category)));
+        const hasShoes = items.some(i => normalizeCategory(i.category) === "shoes");
+
+        // 2. Skip outfits missing both a top and bottom (no valid base)
+        if (!hasTop && !hasDress) continue;
+        if (!hasBottom && !hasDress) continue;
+
+        // 3. Auto-add shoes if missing and shoes exist in wardrobe
+        if (!hasShoes && shoeItems.length > 0) {
+          // Pick shoes not already used in another outfit; prefer color-neutral
+          const availableShoes = shoeItems.filter(s => !usedIds.has(s.id));
+          if (availableShoes.length > 0) {
+            const neutralColors = ["white", "black", "beige", "grey", "gray", "nude", "tan", "brown"];
+            const neutral = availableShoes.find(s =>
+              neutralColors.some(n => (s.color || "").toLowerCase().includes(n))
+            );
+            const bestShoe = neutral || availableShoes[0];
+            ids.push(bestShoe.id);
+          }
+        }
+
+        // 4. Track used IDs to encourage variety across outfits
+        for (const id of ids) usedIds.add(id);
+
+        validatedOutfits.push({
+          clothingIds: ids,
+          name: outfit.name || "Styled Look",
+          reasoning: outfit.reasoning || "",
+          colorHarmony: Array.isArray(outfit.colorHarmony) ? outfit.colorHarmony : [],
+          harmonyType: outfit.harmonyType || "",
+        });
+
+        if (validatedOutfits.length === 3) break;
+      }
 
       res.json({
         weather: weather ?? undefined,
-        outfits: result.outfits,
+        outfits: validatedOutfits,
       });
     } catch (err) {
       console.error("AI Suggestion Error:", err);

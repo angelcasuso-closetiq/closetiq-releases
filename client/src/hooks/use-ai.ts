@@ -16,6 +16,7 @@ export type OutfitSuggestion = {
   name: string;
   reasoning: string;
   colorHarmony: string[];
+  harmonyType?: string;
 };
 
 export type OutfitFromPhotoResult = {

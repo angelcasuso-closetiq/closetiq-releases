@@ -40,6 +40,25 @@ function colorToHex(name: string): string {
 type Occasion = "any" | "casual" | "work" | "formal" | "evening" | "sport";
 const OCCASION_VALUES: Occasion[] = ["any", "casual", "work", "formal", "evening", "sport"];
 
+// ── Category badge label for clothing items ──────────────────────────────────
+const CATEGORY_LABELS: Record<string, { short: string; color: string }> = {
+  tops:      { short: "TOP",   color: "bg-sky-500/90 text-white" },
+  bottoms:   { short: "BTM",   color: "bg-violet-500/90 text-white" },
+  dresses:   { short: "DRESS", color: "bg-pink-500/90 text-white" },
+  outerwear: { short: "OUTER", color: "bg-amber-500/90 text-white" },
+  shoes:     { short: "SHOES", color: "bg-emerald-500/90 text-white" },
+  accessories:{ short: "ACC",  color: "bg-rose-500/90 text-white" },
+};
+
+// ── Harmony type badge ────────────────────────────────────────────────────────
+const HARMONY_COLORS: Record<string, string> = {
+  "Neutral Base":   "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300",
+  "Complementary":  "bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-300",
+  "Analogous":      "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300",
+  "Monochromatic":  "bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-300",
+  "Bold Contrast":  "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300",
+};
+
 // ── Shared outfit card ───────────────────────────────────────────────────────
 function OutfitCard({
   outfit,
@@ -65,6 +84,10 @@ function OutfitCard({
     .map((id) => clothes.find((c) => c.id === id))
     .filter(Boolean) as Clothing[];
 
+  const harmonyStyle = outfit.harmonyType
+    ? HARMONY_COLORS[outfit.harmonyType] ?? "bg-secondary text-secondary-foreground"
+    : null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -74,29 +97,40 @@ function OutfitCard({
       data-testid={`outfit-card-${index}`}
     >
       {/* Header */}
-      <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
-        <div>
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-            {t.assistant.generator.lookOf(index + 1, total)}
-          </span>
-          <h3 className="text-lg font-bold text-foreground leading-tight mt-0.5">{outfit.name}</h3>
-        </div>
-        {outfit.colorHarmony.length > 0 && (
-          <div className="flex gap-1.5 shrink-0 mt-1">
-            {outfit.colorHarmony.slice(0, 4).map((color, i) => (
-              <div
-                key={i}
-                title={color}
-                className="w-5 h-5 rounded-full border-2 border-white shadow-sm"
-                style={{ backgroundColor: colorToHex(color) }}
-              />
-            ))}
+      <div className="px-5 pt-5 pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              {t.assistant.generator.lookOf(index + 1, total)}
+            </span>
+            <h3 className="text-lg font-bold text-foreground leading-tight mt-0.5 truncate">{outfit.name}</h3>
           </div>
+          {outfit.colorHarmony.length > 0 && (
+            <div className="flex gap-1 shrink-0 mt-1">
+              {outfit.colorHarmony.slice(0, 4).map((color, i) => (
+                <div
+                  key={i}
+                  title={color}
+                  className="w-5 h-5 rounded-full border-2 border-background shadow-sm"
+                  style={{ backgroundColor: colorToHex(color) }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+        {harmonyStyle && (
+          <span
+            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full mt-2 ${harmonyStyle}`}
+            data-testid={`harmony-badge-${index}`}
+          >
+            <Palette className="w-2.5 h-2.5" />
+            {outfit.harmonyType}
+          </span>
         )}
       </div>
 
       {/* Clothing strip */}
-      <div className="px-4 pb-2 flex gap-2 overflow-x-auto">
+      <div className="px-4 pb-2 flex gap-2 overflow-x-auto scrollbar-none">
         {leadPhoto && (
           <div className="relative flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
             <img src={leadPhoto} alt="Your item" className="w-full h-full object-cover" />
@@ -110,20 +144,30 @@ function OutfitCard({
             {t.assistant.fromPhoto.emptyWardrobe}
           </div>
         ) : (
-          items.map((item) => (
-            <div
-              key={item.id}
-              className="flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30"
-              data-testid={`outfit-item-${item.id}`}
-            >
-              <img
-                src={item.imageUrl}
-                alt={`${item.color} ${item.category}`}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
-          ))
+          items.map((item) => {
+            const catLabel = CATEGORY_LABELS[item.category];
+            return (
+              <div
+                key={item.id}
+                className="relative flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30"
+                data-testid={`outfit-item-${item.id}`}
+              >
+                <img
+                  src={item.imageUrl}
+                  alt={`${item.color} ${item.category}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                {catLabel && (
+                  <span
+                    className={`absolute bottom-1 left-1 text-[8px] font-bold px-1.5 py-0.5 rounded-full leading-none ${catLabel.color}`}
+                  >
+                    {catLabel.short}
+                  </span>
+                )}
+              </div>
+            );
+          })
         )}
       </div>
 
