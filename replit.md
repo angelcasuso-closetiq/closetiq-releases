@@ -18,8 +18,12 @@ A mobile-first web app that helps users manage their wardrobe and create AI-powe
 4. **Shopping Assistant** — Warns if user already owns similar items before buying
 5. **Outfit Calendar** — Log outfits to dates; Repeat Radar shows recently worn looks
 6. **User Profile** — Name, preferred style (casual/elegant/sporty/minimal), favorite colors, clothing size; AI reads profile to personalize outfit recommendations
-7. **Mobile-First Design** — Max-width 390px constraint, 5-tab bottom navigation, polished animations
-8. **Multilingual (EN/ES/FR/PT/IT)** — Animated dropdown language selector; all UI text from typed translation objects; preference persisted to localStorage
+7. **Rate My Outfit** — Upload outfit photo; AI scores 1–10 with color harmony, style compatibility, and improvement tips; share card generation
+8. **Mix & Match** — Select any wardrobe item; AI finds best category-based pairings and explains why
+9. **Virtual Try-On** — Upload personal photo + select clothing item; AI generates a DALL-E 3 fashion preview showing the user wearing the item
+10. **Pattern Detection** — AI vision auto-detects fabric pattern (solid, stripes, floral, denim, plaid, checkered, graphic, animal) on upload
+11. **Mobile-First Design** — Max-width 390px constraint, 5-tab bottom navigation, horizontally scrollable AI Stylist tab bar, polished animations
+12. **Multilingual (EN/ES/FR/PT/IT)** — Animated dropdown language selector; all UI text from typed translation objects; preference persisted to localStorage
 
 ## Architecture
 - `shared/schema.ts` — Drizzle table definitions (clothes, outfits, outfitClothes, calendarEntries, userProfile)
@@ -49,6 +53,9 @@ A mobile-first web app that helps users manage their wardrobe and create AI-powe
 - `GET /api/calendar` — list calendar entries
 - `POST /api/calendar` — upsert calendar entry
 - `DELETE /api/calendar/:date` — remove calendar entry
+- `POST /api/ai/rate-outfit` — AI rates an outfit photo (score 1-10, color harmony, style tips)
+- `POST /api/ai/mix-match` — AI finds best wardrobe pairings for a selected anchor item
+- `POST /api/ai/virtual-try-on` — two-step: GPT-4o-mini analyzes user photo + clothing item, then DALL-E 3 generates a try-on preview image
 
 ## Key Design Decisions
 - Category normalization: `normalizeCategory()` in routes.ts maps legacy/raw names (shirt, pants, jacket) to standard ones (tops, bottoms, outerwear) — wardrobe works regardless of how items were added

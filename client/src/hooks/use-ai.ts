@@ -123,6 +123,31 @@ export function useMixMatch() {
   });
 }
 
+export type VirtualTryOnResult = {
+  imageUrl: string;
+  prompt: string;
+};
+
+export function useVirtualTryOn() {
+  return useMutation({
+    mutationFn: async ({ userPhoto, clothingId }: { userPhoto: File; clothingId: number }): Promise<VirtualTryOnResult> => {
+      const formData = new FormData();
+      formData.append("userPhoto", userPhoto);
+      formData.append("clothingId", String(clothingId));
+      const res = await fetch("/api/ai/virtual-try-on", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as any).message || "Failed to generate try-on");
+      }
+      return res.json();
+    },
+  });
+}
+
 export function useRateOutfit() {
   return useMutation({
     mutationFn: async (file: File): Promise<OutfitRating> => {

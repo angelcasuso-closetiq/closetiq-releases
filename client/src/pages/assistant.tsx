@@ -7,6 +7,7 @@ import {
   useWeather,
   useRateOutfit,
   useMixMatch,
+  useVirtualTryOn,
   type OutfitSuggestion,
   type OutfitFromPhotoResult,
   type OutfitRating,
@@ -442,7 +443,7 @@ async function generateShareImage(
 }
 
 // ── Main page ─────────────────────────────────────────────────────────────────
-type Tab = "stylist" | "photo" | "shopping" | "rate" | "mixmatch";
+type Tab = "stylist" | "photo" | "shopping" | "rate" | "mixmatch" | "tryon";
 
 export default function AssistantPage() {
   const { t } = useT();
@@ -476,12 +477,19 @@ export default function AssistantPage() {
   const [mmSaved, setMmSaved] = useState(false);
   const [mmSaving, setMmSaving] = useState(false);
 
+  // ── Virtual Try-On tab state ──────────────────────────────────────────────
+  const [tryonUserPreview, setTryonUserPreview] = useState<string | null>(null);
+  const [tryonUserFile, setTryonUserFile] = useState<File | null>(null);
+  const [tryonSelectedId, setTryonSelectedId] = useState<number | null>(null);
+  const tryonFileInputRef = useRef<HTMLInputElement>(null);
+
   const { data: clothes = [] } = useClothes();
   const suggestMutation = useSuggestOutfit();
   const photoMutation = useOutfitFromPhoto();
   const shoppingMutation = useShoppingAssistant();
   const rateMutation = useRateOutfit();
   const mixMatchMutation = useMixMatch();
+  const tryonMutation = useVirtualTryOn();
   const createOutfitMutation = useCreateOutfit();
   const { data: weather } = useWeather(
     coords?.lat ?? null,
@@ -644,6 +652,7 @@ export default function AssistantPage() {
     { id: "shopping", label: t.assistant.tabs.shopper },
     { id: "rate",     label: t.assistant.tabs.rate },
     { id: "mixmatch", label: t.assistant.tabs.mixmatch },
+    { id: "tryon",    label: t.assistant.tabs.tryon },
   ];
 
   return (
@@ -651,13 +660,16 @@ export default function AssistantPage() {
 
       {/* Tabs */}
       <div className="px-6 pt-4 pb-2 sticky top-[73px] z-30 bg-background/90 backdrop-blur-xl">
-        <div className="flex p-1 bg-secondary rounded-xl">
+        <div
+          className="flex gap-1 p-1 bg-secondary rounded-xl overflow-x-auto"
+          style={{ scrollbarWidth: "none" }}
+        >
           {TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               data-testid={`tab-${tab.id}`}
-              className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all leading-tight ${
+              className={`shrink-0 px-3 py-2.5 text-xs font-semibold rounded-lg transition-all leading-tight whitespace-nowrap ${
                 activeTab === tab.id
                   ? "bg-background shadow text-foreground"
                   : "text-muted-foreground"
@@ -1594,6 +1606,203 @@ export default function AssistantPage() {
                   </motion.div>
                 );
               })()}
+            </motion.div>
+          )}
+
+          {/* ── Virtual Try-On Tab ── */}
+          {activeTab === "tryon" && (
+            <motion.div
+              key="tryon"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              className="space-y-5"
+            >
+              {/* Explainer */}
+              <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center shrink-0">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-base mb-1">{t.assistant.tryon.title}</h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {t.assistant.tryon.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Result view */}
+              {tryonMutation.data ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-4"
+                >
+                  <h3 className="text-base font-bold">{t.assistant.tryon.resultTitle}</h3>
+
+                  {/* Generated image */}
+                  <div className="rounded-3xl overflow-hidden bg-secondary/20 border border-border/50 shadow-sm">
+                    <img
+                      src={tryonMutation.data.imageUrl}
+                      alt="Virtual try-on result"
+                      className="w-full object-cover"
+                      data-testid="tryon-result-image"
+                    />
+                  </div>
+
+                  {/* Disclaimer */}
+                  <p className="text-[11px] text-muted-foreground/70 italic text-center px-2">
+                    {t.assistant.tryon.generationNote}
+                  </p>
+
+                  {/* Actions */}
+                  <div className="space-y-2">
+                    <a
+                      href={tryonMutation.data.imageUrl}
+                      download="virtual-tryon.png"
+                      target="_blank"
+                      rel="noreferrer"
+                      data-testid="button-tryon-download"
+                      className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold transition-opacity active:opacity-80"
+                    >
+                      <Download className="w-4 h-4" />
+                      {t.assistant.tryon.download}
+                    </a>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => {
+                        tryonMutation.reset();
+                        setTryonSelectedId(null);
+                        setTryonUserPreview(null);
+                        setTryonUserFile(null);
+                      }}
+                      data-testid="button-tryon-another"
+                    >
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      {t.assistant.tryon.tryAnother}
+                    </Button>
+                  </div>
+                </motion.div>
+              ) : (
+                <>
+                  {/* Step 1: Upload photo */}
+                  <div>
+                    <p className="text-sm font-bold text-foreground mb-3">{t.assistant.tryon.step1}</p>
+                    <input
+                      ref={tryonFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      data-testid="input-tryon-photo"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setTryonUserFile(file);
+                        const reader = new FileReader();
+                        reader.onload = (ev) => setTryonUserPreview(ev.target?.result as string);
+                        reader.readAsDataURL(file);
+                        tryonMutation.reset();
+                      }}
+                    />
+                    {tryonUserPreview ? (
+                      <div className="relative rounded-2xl overflow-hidden bg-secondary/20 border border-border/50">
+                        <img src={tryonUserPreview} alt="" className="w-full max-h-52 object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => tryonFileInputRef.current?.click()}
+                          data-testid="button-tryon-change-photo"
+                          className="absolute bottom-2 right-2 bg-background/90 backdrop-blur-sm text-foreground text-xs font-semibold px-3 py-1.5 rounded-full border border-border shadow"
+                        >
+                          {t.assistant.tryon.changeBtn}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => tryonFileInputRef.current?.click()}
+                        data-testid="button-tryon-upload"
+                        className="w-full flex flex-col items-center justify-center gap-3 py-10 rounded-2xl border-2 border-dashed border-border/60 bg-secondary/20 active:bg-secondary/40 transition-colors"
+                      >
+                        <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                          <Camera className="w-6 h-6 text-primary" />
+                        </div>
+                        <span className="text-sm font-semibold text-foreground">{t.assistant.tryon.uploadBtn}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Step 2: Select clothing item */}
+                  {clothes.length === 0 ? (
+                    <div className="text-center py-8 bg-secondary/20 rounded-2xl">
+                      <Shirt className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">{t.assistant.tryon.noWardrobe}</p>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-sm font-bold text-foreground mb-1">{t.assistant.tryon.step2}</p>
+                      <p className="text-xs text-muted-foreground mb-3">{t.assistant.tryon.selectItem}</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {clothes.map((item) => {
+                          const cat = normalizeCat(item.category);
+                          const catLabel = CATEGORY_LABELS[cat];
+                          const isSelected = tryonSelectedId === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setTryonSelectedId(item.id);
+                                tryonMutation.reset();
+                              }}
+                              data-testid={`tryon-item-${item.id}`}
+                              className={`relative aspect-[3/4] rounded-2xl overflow-hidden bg-secondary/30 transition-all ${
+                                isSelected ? "ring-2 ring-primary ring-offset-2" : "opacity-75 active:opacity-100"
+                              }`}
+                            >
+                              <img src={item.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+                              {catLabel && (
+                                <span className={`absolute bottom-1 left-1 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}>
+                                  {catLabel.short}
+                                </span>
+                              )}
+                              {isSelected && (
+                                <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow">
+                                  <Check className="w-3 h-3 text-primary-foreground" />
+                                </div>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Generate button */}
+                  {tryonUserFile && tryonSelectedId && (
+                    <Button
+                      type="button"
+                      className="w-full"
+                      onClick={() => tryonMutation.mutate({ userPhoto: tryonUserFile, clothingId: tryonSelectedId })}
+                      isLoading={tryonMutation.isPending}
+                      data-testid="button-tryon-generate"
+                    >
+                      {tryonMutation.isPending ? (
+                        t.assistant.tryon.generating
+                      ) : (
+                        <><Sparkles className="w-4 h-4 mr-2" />{t.assistant.tryon.tryOnButton}</>
+                      )}
+                    </Button>
+                  )}
+
+                  {tryonMutation.isError && (
+                    <p className="text-sm text-destructive text-center">{t.assistant.tryon.error}</p>
+                  )}
+                </>
+              )}
             </motion.div>
           )}
 
