@@ -17,7 +17,7 @@ import {
   Sparkles, ShoppingBag, Wand2, ArrowRight,
   RefreshCw, BookMarked, Check, Camera, Upload,
   Shirt, Tag, Palette, X, MapPin,
-  History, Star, Lightbulb,
+  History, Star, Lightbulb, Share2, Download,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
@@ -244,6 +244,129 @@ function SkeletonCard({ index }: { index: number }) {
   );
 }
 
+// ── Share image generator (Canvas API) ───────────────────────────────────────
+async function generateShareImage(
+  previewDataUrl: string,
+  score: number,
+  overallVibe: string,
+  scoreLabel: string,
+): Promise<Blob> {
+  const W = 1080;
+  const H = 1350;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+
+  // Load photo
+  const img = new Image();
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = reject;
+    img.src = previewDataUrl;
+  });
+
+  // Draw photo (cover-fit into top 64%)
+  const photoH = Math.round(H * 0.64);
+  const scale = Math.max(W / img.naturalWidth, photoH / img.naturalHeight);
+  const drawW = img.naturalWidth * scale;
+  const drawH = img.naturalHeight * scale;
+  ctx.drawImage(img, (W - drawW) / 2, (photoH - drawH) / 2, drawW, drawH);
+
+  // Gradient fade into bottom panel
+  const fadeGrad = ctx.createLinearGradient(0, photoH - 220, 0, photoH);
+  fadeGrad.addColorStop(0, "rgba(12,12,18,0)");
+  fadeGrad.addColorStop(1, "rgba(12,12,18,1)");
+  ctx.fillStyle = fadeGrad;
+  ctx.fillRect(0, photoH - 220, W, 220);
+
+  // Bottom panel background
+  ctx.fillStyle = "#0c0c12";
+  ctx.fillRect(0, photoH, W, H - photoH);
+
+  // Score circle
+  const scoreColor = score >= 8 ? "#10b981" : score >= 5 ? "#f59e0b" : "#ef4444";
+  const cx = W / 2;
+  const cy = photoH + 130;
+  const r = 108;
+  // Outer glow ring
+  ctx.shadowColor = scoreColor;
+  ctx.shadowBlur = 32;
+  ctx.strokeStyle = scoreColor;
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Score number
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 98px 'Arial Black', Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(score), cx, cy - 14);
+
+  // /10 subscript
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.font = "500 30px Arial, sans-serif";
+  ctx.fillText("/10", cx, cy + 62);
+
+  // Score label
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 54px Arial, sans-serif";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(scoreLabel, cx, photoH + 310);
+
+  // Vibe badge pill
+  const vibeText = overallVibe.toUpperCase();
+  ctx.font = "600 30px Arial, sans-serif";
+  const vibeW = ctx.measureText(vibeText).width + 56;
+  const vibeY = photoH + 355;
+  const vibeX = cx - vibeW / 2;
+  const vibeH = 56;
+  ctx.fillStyle = scoreColor + "28";
+  ctx.strokeStyle = scoreColor + "80";
+  ctx.lineWidth = 2;
+  const rad = vibeH / 2;
+  ctx.beginPath();
+  ctx.moveTo(vibeX + rad, vibeY);
+  ctx.lineTo(vibeX + vibeW - rad, vibeY);
+  ctx.quadraticCurveTo(vibeX + vibeW, vibeY, vibeX + vibeW, vibeY + rad);
+  ctx.lineTo(vibeX + vibeW, vibeY + vibeH - rad);
+  ctx.quadraticCurveTo(vibeX + vibeW, vibeY + vibeH, vibeX + vibeW - rad, vibeY + vibeH);
+  ctx.lineTo(vibeX + rad, vibeY + vibeH);
+  ctx.quadraticCurveTo(vibeX, vibeY + vibeH, vibeX, vibeY + vibeH - rad);
+  ctx.lineTo(vibeX, vibeY + rad);
+  ctx.quadraticCurveTo(vibeX, vibeY, vibeX + rad, vibeY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = scoreColor;
+  ctx.textBaseline = "middle";
+  ctx.fillText(vibeText, cx, vibeY + vibeH / 2 + 2);
+
+  // Divider line
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(80, H - 120);
+  ctx.lineTo(W - 80, H - 120);
+  ctx.stroke();
+
+  // ClosetIQ brand watermark
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
+  ctx.font = "500 28px Arial, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText("✦ ClosetIQ", cx, H - 72);
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("Canvas export failed"))),
+      "image/png",
+    );
+  });
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 type Tab = "stylist" | "photo" | "shopping" | "rate";
 
@@ -270,6 +393,8 @@ export default function AssistantPage() {
   // ── Rate My Outfit tab state ──────────────────────────────────────────────
   const [ratePreview, setRatePreview] = useState<string | null>(null);
   const [rateFile, setRateFile] = useState<File | null>(null);
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareMode, setShareMode] = useState<"idle" | "shared" | "downloaded">("idle");
   const rateFileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: clothes = [] } = useClothes();
@@ -381,14 +506,57 @@ export default function AssistantPage() {
   const handleRateClear = useCallback(() => {
     setRatePreview(null);
     setRateFile(null);
+    setShareMode("idle");
     rateMutation.reset();
     if (rateFileInputRef.current) rateFileInputRef.current.value = "";
   }, [rateMutation]);
 
   const handleRateSubmit = useCallback(() => {
     if (!rateFile) return;
+    setShareMode("idle");
     rateMutation.mutate(rateFile);
   }, [rateFile, rateMutation]);
+
+  const handleShare = useCallback(async () => {
+    if (!rateMutation.data || !ratePreview) return;
+    const { score, overallVibe } = rateMutation.data;
+    const label =
+      score >= 9 ? t.assistant.rate.scoreLabels.exceptional :
+      score >= 8 ? t.assistant.rate.scoreLabels.great :
+      score >= 7 ? t.assistant.rate.scoreLabels.good :
+      score >= 5 ? t.assistant.rate.scoreLabels.average :
+      score >= 3 ? t.assistant.rate.scoreLabels.needsWork :
+      t.assistant.rate.scoreLabels.majorIssues;
+
+    setIsSharing(true);
+    try {
+      const blob = await generateShareImage(ratePreview, score, overallVibe, label);
+      const file = new File([blob], "my-outfit-score.png", { type: "image/png" });
+
+      if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `My Outfit Score: ${score}/10`,
+          text: `${label} — ${overallVibe} ✨ Rated by ClosetIQ`,
+        });
+        setShareMode("shared");
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "my-outfit-score.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setShareMode("downloaded");
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") console.error("Share failed:", err);
+    } finally {
+      setIsSharing(false);
+    }
+  }, [rateMutation.data, ratePreview, t.assistant.rate.scoreLabels]);
 
   const TABS: { id: Tab; label: string }[] = [
     { id: "stylist",  label: t.assistant.tabs.generator },
@@ -1067,6 +1235,35 @@ export default function AssistantPage() {
                             </div>
                           ))}
                         </div>
+                      </div>
+
+                      {/* Share button */}
+                      <div className="pt-2 border-t border-border/50">
+                        <Button
+                          type="button"
+                          className="w-full"
+                          onClick={handleShare}
+                          isLoading={isSharing}
+                          data-testid="button-share-score"
+                        >
+                          {isSharing ? (
+                            t.assistant.rate.sharing
+                          ) : shareMode === "shared" ? (
+                            <><Check className="w-4 h-4 mr-2" /> {t.assistant.rate.shareSuccess}</>
+                          ) : shareMode === "downloaded" ? (
+                            <><Check className="w-4 h-4 mr-2" /> {t.assistant.rate.downloadSuccess}</>
+                          ) : (
+                            <>
+                              <Share2 className="w-4 h-4 mr-2" />
+                              {t.assistant.rate.shareButton}
+                            </>
+                          )}
+                        </Button>
+                        {shareMode === "downloaded" && (
+                          <p className="text-xs text-muted-foreground text-center mt-2">
+                            {t.assistant.rate.downloadHint}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </motion.div>
