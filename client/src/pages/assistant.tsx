@@ -52,6 +52,55 @@ const CATEGORY_LABELS: Record<string, { short: string; color: string }> = {
   accessories:{ short: "ACC",  color: "bg-rose-500/90 text-white" },
 };
 
+// ── Client-side category normalizer (mirrors server logic) ────────────────────
+function normalizeCat(cat: string): string {
+  const c = (cat || "").toLowerCase();
+  if (["tops","shirt","blouse","tee","t-shirt","sweater","hoodie","jumper","pullover"].some(k => c.includes(k))) return "tops";
+  if (["bottoms","pant","jean","trouser","skirt","short","legging"].some(k => c.includes(k))) return "bottoms";
+  if (["dress","gown","frock"].some(k => c.includes(k))) return "dresses";
+  if (["outerwear","jacket","coat","blazer","cardigan","vest"].some(k => c.includes(k))) return "outerwear";
+  if (["shoes","shoe","boot","sneaker","heel","sandal","loafer","pump","flat"].some(k => c.includes(k))) return "shoes";
+  if (["bag","belt","hat","scarf","jewelry","watch","accessory","accessories"].some(k => c.includes(k))) return "accessories";
+  return cat;
+}
+
+// ── Single outfit slot (image + badge) ───────────────────────────────────────
+function OutfitSlot({
+  item,
+  className = "",
+  badgeOverride,
+  isYours,
+}: {
+  item: Clothing | null;
+  className?: string;
+  badgeOverride?: string;
+  isYours?: boolean;
+}) {
+  if (!item) return null;
+  const cat = normalizeCat(item.category);
+  const label = badgeOverride ?? CATEGORY_LABELS[cat]?.short ?? cat.toUpperCase();
+  const badgeColor = badgeOverride
+    ? "bg-primary text-primary-foreground"
+    : (CATEGORY_LABELS[cat]?.color ?? "bg-muted text-muted-foreground");
+  return (
+    <div className={`relative rounded-2xl overflow-hidden bg-secondary/30 ${className}`}>
+      <img
+        src={item.imageUrl}
+        alt={`${item.color ?? ""} ${item.category}`}
+        className="w-full h-full object-cover"
+        loading="lazy"
+        data-testid={`outfit-item-${item.id}`}
+      />
+      {isYours && (
+        <div className="absolute inset-0 ring-2 ring-primary ring-inset rounded-2xl pointer-events-none" />
+      )}
+      <span className={`absolute bottom-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none ${badgeColor}`}>
+        {label}
+      </span>
+    </div>
+  );
+}
+
 // ── Harmony type badge ────────────────────────────────────────────────────────
 const HARMONY_COLORS: Record<string, string> = {
   "Neutral Base":   "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300",
