@@ -126,14 +126,15 @@ export function useMixMatch() {
 export type VirtualTryOnResult = {
   imageUrl: string;
   prompt: string;
+  itemCount: number;
 };
 
 export function useVirtualTryOn() {
   return useMutation({
-    mutationFn: async ({ userPhoto, clothingId }: { userPhoto: File; clothingId: number }): Promise<VirtualTryOnResult> => {
+    mutationFn: async ({ userPhoto, clothingIds }: { userPhoto: File; clothingIds: number[] }): Promise<VirtualTryOnResult> => {
       const formData = new FormData();
       formData.append("userPhoto", userPhoto);
-      formData.append("clothingId", String(clothingId));
+      formData.append("clothingIds", JSON.stringify(clothingIds));
       const res = await fetch("/api/ai/virtual-try-on", {
         method: "POST",
         body: formData,

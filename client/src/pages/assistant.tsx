@@ -480,7 +480,7 @@ export default function AssistantPage() {
   // ── Virtual Try-On tab state ──────────────────────────────────────────────
   const [tryonUserPreview, setTryonUserPreview] = useState<string | null>(null);
   const [tryonUserFile, setTryonUserFile] = useState<File | null>(null);
-  const [tryonSelectedId, setTryonSelectedId] = useState<number | null>(null);
+  const [tryonSelectedIds, setTryonSelectedIds] = useState<Set<number>>(new Set());
   const tryonFileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: clothes = [] } = useClothes();
@@ -1640,20 +1640,27 @@ export default function AssistantPage() {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-4"
                 >
-                  <h3 className="text-base font-bold">{t.assistant.tryon.resultTitle}</h3>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-bold">{t.assistant.tryon.resultTitle}</h3>
+                    {tryonMutation.data.itemCount > 0 && (
+                      <span className="text-xs text-primary font-semibold bg-primary/10 px-2.5 py-1 rounded-full">
+                        {t.assistant.tryon.itemsSelected(tryonMutation.data.itemCount)}
+                      </span>
+                    )}
+                  </div>
 
                   {/* Generated image */}
                   <div className="rounded-3xl overflow-hidden bg-secondary/20 border border-border/50 shadow-sm">
                     <img
                       src={tryonMutation.data.imageUrl}
-                      alt="Virtual try-on result"
+                      alt="Virtual outfit try-on result"
                       className="w-full object-cover"
                       data-testid="tryon-result-image"
                     />
                   </div>
 
                   {/* Disclaimer */}
-                  <p className="text-[11px] text-muted-foreground/70 italic text-center px-2">
+                  <p className="text-[11px] text-muted-foreground/60 italic text-center px-2">
                     {t.assistant.tryon.generationNote}
                   </p>
 
@@ -1661,7 +1668,7 @@ export default function AssistantPage() {
                   <div className="space-y-2">
                     <a
                       href={tryonMutation.data.imageUrl}
-                      download="virtual-tryon.png"
+                      download="virtual-outfit.png"
                       target="_blank"
                       rel="noreferrer"
                       data-testid="button-tryon-download"
@@ -1676,7 +1683,7 @@ export default function AssistantPage() {
                       className="w-full"
                       onClick={() => {
                         tryonMutation.reset();
-                        setTryonSelectedId(null);
+                        setTryonSelectedIds(new Set());
                         setTryonUserPreview(null);
                         setTryonUserFile(null);
                       }}
@@ -1710,7 +1717,7 @@ export default function AssistantPage() {
                     />
                     {tryonUserPreview ? (
                       <div className="relative rounded-2xl overflow-hidden bg-secondary/20 border border-border/50">
-                        <img src={tryonUserPreview} alt="" className="w-full max-h-52 object-cover" />
+                        <img src={tryonUserPreview} alt="" className="w-full max-h-48 object-cover" />
                         <button
                           type="button"
                           onClick={() => tryonFileInputRef.current?.click()}
@@ -1735,7 +1742,7 @@ export default function AssistantPage() {
                     )}
                   </div>
 
-                  {/* Step 2: Select clothing item */}
+                  {/* Step 2: Select clothing items (multi-select) */}
                   {clothes.length === 0 ? (
                     <div className="text-center py-8 bg-secondary/20 rounded-2xl">
                       <Shirt className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
@@ -1743,24 +1750,85 @@ export default function AssistantPage() {
                     </div>
                   ) : (
                     <div>
-                      <p className="text-sm font-bold text-foreground mb-1">{t.assistant.tryon.step2}</p>
+                      {/* Step 2 header */}
+                      <div className="flex items-center justify-between mb-1">
+                        <p className="text-sm font-bold text-foreground">{t.assistant.tryon.step2}</p>
+                        {tryonSelectedIds.size > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setTryonSelectedIds(new Set())}
+                            data-testid="button-tryon-clear"
+                            className="text-xs text-muted-foreground underline underline-offset-2"
+                          >
+                            {t.assistant.tryon.clearAll}
+                          </button>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground mb-3">{t.assistant.tryon.selectItem}</p>
+
+                      {/* Selected items strip */}
+                      {tryonSelectedIds.size > 0 && (
+                        <div className="mb-3">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
+                              {t.assistant.tryon.itemsSelected(tryonSelectedIds.size)}
+                            </span>
+                          </div>
+                          <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+                            {Array.from(tryonSelectedIds).map((id) => {
+                              const item = clothes.find(c => c.id === id);
+                              if (!item) return null;
+                              const cat = normalizeCat(item.category);
+                              const catLabel = CATEGORY_LABELS[cat];
+                              return (
+                                <div key={id} className="relative shrink-0">
+                                  <div className="w-14 h-16 rounded-xl overflow-hidden bg-secondary/30">
+                                    <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
+                                  </div>
+                                  {catLabel && (
+                                    <span className={`absolute bottom-0.5 left-0.5 text-[7px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}>
+                                      {catLabel.short}
+                                    </span>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = new Set(tryonSelectedIds);
+                                      next.delete(id);
+                                      setTryonSelectedIds(next);
+                                    }}
+                                    data-testid={`button-tryon-deselect-${id}`}
+                                    className="absolute -top-1 -right-1 w-4 h-4 bg-foreground text-background rounded-full flex items-center justify-center shadow"
+                                  >
+                                    <X className="w-2.5 h-2.5" />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Clothes grid */}
                       <div className="grid grid-cols-3 gap-2">
                         {clothes.map((item) => {
                           const cat = normalizeCat(item.category);
                           const catLabel = CATEGORY_LABELS[cat];
-                          const isSelected = tryonSelectedId === item.id;
+                          const isSelected = tryonSelectedIds.has(item.id);
                           return (
                             <button
                               key={item.id}
                               type="button"
                               onClick={() => {
-                                setTryonSelectedId(item.id);
+                                const next = new Set(tryonSelectedIds);
+                                if (isSelected) next.delete(item.id);
+                                else next.add(item.id);
+                                setTryonSelectedIds(next);
                                 tryonMutation.reset();
                               }}
                               data-testid={`tryon-item-${item.id}`}
                               className={`relative aspect-[3/4] rounded-2xl overflow-hidden bg-secondary/30 transition-all ${
-                                isSelected ? "ring-2 ring-primary ring-offset-2" : "opacity-75 active:opacity-100"
+                                isSelected ? "ring-2 ring-primary ring-offset-2" : "opacity-70 active:opacity-100"
                               }`}
                             >
                               <img src={item.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
@@ -1782,18 +1850,29 @@ export default function AssistantPage() {
                   )}
 
                   {/* Generate button */}
-                  {tryonUserFile && tryonSelectedId && (
+                  {tryonUserFile && tryonSelectedIds.size > 0 && (
                     <Button
                       type="button"
                       className="w-full"
-                      onClick={() => tryonMutation.mutate({ userPhoto: tryonUserFile, clothingId: tryonSelectedId })}
+                      onClick={() => tryonMutation.mutate({
+                        userPhoto: tryonUserFile,
+                        clothingIds: Array.from(tryonSelectedIds),
+                      })}
                       isLoading={tryonMutation.isPending}
                       data-testid="button-tryon-generate"
                     >
                       {tryonMutation.isPending ? (
                         t.assistant.tryon.generating
                       ) : (
-                        <><Sparkles className="w-4 h-4 mr-2" />{t.assistant.tryon.tryOnButton}</>
+                        <>
+                          <Sparkles className="w-4 h-4 mr-2" />
+                          {t.assistant.tryon.tryOnButton}
+                          {tryonSelectedIds.size > 1 && (
+                            <span className="ml-1.5 bg-primary-foreground/20 text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                              {tryonSelectedIds.size}
+                            </span>
+                          )}
+                        </>
                       )}
                     </Button>
                   )}

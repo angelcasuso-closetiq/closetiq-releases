@@ -765,65 +765,79 @@ Keep suggestions concise, specific and actionable (e.g. "Swap white sneakers for
     }
 
     try {
-      const clothingId = Number(req.body.clothingId);
-      if (!clothingId) return res.status(400).json({ message: "Missing clothingId" });
+      // Accept either clothingId (single) or clothingIds (array) for backward compat
+      let clothingIds: number[] = [];
+      if (req.body.clothingIds) {
+        clothingIds = JSON.parse(req.body.clothingIds);
+      } else if (req.body.clothingId) {
+        clothingIds = [Number(req.body.clothingId)];
+      }
+      if (!clothingIds.length) return res.status(400).json({ message: "No clothing items selected" });
 
-      const clothing = await storage.getClothingById(clothingId);
-      if (!clothing) return res.status(404).json({ message: "Clothing item not found" });
+      // Fetch all clothing items
+      const clothingItems = await Promise.all(clothingIds.map(id => storage.getClothingById(id)));
+      const validItems = clothingItems.filter(Boolean) as Awaited<ReturnType<typeof storage.getClothingById>>[];
+      if (!validItems.length) return res.status(404).json({ message: "Clothing items not found" });
+
+      // Helper to get base64 for any imageUrl
+      const getImageBase64 = async (imageUrl: string): Promise<{ base64: string; mime: string }> => {
+        if (imageUrl.startsWith("/uploads/")) {
+          const filePath = path.join(process.cwd(), "uploads", path.basename(imageUrl));
+          return { base64: fs.readFileSync(filePath).toString("base64"), mime: "image/jpeg" };
+        }
+        const imgRes = await fetch(imageUrl);
+        const buf = Buffer.from(await imgRes.arrayBuffer());
+        return { base64: buf.toString("base64"), mime: imgRes.headers.get("content-type") || "image/jpeg" };
+      };
 
       // Read user photo
-      const userPhotoBuffer = fs.readFileSync(req.file.path);
+      const userPhotoBuffer = fs.readFileSync(req.file!.path);
       const userPhotoBase64 = userPhotoBuffer.toString("base64");
-      const userPhotoMime = req.file.mimetype || "image/jpeg";
+      const userPhotoMime = req.file!.mimetype || "image/jpeg";
 
-      // Get clothing image as base64
-      let clothingBase64: string;
-      let clothingMime = "image/jpeg";
-      if (clothing.imageUrl.startsWith("/uploads/")) {
-        const clothingPath = path.join(process.cwd(), "uploads", path.basename(clothing.imageUrl));
-        clothingBase64 = fs.readFileSync(clothingPath).toString("base64");
-      } else {
-        const imgRes = await fetch(clothing.imageUrl);
-        const buf = Buffer.from(await imgRes.arrayBuffer());
-        clothingBase64 = buf.toString("base64");
-        clothingMime = imgRes.headers.get("content-type") || "image/jpeg";
-      }
+      // Get all clothing images in parallel
+      const clothingImages = await Promise.all(validItems.map(item => getImageBase64(item!.imageUrl)));
 
-      // Step 1: Analyze both images
-      const analysisResponse = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        max_tokens: 300,
-        messages: [{
-          role: "user",
-          content: [
-            { type: "image_url", image_url: { url: `data:${userPhotoMime};base64,${userPhotoBase64}`, detail: "low" } },
-            { type: "image_url", image_url: { url: `data:${clothingMime};base64,${clothingBase64}`, detail: "low" } },
-            {
-              type: "text",
-              text: `You are a fashion AI. Image 1 is a person; image 2 is a clothing item.
-Describe both for a fashion illustration prompt. Be concise and factual.
+      // Step 1: Analyze user photo + all clothing items in one vision call
+      const imageContent: any[] = [
+        { type: "image_url", image_url: { url: `data:${userPhotoMime};base64,${userPhotoBase64}`, detail: "low" } },
+        ...clothingImages.map(({ base64, mime }) => ({
+          type: "image_url",
+          image_url: { url: `data:${mime};base64,${base64}`, detail: "low" },
+        })),
+        {
+          type: "text",
+          text: `You are a fashion AI. Image 1 is a person. Images 2-${validItems.length + 1} are clothing items that will form a complete outfit.
+Describe the person and each clothing item, then write a combined outfit description.
 Respond ONLY with valid JSON (no markdown):
 {
-  "personDesc": "physical description: skin tone, hair, body type, face (brief)",
-  "clothingDesc": "clothing type, color, fabric, cut, notable details"
-}`
-            }
-          ]
-        }]
+  "personDesc": "physical description: skin tone, hair color & style, body type, face (brief)",
+  "items": ["brief description of clothing item 1", "brief description of item 2", ...],
+  "outfitDesc": "single flowing description of the complete outfit — all items worn together"
+}`,
+        },
+      ];
+
+      const analysisResponse = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_tokens: 400,
+        messages: [{ role: "user", content: imageContent }],
       });
 
       const raw = analysisResponse.choices[0]?.message?.content?.trim() || "{}";
       const jsonStr = raw.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/i, "").trim();
-      const { personDesc, clothingDesc } = JSON.parse(jsonStr);
+      const parsed = JSON.parse(jsonStr);
+      const personDesc: string = parsed.personDesc || "a stylish woman";
+      const outfitDesc: string = parsed.outfitDesc || validItems.map(i => `${i!.color ?? ""} ${i!.category}`).join(", ");
 
-      // Step 2: Generate try-on image with DALL-E 3
-      const prompt = `A full-body professional fashion photograph of ${personDesc || "a stylish woman"}, wearing ${clothingDesc || `a ${clothing.color ?? ""} ${clothing.category}`}. Studio white background, soft editorial lighting, sharp focus, high-fashion photography style. Natural pose, no accessories added beyond what is described.`;
+      // Step 2: Generate full outfit try-on image with DALL-E 3
+      const prompt = `A full-body professional fashion photograph of ${personDesc}, wearing ${outfitDesc}. Studio white background, soft editorial lighting, sharp focus, high-fashion editorial photography style. Natural relaxed pose. Show the complete outfit from head to toe.`;
 
       const imageResponse = await openai.images.generate({
         model: "dall-e-3",
         prompt,
         n: 1,
-        size: "1024x1024",
+        size: "1024x1792",
         quality: "standard",
         response_format: "url",
       });
@@ -831,7 +845,7 @@ Respond ONLY with valid JSON (no markdown):
       const imageUrl = imageResponse.data[0]?.url;
       if (!imageUrl) throw new Error("No image returned from generation");
 
-      res.json({ imageUrl, prompt });
+      res.json({ imageUrl, prompt, itemCount: validItems.length });
     } catch (err: any) {
       console.error("Virtual Try-On Error:", err);
       const message = err?.message?.includes("safety")
