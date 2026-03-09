@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from "react";
 import { translations, type Lang, type Translations } from "./translations";
 
 const STORAGE_KEY = "closetiq-lang";
@@ -18,8 +18,8 @@ const LanguageContext = createContext<LanguageContextType>({
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === "en" || stored === "es") return stored;
+      const stored = localStorage.getItem(STORAGE_KEY) as Lang | null;
+      if (stored && stored in translations) return stored;
     } catch {}
     return "en";
   });
