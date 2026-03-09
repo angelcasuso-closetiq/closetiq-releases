@@ -97,6 +97,27 @@ export const api = {
         }),
       }
     },
+    outfitFromPhoto: {
+      method: 'POST' as const,
+      path: '/api/ai/outfit-from-photo' as const,
+      // multipart/form-data — photo field
+      responses: {
+        200: z.object({
+          detectedItem: z.object({
+            category: z.string(),
+            color: z.string(),
+            description: z.string(),
+          }),
+          photoUrl: z.string(),
+          outfits: z.array(z.object({
+            clothingIds: z.array(z.number()),
+            name: z.string(),
+            reasoning: z.string(),
+            colorHarmony: z.array(z.string()),
+          })),
+        }),
+      }
+    },
     shoppingAssistant: {
       method: 'POST' as const,
       path: '/api/ai/shopping-assistant' as const,

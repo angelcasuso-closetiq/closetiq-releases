@@ -12,6 +12,12 @@ export type OutfitSuggestion = {
   colorHarmony: string[];
 };
 
+export type OutfitFromPhotoResult = {
+  detectedItem: { category: string; color: string; description: string };
+  photoUrl: string;
+  outfits: OutfitSuggestion[];
+};
+
 export function useSuggestOutfit() {
   return useMutation({
     mutationFn: async (data: SuggestOutfitInput) => {
@@ -24,6 +30,25 @@ export function useSuggestOutfit() {
       if (!res.ok) throw new Error("Failed to get AI suggestion");
       const json = await res.json();
       return json as { outfits: OutfitSuggestion[] };
+    },
+  });
+}
+
+export function useOutfitFromPhoto() {
+  return useMutation({
+    mutationFn: async (file: File): Promise<OutfitFromPhotoResult> => {
+      const formData = new FormData();
+      formData.append("photo", file);
+      const res = await fetch("/api/ai/outfit-from-photo", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as any).message || "Failed to analyze photo");
+      }
+      return res.json();
     },
   });
 }

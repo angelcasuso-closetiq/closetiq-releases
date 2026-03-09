@@ -259,6 +259,113 @@ Respond ONLY with a valid JSON object (no markdown):
     }
   });
 
+  // --- AI: Outfit From Photo ---
+  app.post('/api/ai/outfit-from-photo', upload.single('photo'), async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ message: "No photo uploaded" });
+    }
+
+    try {
+      // Save the file and build a URL for display
+      const filename = req.file.filename;
+      const url = `/uploads/${filename}`;
+
+      const imageBuffer = fs.readFileSync(req.file.path);
+      const base64Image = imageBuffer.toString("base64");
+      const mimeType = req.file.mimetype || "image/jpeg";
+
+      // Step 1: Vision — detect the clothing item
+      const visionResponse = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_tokens: 200,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "image_url",
+                image_url: { url: `data:${mimeType};base64,${base64Image}`, detail: "low" },
+              },
+              {
+                type: "text",
+                text: `Analyze this clothing item. Respond ONLY with a JSON object (no markdown):
+{
+  "category": one of: tops, bottoms, dresses, outerwear, shoes, accessories,
+  "color": main color in 1-3 words (e.g. "navy blue", "white", "floral print"),
+  "description": one short phrase describing the item (e.g. "white linen button-down shirt")
+}`,
+              },
+            ],
+          },
+        ],
+      });
+
+      const rawVision = visionResponse.choices[0]?.message?.content?.trim() || "{}";
+      const jsonVision = rawVision.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/i, "").trim();
+      const detectedItem = JSON.parse(jsonVision);
+      if (!detectedItem.category) detectedItem.category = "tops";
+      if (!detectedItem.color) detectedItem.color = "unknown";
+      if (!detectedItem.description) detectedItem.description = "clothing item";
+
+      // Step 2: Suggest 3 wardrobe outfits that complement this item
+      const clothes = await storage.getClothes();
+      if (clothes.length === 0) {
+        return res.json({
+          detectedItem,
+          photoUrl: url,
+          outfits: [],
+        });
+      }
+
+      const wardrobeContext = clothes
+        .map((c) => `ID: ${c.id}, Category: ${c.category}, Color: ${c.color || "unknown"}, Style: ${c.style || "unknown"}`)
+        .join("\n");
+
+      const styleResponse = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a professional fashion stylist. The user has a NEW item (not in their wardrobe): a ${detectedItem.description} (category: ${detectedItem.category}, color: ${detectedItem.color}).
+
+Suggest UP TO 3 distinct outfits by pairing this new item with items from their wardrobe. Pick 1-3 wardrobe items per outfit. 
+Consider color compatibility and style. The new item is ALWAYS included — do NOT include its ID (it's not in the wardrobe).
+
+Respond ONLY with a JSON object (no markdown):
+{
+  "outfits": [
+    {
+      "clothingIds": [wardrobe item IDs],
+      "name": "Short outfit name (2-4 words)",
+      "reasoning": "One sentence explaining why this combination works with the new item.",
+      "colorHarmony": ["color1", "color2", "color3"]
+    }
+  ]
+}`,
+          },
+          {
+            role: "user",
+            content: `My wardrobe:\n${wardrobeContext}`,
+          },
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const rawStyle = styleResponse.choices[0]?.message?.content || '{"outfits":[]}';
+      const result = JSON.parse(rawStyle);
+      if (!Array.isArray(result.outfits)) result.outfits = [];
+
+      res.json({
+        detectedItem,
+        photoUrl: url,
+        outfits: result.outfits,
+      });
+    } catch (err) {
+      console.error("Outfit From Photo Error:", err);
+      res.status(500).json({ message: "Failed to analyze photo" });
+    }
+  });
+
   // Seed database on startup
   seedDatabase().catch(console.error);
 

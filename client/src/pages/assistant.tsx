@@ -1,19 +1,26 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Layout } from "@/components/layout";
-import { useSuggestOutfit, useShoppingAssistant, type OutfitSuggestion } from "@/hooks/use-ai";
+import {
+  useSuggestOutfit,
+  useShoppingAssistant,
+  useOutfitFromPhoto,
+  type OutfitSuggestion,
+  type OutfitFromPhotoResult,
+} from "@/hooks/use-ai";
 import { useClothes } from "@/hooks/use-clothes";
 import { useCreateOutfit } from "@/hooks/use-outfits";
 import { Button, Input, Select, Label } from "@/components/ui-elements";
 import {
   Sparkles, ShoppingBag, Wand2, ArrowRight,
-  RefreshCw, BookMarked, Check, Loader2, ChevronLeft, ChevronRight
+  RefreshCw, BookMarked, Check, Camera, Upload,
+  Shirt, Tag, Palette, X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
 
 // ── Occasion chips ──────────────────────────────────────────────────────────
 const OCCASIONS = [
-  { value: "any",     label: "Any Occasion" },
+  { value: "any",     label: "Any" },
   { value: "casual",  label: "Casual" },
   { value: "work",    label: "Work" },
   { value: "formal",  label: "Formal" },
@@ -22,7 +29,7 @@ const OCCASIONS = [
 ] as const;
 type Occasion = typeof OCCASIONS[number]["value"];
 
-// ── Color swatch ─────────────────────────────────────────────────────────────
+// ── Color swatch helper ──────────────────────────────────────────────────────
 const COLOR_MAP: Record<string, string> = {
   white: "#f8f8f8", black: "#1a1a1a", navy: "#1B2A4A", blue: "#3B7BC8",
   red: "#D03030", pink: "#F06090", green: "#3D9B5E", grey: "#8A8A8A",
@@ -38,12 +45,13 @@ function colorToHex(name: string): string {
   return "#888888";
 }
 
-// ── Single outfit card component ─────────────────────────────────────────────
+// ── Shared outfit card ───────────────────────────────────────────────────────
 function OutfitCard({
   outfit,
   clothes,
   index,
   total,
+  leadPhoto,
   onSave,
   isSaving,
   isSaved,
@@ -52,6 +60,7 @@ function OutfitCard({
   clothes: Clothing[];
   index: number;
   total: number;
+  leadPhoto?: string;
   onSave: () => void;
   isSaving: boolean;
   isSaved: boolean;
@@ -71,21 +80,18 @@ function OutfitCard({
       {/* Header */}
       <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Look {index + 1} of {total}
-            </span>
-          </div>
-          <h3 className="text-lg font-bold text-foreground leading-tight">{outfit.name}</h3>
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            Look {index + 1} of {total}
+          </span>
+          <h3 className="text-lg font-bold text-foreground leading-tight mt-0.5">{outfit.name}</h3>
         </div>
-        {/* Color harmony dots */}
         {outfit.colorHarmony.length > 0 && (
           <div className="flex gap-1.5 shrink-0 mt-1">
             {outfit.colorHarmony.slice(0, 4).map((color, i) => (
               <div
                 key={i}
                 title={color}
-                className="w-5 h-5 rounded-full border-2 border-white shadow-sm shrink-0"
+                className="w-5 h-5 rounded-full border-2 border-white shadow-sm"
                 style={{ backgroundColor: colorToHex(color) }}
               />
             ))}
@@ -93,21 +99,25 @@ function OutfitCard({
         )}
       </div>
 
-      {/* Clothing strip */}
-      <div
-        className={`px-4 pb-2 flex gap-2 ${
-          items.length === 1 ? "justify-center" : ""
-        }`}
-      >
-        {items.length === 0 ? (
+      {/* Clothing strip — lead photo first if present */}
+      <div className="px-4 pb-2 flex gap-2 overflow-x-auto">
+        {leadPhoto && (
+          <div className="relative flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
+            <img src={leadPhoto} alt="Your item" className="w-full h-full object-cover" />
+            <span className="absolute bottom-1 left-1 text-[9px] font-bold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full leading-none">
+              YOURS
+            </span>
+          </div>
+        )}
+        {items.length === 0 && !leadPhoto ? (
           <div className="w-full h-36 bg-secondary/40 rounded-2xl flex items-center justify-center text-muted-foreground text-sm">
-            No items found
+            No matching items found
           </div>
         ) : (
           items.map((item) => (
             <div
               key={item.id}
-              className="flex-1 max-w-[100px] aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30 shrink-0"
+              className="flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30"
               data-testid={`outfit-item-${item.id}`}
             >
               <img
@@ -168,28 +178,64 @@ function OutfitCard({
   );
 }
 
+// ── Skeleton card ─────────────────────────────────────────────────────────────
+function SkeletonCard({ index }: { index: number }) {
+  return (
+    <div
+      key={index}
+      className="bg-card border border-border/60 rounded-3xl overflow-hidden animate-pulse"
+    >
+      <div className="p-5 space-y-3">
+        <div className="h-3 bg-secondary rounded-full w-1/4" />
+        <div className="h-5 bg-secondary rounded-full w-2/3" />
+      </div>
+      <div className="px-4 pb-4 flex gap-2">
+        {[0, 1, 2].map((j) => (
+          <div key={j} className="w-24 aspect-[3/4] bg-secondary rounded-xl flex-shrink-0" />
+        ))}
+      </div>
+      <div className="px-5 pb-5 space-y-2">
+        <div className="h-3 bg-secondary rounded-full w-full" />
+        <div className="h-10 bg-secondary rounded-xl mt-3" />
+      </div>
+    </div>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
+type Tab = "stylist" | "photo" | "shopping";
+
 export default function AssistantPage() {
-  const [activeTab, setActiveTab] = useState<"stylist" | "shopping">("stylist");
+  const [activeTab, setActiveTab] = useState<Tab>("stylist");
+
+  // ── Generator tab state ──────────────────────────────────────────────────
   const [occasion, setOccasion] = useState<Occasion>("any");
   const [savedIndexes, setSavedIndexes] = useState<Set<number>>(new Set());
   const [savingIndex, setSavingIndex] = useState<number | null>(null);
 
+  // ── From Photo tab state ─────────────────────────────────────────────────
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoSavedIndexes, setPhotoSavedIndexes] = useState<Set<number>>(new Set());
+  const [photoSavingIndex, setPhotoSavingIndex] = useState<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const { data: clothes = [] } = useClothes();
   const suggestMutation = useSuggestOutfit();
+  const photoMutation = useOutfitFromPhoto();
   const shoppingMutation = useShoppingAssistant();
   const createOutfitMutation = useCreateOutfit();
 
   const outfits = suggestMutation.data?.outfits ?? [];
 
+  // ── Generator tab handlers ───────────────────────────────────────────────
   const handleGenerate = () => {
     setSavedIndexes(new Set());
     suggestMutation.mutate({ occasion: occasion === "any" ? undefined : occasion });
   };
 
-  const handleSave = async (outfit: OutfitSuggestion, index: number) => {
-    if (savedIndexes.has(index)) return;
-    setSavingIndex(index);
+  const handleSave = async (outfit: OutfitSuggestion, index: number, setSaved: (fn: (prev: Set<number>) => Set<number>) => void, setSaving: (n: number | null) => void) => {
+    setSaving(index);
     try {
       await createOutfitMutation.mutateAsync({
         name: outfit.name,
@@ -197,14 +243,44 @@ export default function AssistantPage() {
         imageUrl: null,
         date: null,
       });
-      setSavedIndexes((prev) => new Set(prev).add(index));
+      setSaved((prev) => new Set(prev).add(index));
     } catch (e) {
       console.error("Save failed:", e);
     } finally {
-      setSavingIndex(null);
+      setSaving(null);
     }
   };
 
+  // ── From Photo tab handlers ──────────────────────────────────────────────
+  const handlePhotoSelect = useCallback((file: File) => {
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+    setPhotoSavedIndexes(new Set());
+    photoMutation.reset();
+  }, []);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handlePhotoSelect(file);
+  };
+
+  const handleAnalyze = () => {
+    if (!photoFile) return;
+    setPhotoSavedIndexes(new Set());
+    photoMutation.mutate(photoFile);
+  };
+
+  const handleClearPhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    photoMutation.reset();
+    setPhotoSavedIndexes(new Set());
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const photoResult: OutfitFromPhotoResult | undefined = photoMutation.data;
+
+  // ── Shopping tab handler ─────────────────────────────────────────────────
   const handleShoppingSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
@@ -214,41 +290,39 @@ export default function AssistantPage() {
     });
   };
 
+  const TABS: { id: Tab; label: string }[] = [
+    { id: "stylist",  label: "Generator" },
+    { id: "photo",    label: "From Photo" },
+    { id: "shopping", label: "Shopper" },
+  ];
+
   return (
     <Layout title="AI Stylist">
 
       {/* Tabs */}
       <div className="px-6 pt-4 pb-2 sticky top-[73px] z-30 bg-background/90 backdrop-blur-xl">
         <div className="flex p-1 bg-secondary rounded-xl">
-          <button
-            onClick={() => setActiveTab("stylist")}
-            data-testid="tab-stylist"
-            className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${
-              activeTab === "stylist"
-                ? "bg-background shadow text-foreground"
-                : "text-muted-foreground"
-            }`}
-          >
-            Outfit Generator
-          </button>
-          <button
-            onClick={() => setActiveTab("shopping")}
-            data-testid="tab-shopping"
-            className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${
-              activeTab === "shopping"
-                ? "bg-background shadow text-foreground"
-                : "text-muted-foreground"
-            }`}
-          >
-            Smart Shopper
-          </button>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setActiveTab(t.id)}
+              data-testid={`tab-${t.id}`}
+              className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all leading-tight ${
+                activeTab === t.id
+                  ? "bg-background shadow text-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className="px-6 py-4 pb-32 overflow-y-auto">
         <AnimatePresence mode="wait">
 
-          {/* ── Outfit Generator tab ────────────────────────────────── */}
+          {/* ── Outfit Generator ─────────────────────────────────────── */}
           {activeTab === "stylist" && (
             <motion.div
               key="stylist"
@@ -257,7 +331,6 @@ export default function AssistantPage() {
               exit={{ opacity: 0, x: 16 }}
               className="space-y-5"
             >
-              {/* Occasion selector */}
               <div>
                 <p className="text-sm font-semibold text-foreground mb-3">Occasion</p>
                 <div className="flex gap-2 flex-wrap">
@@ -279,7 +352,6 @@ export default function AssistantPage() {
                 </div>
               </div>
 
-              {/* Generate button */}
               <Button
                 type="button"
                 className="w-full"
@@ -287,38 +359,19 @@ export default function AssistantPage() {
                 isLoading={suggestMutation.isPending}
                 data-testid="button-generate-outfits"
               >
-                {suggestMutation.isPending ? (
-                  "AI is styling your look..."
-                ) : outfits.length > 0 ? (
-                  <><RefreshCw className="w-4 h-4 mr-2" /> Regenerate Outfits</>
-                ) : (
-                  <><Wand2 className="w-4 h-4 mr-2" /> Generate Outfits</>
-                )}
+                {suggestMutation.isPending
+                  ? "AI is styling your look..."
+                  : outfits.length > 0
+                    ? <><RefreshCw className="w-4 h-4 mr-2" /> Regenerate Outfits</>
+                    : <><Wand2 className="w-4 h-4 mr-2" /> Generate Outfits</>}
               </Button>
 
-              {/* Loading skeleton */}
               {suggestMutation.isPending && (
                 <div className="space-y-4">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="bg-card border border-border/60 rounded-3xl overflow-hidden animate-pulse">
-                      <div className="p-5 space-y-3">
-                        <div className="h-4 bg-secondary rounded-full w-1/3" />
-                        <div className="h-6 bg-secondary rounded-full w-2/3" />
-                      </div>
-                      <div className="px-4 pb-4 flex gap-2">
-                        {[0, 1, 2].map((j) => (
-                          <div key={j} className="flex-1 aspect-[3/4] max-w-[100px] bg-secondary rounded-xl" />
-                        ))}
-                      </div>
-                      <div className="px-5 pb-5">
-                        <div className="h-10 bg-secondary rounded-xl" />
-                      </div>
-                    </div>
-                  ))}
+                  {[0, 1, 2].map((i) => <SkeletonCard key={i} index={i} />)}
                 </div>
               )}
 
-              {/* Error */}
               {suggestMutation.isError && (
                 <div className="text-center py-8 text-destructive">
                   <p className="font-medium">Something went wrong.</p>
@@ -326,13 +379,10 @@ export default function AssistantPage() {
                 </div>
               )}
 
-              {/* Outfit cards */}
               {!suggestMutation.isPending && outfits.length > 0 && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-foreground">
-                      {outfits.length} outfit{outfits.length > 1 ? "s" : ""} for you
-                    </p>
+                    <p className="text-sm font-semibold">{outfits.length} outfit{outfits.length > 1 ? "s" : ""} for you</p>
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 text-primary" /> AI curated
                     </span>
@@ -344,7 +394,7 @@ export default function AssistantPage() {
                       clothes={clothes}
                       index={i}
                       total={outfits.length}
-                      onSave={() => handleSave(outfit, i)}
+                      onSave={() => handleSave(outfit, i, setSavedIndexes, setSavingIndex)}
                       isSaving={savingIndex === i}
                       isSaved={savedIndexes.has(i)}
                     />
@@ -352,7 +402,6 @@ export default function AssistantPage() {
                 </div>
               )}
 
-              {/* Empty / first-use prompt */}
               {!suggestMutation.isPending && outfits.length === 0 && !suggestMutation.isError && (
                 <div className="text-center py-10 px-4 bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10">
                   <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
@@ -360,14 +409,208 @@ export default function AssistantPage() {
                   </div>
                   <h2 className="text-xl font-bold mb-2">Your AI Stylist is ready</h2>
                   <p className="text-muted-foreground text-sm leading-relaxed">
-                    Pick an occasion above, then tap Generate to get up to 3 outfit combinations curated from your wardrobe, with color harmony analysis.
+                    Pick an occasion, then tap Generate to get up to 3 outfit combinations from your wardrobe with color harmony analysis.
                   </p>
                 </div>
               )}
             </motion.div>
           )}
 
-          {/* ── Shopping tab ─────────────────────────────────────────── */}
+          {/* ── From Photo ───────────────────────────────────────────── */}
+          {activeTab === "photo" && (
+            <motion.div
+              key="photo"
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 16 }}
+              className="space-y-5"
+            >
+              {/* Explainer */}
+              <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center shrink-0">
+                    <Camera className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-base mb-1">Style an Item From a Photo</h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Upload or take a photo of any clothing item — the AI will detect what it is and suggest 3 ways to style it with your wardrobe.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Upload area */}
+              {!photoPreview ? (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  data-testid="upload-photo-area"
+                  className="w-full aspect-[4/3] rounded-3xl border-2 border-dashed border-border bg-secondary/20 flex flex-col items-center justify-center gap-3 text-muted-foreground transition-colors active:bg-secondary/40"
+                >
+                  <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center">
+                    <Upload className="w-7 h-7" />
+                  </div>
+                  <div className="text-center px-6">
+                    <p className="font-semibold text-foreground text-sm">Tap to add a photo</p>
+                    <p className="text-xs mt-1">Photo of a shirt, pants, dress, shoes…</p>
+                  </div>
+                </button>
+              ) : (
+                <div className="relative rounded-3xl overflow-hidden aspect-[4/3] bg-secondary/30">
+                  <img
+                    src={photoPreview}
+                    alt="Selected clothing"
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Clear button */}
+                  <button
+                    type="button"
+                    onClick={handleClearPhoto}
+                    data-testid="button-clear-photo"
+                    className="absolute top-3 right-3 w-8 h-8 bg-black/50 text-white rounded-full flex items-center justify-center backdrop-blur-sm"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  {/* Detected item badge — show after analysis */}
+                  {photoResult && (
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-8">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full capitalize">
+                          <Shirt className="w-3 h-3" /> {photoResult.detectedItem.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full capitalize">
+                          <Palette className="w-3 h-3" /> {photoResult.detectedItem.color}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleFileChange}
+                data-testid="input-photo-file"
+              />
+
+              {/* Analyze button */}
+              {photoPreview && !photoResult && (
+                <Button
+                  type="button"
+                  className="w-full"
+                  onClick={handleAnalyze}
+                  isLoading={photoMutation.isPending}
+                  data-testid="button-analyze-photo"
+                >
+                  {photoMutation.isPending
+                    ? "AI is analyzing your item..."
+                    : <><Sparkles className="w-4 h-4 mr-2" /> Suggest Outfits</>}
+                </Button>
+              )}
+
+              {/* Re-analyze / change photo after result */}
+              {photoResult && (
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={() => fileInputRef.current?.click()}
+                    data-testid="button-change-photo"
+                  >
+                    <Camera className="w-4 h-4 mr-2" /> Change Photo
+                  </Button>
+                  <Button
+                    type="button"
+                    className="flex-1"
+                    onClick={handleAnalyze}
+                    isLoading={photoMutation.isPending}
+                    data-testid="button-reanalyze-photo"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" /> Try Again
+                  </Button>
+                </div>
+              )}
+
+              {/* Loading skeleton */}
+              {photoMutation.isPending && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Sparkles className="w-4 h-4 text-primary animate-pulse" />
+                    <span>Detecting item and styling outfits…</span>
+                  </div>
+                  {[0, 1, 2].map((i) => <SkeletonCard key={i} index={i} />)}
+                </div>
+              )}
+
+              {/* Error */}
+              {photoMutation.isError && (
+                <div className="text-center py-6 text-destructive bg-destructive/5 rounded-2xl">
+                  <p className="font-medium">Could not analyze the photo.</p>
+                  <p className="text-sm text-muted-foreground mt-1">Please try a clearer image.</p>
+                </div>
+              )}
+
+              {/* Detected item + outfits */}
+              {!photoMutation.isPending && photoResult && (
+                <div className="space-y-4">
+                  {/* Detected item summary */}
+                  <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <Tag className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">AI Detected</p>
+                      <p className="font-bold text-foreground capitalize">{photoResult.detectedItem.description}</p>
+                      <p className="text-sm text-muted-foreground capitalize">
+                        {photoResult.detectedItem.category} · {photoResult.detectedItem.color}
+                      </p>
+                    </div>
+                  </div>
+
+                  {photoResult.outfits.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground bg-secondary/30 rounded-2xl">
+                      <p className="font-medium">No matching wardrobe items found.</p>
+                      <p className="text-sm mt-1">Add more clothes to your wardrobe first.</p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-semibold">
+                          {photoResult.outfits.length} outfit{photoResult.outfits.length > 1 ? "s" : ""} suggested
+                        </p>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Sparkles className="w-3.5 h-3.5 text-primary" /> AI curated
+                        </span>
+                      </div>
+                      {photoResult.outfits.map((outfit, i) => (
+                        <OutfitCard
+                          key={i}
+                          outfit={outfit}
+                          clothes={clothes}
+                          index={i}
+                          total={photoResult.outfits.length}
+                          leadPhoto={photoResult.photoUrl}
+                          onSave={() =>
+                            handleSave(outfit, i, setPhotoSavedIndexes, setPhotoSavingIndex)
+                          }
+                          isSaving={photoSavingIndex === i}
+                          isSaved={photoSavedIndexes.has(i)}
+                        />
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* ── Smart Shopper ────────────────────────────────────────── */}
           {activeTab === "shopping" && (
             <motion.div
               key="shopping"
@@ -386,7 +629,6 @@ export default function AssistantPage() {
                     <p className="text-sm text-muted-foreground">Avoid buying duplicates</p>
                   </div>
                 </div>
-
                 <form onSubmit={handleShoppingSubmit} className="space-y-4">
                   <div>
                     <Label>What are you thinking of buying?</Label>
