@@ -3,8 +3,9 @@ import { Layout } from "@/components/layout";
 import { ClothingCard } from "@/components/clothing-card";
 import { useClothes, useDeleteClothing } from "@/hooks/use-clothes";
 import { motion } from "framer-motion";
-import { Search, SlidersHorizontal, Loader2 } from "lucide-react";
+import { Search, SlidersHorizontal, Loader2, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui-elements";
+import { Link } from "wouter";
 
 const CATEGORIES = ["All", "tops", "bottoms", "dresses", "shoes", "outerwear", "accessories"];
 
@@ -36,9 +37,13 @@ export default function WardrobePage() {
               className="pl-11 py-3"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              data-testid="input-search"
             />
           </div>
-          <button className="w-12 h-12 flex items-center justify-center bg-secondary rounded-xl text-foreground hover:bg-secondary/80 transition-colors">
+          <button 
+            className="w-12 h-12 flex items-center justify-center bg-secondary rounded-xl text-foreground transition-colors"
+            data-testid="button-filter"
+          >
             <SlidersHorizontal className="w-5 h-5" />
           </button>
         </div>
@@ -49,17 +54,25 @@ export default function WardrobePage() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
+              data-testid={`filter-${cat.toLowerCase()}`}
               className={`
                 whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300
                 ${activeCategory === cat 
                   ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20' 
-                  : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'}
+                  : 'bg-secondary text-secondary-foreground'}
               `}
             >
               {cat.charAt(0).toUpperCase() + cat.slice(1)}
             </button>
           ))}
         </div>
+
+        {/* Count */}
+        {!isLoading && clothes && (
+          <p className="text-sm text-muted-foreground">
+            {filteredClothes?.length ?? 0} {filteredClothes?.length === 1 ? 'item' : 'items'}
+          </p>
+        )}
 
         {/* Grid */}
         {isLoading ? (
@@ -71,8 +84,15 @@ export default function WardrobePage() {
             <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
               <Sparkles className="w-10 h-10 text-muted-foreground" />
             </div>
-            <h3 className="text-xl font-display font-semibold mb-2">Nothing found</h3>
-            <p className="text-muted-foreground mb-6">Your closet is looking a little empty here.</p>
+            <h3 className="text-xl font-semibold mb-2">Nothing here yet</h3>
+            <p className="text-muted-foreground mb-6">Add your first clothing item to get started.</p>
+            <Link 
+              href="/add"
+              className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground rounded-xl font-medium"
+              data-testid="link-add-first-item"
+            >
+              Add Item
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4">
@@ -82,11 +102,12 @@ export default function WardrobePage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
+                data-testid={`card-clothing-${item.id}`}
               >
                 <ClothingCard 
                   item={item} 
                   onDelete={(id) => {
-                    if(confirm("Remove this item from your closet?")) {
+                    if (confirm("Remove this item from your closet?")) {
                       deleteMutation.mutate(id);
                     }
                   }} 
@@ -99,5 +120,3 @@ export default function WardrobePage() {
     </Layout>
   );
 }
-
-import { Sparkles } from "lucide-react";

@@ -1,20 +1,21 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import type { Server } from "http";
 import { storage, seedDatabase } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import multer from "multer";
 import path from "path";
-import fs from "fs";
 import express from "express";
-import { openai } from "./replit_integrations/audio/client"; // Reusing the openai instance from audio client or can just initialize directly
+import OpenAI from "openai";
 
-// Configure multer for file uploads
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
+
 const upload = multer({
   dest: path.join(process.cwd(), "uploads"),
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
-  },
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
 });
 
 export async function registerRoutes(
@@ -22,12 +23,10 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   // Serve uploaded files statically
-  app.use('/uploads', express.static(path.join(process.cwd(), "uploads")));
+  app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
-  // API Routes
-  
-  // Clothes
-  app.get(api.clothes.list.path, async (req, res) => {
+  // --- Clothes ---
+  app.get(api.clothes.list.path, async (_req, res) => {
     const clothes = await storage.getClothes();
     res.json(clothes);
   });
@@ -39,10 +38,7 @@ export async function registerRoutes(
       res.status(201).json(clothing);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          message: err.errors[0].message,
-          field: err.errors[0].path.join('.'),
-        });
+        return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join(".") });
       }
       throw err;
     }
@@ -51,9 +47,7 @@ export async function registerRoutes(
   app.delete(api.clothes.delete.path, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid ID" });
-      }
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid ID" });
       await storage.deleteClothing(id);
       res.status(204).send();
     } catch (err) {
@@ -62,8 +56,8 @@ export async function registerRoutes(
     }
   });
 
-  // Outfits
-  app.get(api.outfits.list.path, async (req, res) => {
+  // --- Outfits ---
+  app.get(api.outfits.list.path, async (_req, res) => {
     const outfits = await storage.getOutfits();
     res.json(outfits);
   });
@@ -76,10 +70,7 @@ export async function registerRoutes(
       res.status(201).json(outfit);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          message: err.errors[0].message,
-          field: err.errors[0].path.join('.'),
-        });
+        return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join(".") });
       }
       throw err;
     }
@@ -88,9 +79,7 @@ export async function registerRoutes(
   app.delete(api.outfits.delete.path, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid ID" });
-      }
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid ID" });
       await storage.deleteOutfit(id);
       res.status(204).send();
     } catch (err) {
@@ -99,92 +88,84 @@ export async function registerRoutes(
     }
   });
 
-  // Image Upload
-  app.post(api.uploads.uploadImage.path, upload.single('image'), (req, res) => {
+  // --- Image Upload ---
+  app.post(api.uploads.uploadImage.path, upload.single("image"), (req, res) => {
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
     }
-    
-    // Return the URL to the uploaded file
     const url = `/uploads/${req.file.filename}`;
     res.json({ url });
   });
 
-  // AI Routes
-  app.post(api.ai.suggestOutfit.path, async (req, res) => {
+  // --- AI: Suggest Outfit ---
+  app.post(api.ai.suggestOutfit.path, async (_req, res) => {
     try {
       const clothes = await storage.getClothes();
       if (clothes.length === 0) {
-        return res.json({ clothingIds: [], reasoning: "Your wardrobe is empty. Add some clothes first!" });
+        return res.json({ clothingIds: [], reasoning: "Your wardrobe is empty. Add some clothes first to get AI outfit suggestions!" });
       }
 
-      const wardrobeContext = clothes.map(c => 
-        `ID: ${c.id}, Category: ${c.category}, Color: ${c.color || 'unknown'}, Style: ${c.style || 'unknown'}, Season: ${c.season || 'unknown'}`
-      ).join('\n');
+      const wardrobeContext = clothes
+        .map((c) => `ID: ${c.id}, Category: ${c.category}, Color: ${c.color || "unknown"}, Style: ${c.style || "unknown"}, Season: ${c.season || "unknown"}`)
+        .join("\n");
 
       const response = await openai.chat.completions.create({
-        model: "gpt-5.1",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: "You are a professional fashion stylist. You will be given a list of clothes in a user's wardrobe. Your job is to create ONE stylish outfit combination using ONLY the provided items. Respond with a JSON object containing 'clothingIds' (array of integers) and 'reasoning' (a short explanation of why this outfit works). Make sure to include a top and a bottom, or a dress, and optionally shoes/jackets if available."
+            content: "You are a professional fashion stylist. Given a list of clothes, create ONE stylish outfit using ONLY the provided items. Respond with a JSON object containing 'clothingIds' (array of integers from the IDs listed) and 'reasoning' (a short explanation). Aim to include a top/dress and bottom, plus shoes/jacket if available.",
           },
-          {
-            role: "user",
-            content: `Here is my wardrobe:\n${wardrobeContext}`
-          }
+          { role: "user", content: `Here is my wardrobe:\n${wardrobeContext}` },
         ],
-        response_format: { type: "json_object" }
+        response_format: { type: "json_object" },
       });
 
       const result = JSON.parse(response.choices[0]?.message?.content || '{"clothingIds":[],"reasoning":"Could not generate an outfit."}');
       res.json(result);
-      
     } catch (err) {
       console.error("AI Suggestion Error:", err);
       res.status(500).json({ message: "Failed to generate AI suggestion" });
     }
   });
 
+  // --- AI: Shopping Assistant ---
   app.post(api.ai.shoppingAssistant.path, async (req, res) => {
     try {
       const input = api.ai.shoppingAssistant.input.parse(req.body);
       const clothes = await storage.getClothes();
-      
-      const wardrobeContext = clothes.map(c => 
-        `Category: ${c.category}, Color: ${c.color || 'unknown'}, Style: ${c.style || 'unknown'}, Season: ${c.season || 'unknown'}`
-      ).join('\n');
+
+      const wardrobeContext = clothes.length > 0
+        ? clothes.map((c) => `Category: ${c.category}, Color: ${c.color || "unknown"}, Style: ${c.style || "unknown"}, Season: ${c.season || "unknown"}`).join("\n")
+        : "Wardrobe is empty.";
 
       const response = await openai.chat.completions.create({
-        model: "gpt-5.1",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: "You are a smart shopping assistant. The user is asking if they should buy a new item. Check their wardrobe to see if they already own similar items. Provide advice on whether it's a good purchase or redundant. Respond with a JSON object containing 'advice' (string) and 'similarItemsCount' (integer)."
+            content: "You are a smart shopping assistant for a fashion app. The user wants to buy a new item. Check their wardrobe for similar items and advise them. Be conversational and helpful. Respond with JSON: { 'advice': string, 'similarItemsCount': number }.",
           },
           {
             role: "user",
-            content: `I want to buy a new ${input.color ? input.color + ' ' : ''}${input.category}. Here is my current wardrobe:\n${wardrobeContext}`
-          }
+            content: `I want to buy a new ${input.color ? input.color + " " : ""}${input.category}. My current wardrobe:\n${wardrobeContext}`,
+          },
         ],
-        response_format: { type: "json_object" }
+        response_format: { type: "json_object" },
       });
 
       const result = JSON.parse(response.choices[0]?.message?.content || '{"advice":"Could not analyze wardrobe.", "similarItemsCount": 0}');
       res.json(result);
-
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          message: err.errors[0].message,
-        });
+        return res.status(400).json({ message: err.errors[0].message });
       }
       console.error("AI Shopping Assistant Error:", err);
       res.status(500).json({ message: "Failed to process shopping query" });
     }
   });
 
-  // Seed Database on startup
+  // Seed database on startup
   seedDatabase().catch(console.error);
 
   return httpServer;
