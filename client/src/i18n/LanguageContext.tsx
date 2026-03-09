@@ -1,0 +1,41 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { translations, type Lang, type Translations } from "./translations";
+
+const STORAGE_KEY = "closetiq-lang";
+
+type LanguageContextType = {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: Translations;
+};
+
+const LanguageContext = createContext<LanguageContextType>({
+  lang: "en",
+  setLang: () => {},
+  t: translations.en,
+});
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === "en" || stored === "es") return stored;
+    } catch {}
+    return "en";
+  });
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try { localStorage.setItem(STORAGE_KEY, l); } catch {}
+  };
+
+  return (
+    <LanguageContext.Provider value={{ lang, setLang, t: translations[lang] }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useT() {
+  return useContext(LanguageContext);
+}

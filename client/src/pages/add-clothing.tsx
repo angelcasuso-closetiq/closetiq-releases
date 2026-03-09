@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { Layout } from "@/components/layout";
 import { Button, Input, Select, Label } from "@/components/ui-elements";
 import { useCreateClothing } from "@/hooks/use-clothes";
@@ -6,31 +6,7 @@ import { useImageUpload, type UploadResult } from "@/hooks/use-upload";
 import { useLocation } from "wouter";
 import { UploadCloud, ImageIcon, X, Camera, CheckCircle2, Sparkles, Wand2, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-const CATEGORIES = [
-  { value: "tops", label: "Tops" },
-  { value: "bottoms", label: "Bottoms" },
-  { value: "dresses", label: "Dresses" },
-  { value: "outerwear", label: "Outerwear" },
-  { value: "shoes", label: "Shoes" },
-  { value: "accessories", label: "Accessories" },
-];
-
-const SEASONS = [
-  { value: "all", label: "All Seasons" },
-  { value: "spring", label: "Spring" },
-  { value: "summer", label: "Summer" },
-  { value: "fall", label: "Fall" },
-  { value: "winter", label: "Winter" },
-];
-
-const STYLES = [
-  { value: "casual", label: "Casual" },
-  { value: "formal", label: "Formal" },
-  { value: "sport", label: "Sport" },
-  { value: "evening", label: "Evening" },
-  { value: "work", label: "Work" },
-];
+import { useT } from "@/i18n/LanguageContext";
 
 type FormState = {
   category: string;
@@ -48,11 +24,11 @@ const DEFAULT_FORM: FormState = {
   style: "casual",
 };
 
-// Fields that AI detected (shown with a sparkle badge)
 type AIDetectedFields = Set<keyof FormState>;
 
 export default function AddClothingPage() {
   const [, setLocation] = useLocation();
+  const { t } = useT();
   const createMutation = useCreateClothing();
   const uploadMutation = useImageUpload();
 
@@ -67,7 +43,6 @@ export default function AddClothingPage() {
 
   const setField = (key: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
-    // Mark as manually overridden (remove from AI badge)
     setAiDetected((prev) => {
       const next = new Set(prev);
       next.delete(key);
@@ -79,24 +54,20 @@ export default function AddClothingPage() {
     const detected: AIDetectedFields = new Set();
     const updates: Partial<FormState> = {};
 
-    const validCategories = CATEGORIES.map((c) => c.value);
-    const validStyles = STYLES.map((s) => s.value);
-    const validSeasons = SEASONS.map((s) => s.value);
-
-    if (result.detectedCategory && validCategories.includes(result.detectedCategory)) {
-      updates.category = result.detectedCategory;
+    if (result.category) {
+      updates.category = result.category;
       detected.add("category");
     }
-    if (result.detectedColor && result.detectedColor.trim()) {
-      updates.color = result.detectedColor;
+    if (result.color) {
+      updates.color = result.color;
       detected.add("color");
     }
-    if (result.detectedStyle && validStyles.includes(result.detectedStyle)) {
-      updates.style = result.detectedStyle;
+    if (result.style) {
+      updates.style = result.style;
       detected.add("style");
     }
-    if (result.detectedSeason && validSeasons.includes(result.detectedSeason)) {
-      updates.season = result.detectedSeason;
+    if (result.season) {
+      updates.season = result.season;
       detected.add("season");
     }
 
@@ -104,7 +75,6 @@ export default function AddClothingPage() {
       setForm((prev) => ({ ...prev, ...updates }));
       setAiDetected(detected);
       setShowAiBanner(true);
-      // Auto-hide the banner after 5 seconds
       setTimeout(() => setShowAiBanner(false), 5000);
     }
   };
@@ -114,7 +84,7 @@ export default function AddClothingPage() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setUploadError("Please select an image file.");
+      setUploadError(t.addClothing.imageOnly);
       return;
     }
 
@@ -123,7 +93,6 @@ export default function AddClothingPage() {
     setAiDetected(new Set());
     setShowAiBanner(false);
 
-    // Show local preview immediately
     const reader = new FileReader();
     reader.onload = (evt) => setPreview(evt.target?.result as string);
     reader.readAsDataURL(file);
@@ -133,7 +102,7 @@ export default function AddClothingPage() {
       setUploadedUrl(result.url);
       applyAIResults(result);
     } catch {
-      setUploadError("Upload failed. Please try again.");
+      setUploadError(t.addClothing.uploadError);
       setPreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -168,18 +137,43 @@ export default function AddClothingPage() {
   };
 
   const isUploading = uploadMutation.isPending;
-  const isAnalyzing = isUploading; // analysis happens during upload
+  const isAnalyzing = isUploading;
   const isUploadDone = !!uploadedUrl;
   const canSubmit = isUploadDone && !createMutation.isPending;
 
+  const CATEGORIES = [
+    { value: "tops",        label: t.addClothing.categories.tops },
+    { value: "bottoms",     label: t.addClothing.categories.bottoms },
+    { value: "dresses",     label: t.addClothing.categories.dresses },
+    { value: "outerwear",   label: t.addClothing.categories.outerwear },
+    { value: "shoes",       label: t.addClothing.categories.shoes },
+    { value: "accessories", label: t.addClothing.categories.accessories },
+  ];
+
+  const SEASONS = [
+    { value: "all",    label: t.addClothing.seasons.all },
+    { value: "spring", label: t.addClothing.seasons.spring },
+    { value: "summer", label: t.addClothing.seasons.summer },
+    { value: "fall",   label: t.addClothing.seasons.fall },
+    { value: "winter", label: t.addClothing.seasons.winter },
+  ];
+
+  const STYLES = [
+    { value: "casual",  label: t.addClothing.styles.casual },
+    { value: "formal",  label: t.addClothing.styles.formal },
+    { value: "sport",   label: t.addClothing.styles.sport },
+    { value: "evening", label: t.addClothing.styles.evening },
+    { value: "work",    label: t.addClothing.styles.work },
+  ];
+
   return (
-    <Layout title="Add Item">
+    <Layout title={t.addClothing.title}>
       <div className="px-6 py-4 overflow-y-auto">
         <form onSubmit={handleSubmit} className="space-y-5 pb-8">
 
           {/* ── Photo Upload ── */}
           <div className="space-y-2">
-            <Label>Photo *</Label>
+            <Label>{t.addClothing.photo}</Label>
             <div
               onClick={() => !preview && fileInputRef.current?.click()}
               data-testid="upload-photo-area"
@@ -203,7 +197,6 @@ export default function AddClothingPage() {
                       className="w-full h-full object-cover"
                     />
 
-                    {/* Overlay states */}
                     <AnimatePresence>
                       {isAnalyzing && (
                         <motion.div
@@ -213,7 +206,6 @@ export default function AddClothingPage() {
                           exit={{ opacity: 0 }}
                           className="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4"
                         >
-                          {/* Animated scanning lines */}
                           <div className="relative w-20 h-20 flex items-center justify-center">
                             <motion.div
                               animate={{ rotate: 360 }}
@@ -223,8 +215,7 @@ export default function AddClothingPage() {
                             <Wand2 className="w-8 h-8 text-white" />
                           </div>
                           <div className="text-center">
-                            <p className="text-white font-semibold text-sm">AI analyzing photo...</p>
-                            <p className="text-white/60 text-xs mt-1">Detecting clothing type, color & style</p>
+                            <p className="text-white font-semibold text-sm">{t.addClothing.scanning}</p>
                           </div>
                         </motion.div>
                       )}
@@ -243,7 +234,6 @@ export default function AddClothingPage() {
                       )}
                     </AnimatePresence>
 
-                    {/* Clear button */}
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); clearPhoto(); }}
@@ -274,18 +264,18 @@ export default function AddClothingPage() {
                           onClick={(e) => { e.stopPropagation(); clearPhoto(); fileInputRef.current?.click(); }}
                           className="text-sm font-medium text-primary underline"
                         >
-                          Try again
+                          {t.common.close}
                         </button>
                       </>
                     ) : (
                       <>
                         <div>
-                          <p className="font-semibold text-foreground">Tap to add a photo</p>
-                          <p className="text-sm text-muted-foreground mt-1">AI will auto-detect the details</p>
+                          <p className="font-semibold text-foreground">{t.addClothing.tapToAdd}</p>
+                          <p className="text-sm text-muted-foreground mt-1">{t.addClothing.aiAutoDetect}</p>
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/70 px-3 py-1.5 rounded-full">
                           <Sparkles className="w-3.5 h-3.5 text-primary" />
-                          <span>Powered by AI vision</span>
+                          <span>{t.addClothing.poweredByAI}</span>
                         </div>
                       </>
                     )}
@@ -317,10 +307,8 @@ export default function AddClothingPage() {
                 <div className="flex items-start gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-3">
                   <Sparkles className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-foreground">AI auto-filled the details</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Fields marked with <span className="text-primary font-medium">✦</span> were detected automatically. You can edit them freely.
-                    </p>
+                    <p className="text-sm font-semibold text-foreground">{t.addClothing.aiBanner.title}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t.addClothing.aiBanner.subtitle}</p>
                   </div>
                   <button
                     type="button"
@@ -338,8 +326,8 @@ export default function AddClothingPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">Category *</label>
-                {aiDetected.has("category") && <span className="text-primary text-xs font-bold">✦ AI</span>}
+                <label className="block text-sm font-medium text-foreground">{t.addClothing.category} *</label>
+                {aiDetected.has("category") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
               </div>
               <Select
                 name="category"
@@ -357,12 +345,12 @@ export default function AddClothingPage() {
 
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">Color</label>
-                {aiDetected.has("color") && <span className="text-primary text-xs font-bold">✦ AI</span>}
+                <label className="block text-sm font-medium text-foreground">{t.addClothing.color}</label>
+                {aiDetected.has("color") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
               </div>
               <Input
                 name="color"
-                placeholder="e.g. Navy Blue"
+                placeholder={t.addClothing.colorPlaceholder}
                 value={form.color}
                 onChange={(e) => setField("color", e.target.value)}
                 data-testid="input-color"
@@ -372,10 +360,10 @@ export default function AddClothingPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">Brand</label>
+            <label className="block text-sm font-medium text-foreground mb-2">{t.addClothing.brand}</label>
             <Input
               name="brand"
-              placeholder="e.g. Zara, H&M, Vintage"
+              placeholder={t.addClothing.brandPlaceholder}
               value={form.brand}
               onChange={(e) => setField("brand", e.target.value)}
               data-testid="input-brand"
@@ -385,8 +373,8 @@ export default function AddClothingPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">Season</label>
-                {aiDetected.has("season") && <span className="text-primary text-xs font-bold">✦ AI</span>}
+                <label className="block text-sm font-medium text-foreground">{t.addClothing.season}</label>
+                {aiDetected.has("season") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
               </div>
               <Select
                 name="season"
@@ -403,8 +391,8 @@ export default function AddClothingPage() {
 
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">Style</label>
-                {aiDetected.has("style") && <span className="text-primary text-xs font-bold">✦ AI</span>}
+                <label className="block text-sm font-medium text-foreground">{t.addClothing.style}</label>
+                {aiDetected.has("style") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
               </div>
               <Select
                 name="style"
@@ -422,11 +410,6 @@ export default function AddClothingPage() {
 
           {/* ── Submit ── */}
           <div className="pt-2">
-            {!preview && (
-              <p className="text-center text-sm text-muted-foreground mb-4">
-                Add a photo to continue
-              </p>
-            )}
             <Button
               type="submit"
               className="w-full"
@@ -434,14 +417,14 @@ export default function AddClothingPage() {
               disabled={!canSubmit}
               data-testid="button-save-item"
             >
-              {isAnalyzing ? "AI is analyzing photo..." : "Save to Wardrobe"}
+              {isAnalyzing ? t.addClothing.scanning : t.addClothing.saveButton}
             </Button>
 
             {createMutation.isError && (
               <p className="text-center text-sm text-destructive mt-3">
                 {createMutation.error instanceof Error
                   ? createMutation.error.message
-                  : "Failed to save. Please try again."}
+                  : t.addClothing.uploadError}
               </p>
             )}
           </div>

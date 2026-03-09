@@ -14,22 +14,12 @@ import { Button, Input, Select, Label } from "@/components/ui-elements";
 import {
   Sparkles, ShoppingBag, Wand2, ArrowRight,
   RefreshCw, BookMarked, Check, Camera, Upload,
-  Shirt, Tag, Palette, X, MapPin, Thermometer,
-  History, Droplets,
+  Shirt, Tag, Palette, X, MapPin,
+  History,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
-
-// ── Occasion chips ──────────────────────────────────────────────────────────
-const OCCASIONS = [
-  { value: "any",     label: "Any" },
-  { value: "casual",  label: "Casual" },
-  { value: "work",    label: "Work" },
-  { value: "formal",  label: "Formal" },
-  { value: "evening", label: "Evening" },
-  { value: "sport",   label: "Sport" },
-] as const;
-type Occasion = typeof OCCASIONS[number]["value"];
+import { useT } from "@/i18n/LanguageContext";
 
 // ── Color swatch helper ──────────────────────────────────────────────────────
 const COLOR_MAP: Record<string, string> = {
@@ -46,6 +36,9 @@ function colorToHex(name: string): string {
   }
   return "#888888";
 }
+
+type Occasion = "any" | "casual" | "work" | "formal" | "evening" | "sport";
+const OCCASION_VALUES: Occasion[] = ["any", "casual", "work", "formal", "evening", "sport"];
 
 // ── Shared outfit card ───────────────────────────────────────────────────────
 function OutfitCard({
@@ -67,6 +60,7 @@ function OutfitCard({
   isSaving: boolean;
   isSaved: boolean;
 }) {
+  const { t } = useT();
   const items = outfit.clothingIds
     .map((id) => clothes.find((c) => c.id === id))
     .filter(Boolean) as Clothing[];
@@ -83,7 +77,7 @@ function OutfitCard({
       <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
         <div>
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-            Look {index + 1} of {total}
+            {t.assistant.generator.lookOf(index + 1, total)}
           </span>
           <h3 className="text-lg font-bold text-foreground leading-tight mt-0.5">{outfit.name}</h3>
         </div>
@@ -101,19 +95,19 @@ function OutfitCard({
         )}
       </div>
 
-      {/* Clothing strip — lead photo first if present */}
+      {/* Clothing strip */}
       <div className="px-4 pb-2 flex gap-2 overflow-x-auto">
         {leadPhoto && (
           <div className="relative flex-shrink-0 w-24 aspect-[3/4] rounded-xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
             <img src={leadPhoto} alt="Your item" className="w-full h-full object-cover" />
             <span className="absolute bottom-1 left-1 text-[9px] font-bold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full leading-none">
-              YOURS
+              {t.assistant.fromPhoto.yours}
             </span>
           </div>
         )}
         {items.length === 0 && !leadPhoto ? (
           <div className="w-full h-36 bg-secondary/40 rounded-2xl flex items-center justify-center text-muted-foreground text-sm">
-            No matching items found
+            {t.assistant.fromPhoto.emptyWardrobe}
           </div>
         ) : (
           items.map((item) => (
@@ -170,9 +164,9 @@ function OutfitCard({
           data-testid={`button-save-outfit-${index}`}
         >
           {isSaved ? (
-            <><Check className="w-4 h-4 mr-2" /> Saved to Lookbook</>
+            <><Check className="w-4 h-4 mr-2" /> {t.assistant.generator.savedToLookbook}</>
           ) : (
-            <><BookMarked className="w-4 h-4 mr-2" /> Save to Lookbook</>
+            <><BookMarked className="w-4 h-4 mr-2" /> {t.assistant.generator.saveToLookbook}</>
           )}
         </Button>
       </div>
@@ -208,6 +202,7 @@ function SkeletonCard({ index }: { index: number }) {
 type Tab = "stylist" | "photo" | "shopping";
 
 export default function AssistantPage() {
+  const { t } = useT();
   const [activeTab, setActiveTab] = useState<Tab>("stylist");
 
   // ── Generator tab state ──────────────────────────────────────────────────
@@ -231,7 +226,7 @@ export default function AssistantPage() {
   const photoMutation = useOutfitFromPhoto();
   const shoppingMutation = useShoppingAssistant();
   const createOutfitMutation = useCreateOutfit();
-  const { data: weather, isLoading: weatherLoading } = useWeather(
+  const { data: weather } = useWeather(
     coords?.lat ?? null,
     coords?.lon ?? null
   );
@@ -321,29 +316,29 @@ export default function AssistantPage() {
   };
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: "stylist",  label: "Generator" },
-    { id: "photo",    label: "From Photo" },
-    { id: "shopping", label: "Shopper" },
+    { id: "stylist",  label: t.assistant.tabs.generator },
+    { id: "photo",    label: t.assistant.tabs.fromPhoto },
+    { id: "shopping", label: t.assistant.tabs.shopper },
   ];
 
   return (
-    <Layout title="AI Stylist">
+    <Layout title={t.assistant.title}>
 
       {/* Tabs */}
       <div className="px-6 pt-4 pb-2 sticky top-[73px] z-30 bg-background/90 backdrop-blur-xl">
         <div className="flex p-1 bg-secondary rounded-xl">
-          {TABS.map((t) => (
+          {TABS.map((tab) => (
             <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id)}
-              data-testid={`tab-${t.id}`}
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              data-testid={`tab-${tab.id}`}
               className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all leading-tight ${
-                activeTab === t.id
+                activeTab === tab.id
                   ? "bg-background shadow text-foreground"
                   : "text-muted-foreground"
               }`}
             >
-              {t.label}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -362,21 +357,21 @@ export default function AssistantPage() {
               className="space-y-5"
             >
               <div>
-                <p className="text-sm font-semibold text-foreground mb-3">Occasion</p>
+                <p className="text-sm font-semibold text-foreground mb-3">{t.assistant.generator.occasion}</p>
                 <div className="flex gap-2 flex-wrap">
-                  {OCCASIONS.map((o) => (
+                  {OCCASION_VALUES.map((occ) => (
                     <button
-                      key={o.value}
+                      key={occ}
                       type="button"
-                      onClick={() => setOccasion(o.value)}
-                      data-testid={`occasion-${o.value}`}
+                      onClick={() => setOccasion(occ)}
+                      data-testid={`occasion-${occ}`}
                       className={`px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 ${
-                        occasion === o.value
+                        occasion === occ
                           ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/20"
                           : "bg-background text-foreground border-border"
                       }`}
                     >
-                      {o.label}
+                      {t.assistant.generator.occasions[occ]}
                     </button>
                   ))}
                 </div>
@@ -384,10 +379,9 @@ export default function AssistantPage() {
 
               {/* AI context signals */}
               <div className="flex flex-wrap gap-2">
-                {/* Weather chip */}
                 {geoStatus === "loading" && (
                   <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground animate-pulse">
-                    <MapPin className="w-3 h-3" /> Detecting location…
+                    <MapPin className="w-3 h-3" /> {t.assistant.generator.chips.detectingLocation}
                   </span>
                 )}
                 {geoStatus === "granted" && weather && (
@@ -402,16 +396,14 @@ export default function AssistantPage() {
                 )}
                 {geoStatus === "denied" && (
                   <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
-                    <MapPin className="w-3 h-3" /> No location
+                    <MapPin className="w-3 h-3" /> {t.assistant.generator.chips.noLocation}
                   </span>
                 )}
-                {/* History chip */}
                 <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
-                  <History className="w-3 h-3" /> Wear history used
+                  <History className="w-3 h-3" /> {t.assistant.generator.chips.wearHistory}
                 </span>
-                {/* Color chip */}
                 <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
-                  <Palette className="w-3 h-3" /> Color theory
+                  <Palette className="w-3 h-3" /> {t.assistant.generator.chips.colorTheory}
                 </span>
               </div>
 
@@ -423,10 +415,10 @@ export default function AssistantPage() {
                 data-testid="button-generate-outfits"
               >
                 {suggestMutation.isPending
-                  ? "AI is styling your look..."
+                  ? t.assistant.generator.generating
                   : outfits.length > 0
-                    ? <><RefreshCw className="w-4 h-4 mr-2" /> Regenerate Outfits</>
-                    : <><Wand2 className="w-4 h-4 mr-2" /> Generate Outfits</>}
+                    ? <><RefreshCw className="w-4 h-4 mr-2" /> {t.assistant.generator.regenerateButton}</>
+                    : <><Wand2 className="w-4 h-4 mr-2" /> {t.assistant.generator.generateButton}</>}
               </Button>
 
               {suggestMutation.isPending && (
@@ -437,21 +429,20 @@ export default function AssistantPage() {
 
               {suggestMutation.isError && (
                 <div className="text-center py-8 text-destructive">
-                  <p className="font-medium">Something went wrong.</p>
-                  <p className="text-sm text-muted-foreground mt-1">Please try again.</p>
+                  <p className="font-medium">{t.assistant.generator.error.title}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{t.assistant.generator.error.subtitle}</p>
                 </div>
               )}
 
               {!suggestMutation.isPending && outfits.length > 0 && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold">{outfits.length} outfit{outfits.length > 1 ? "s" : ""} for you</p>
+                    <p className="text-sm font-semibold">{t.assistant.generator.outfitsFor(outfits.length)}</p>
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 text-primary" /> AI curated
+                      <Sparkles className="w-3.5 h-3.5 text-primary" /> {t.assistant.generator.aiCurated}
                     </span>
                   </div>
 
-                  {/* Weather context card shown with results */}
                   {resultWeather && (
                     <div className="flex items-center gap-3 bg-blue-50/70 dark:bg-blue-900/15 border border-blue-200/50 dark:border-blue-700/30 rounded-2xl px-4 py-3" data-testid="weather-context-card">
                       <span className="text-2xl">{resultWeather.emoji}</span>
@@ -460,7 +451,7 @@ export default function AssistantPage() {
                           {resultWeather.condition} · {resultWeather.tempC}°C
                         </p>
                         <p className="text-xs text-blue-600 dark:text-blue-400">
-                          AI picked weather-appropriate items for you
+                          {t.assistant.generator.weatherAIPicked}
                         </p>
                       </div>
                     </div>
@@ -486,16 +477,16 @@ export default function AssistantPage() {
                   <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
                     <Wand2 className="w-8 h-8" />
                   </div>
-                  <h2 className="text-xl font-bold mb-2 text-center">Your AI Stylist is ready</h2>
+                  <h2 className="text-xl font-bold mb-2 text-center">{t.assistant.generator.empty.title}</h2>
                   <p className="text-muted-foreground text-sm leading-relaxed text-center mb-4">
-                    Pick an occasion and tap Generate. The AI will consider:
+                    {t.assistant.generator.empty.subtitle}
                   </p>
                   <div className="space-y-2">
                     {[
-                      { icon: "🌤️", label: "Today's weather & temperature" },
-                      { icon: "🎨", label: "Color harmony & compatibility" },
-                      { icon: "👗", label: "Category balance (top + bottom + shoes)" },
-                      { icon: "📅", label: "Your wear history — no repeats" },
+                      { icon: "🌤️", label: t.assistant.generator.empty.factors[0] },
+                      { icon: "🎨", label: t.assistant.generator.empty.factors[1] },
+                      { icon: "👗", label: t.assistant.generator.empty.factors[2] },
+                      { icon: "📅", label: t.assistant.generator.empty.factors[3] },
                     ].map(({ icon, label }) => (
                       <div key={label} className="flex items-center gap-3 bg-background/60 rounded-xl px-3 py-2.5">
                         <span className="text-base">{icon}</span>
@@ -524,9 +515,9 @@ export default function AssistantPage() {
                     <Camera className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base mb-1">Style an Item From a Photo</h2>
+                    <h2 className="font-bold text-base mb-1">{t.assistant.fromPhoto.title}</h2>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Upload or take a photo of any clothing item — the AI will detect what it is and suggest 3 ways to style it with your wardrobe.
+                      {t.assistant.fromPhoto.subtitle}
                     </p>
                   </div>
                 </div>
@@ -544,8 +535,8 @@ export default function AssistantPage() {
                     <Upload className="w-7 h-7" />
                   </div>
                   <div className="text-center px-6">
-                    <p className="font-semibold text-foreground text-sm">Tap to add a photo</p>
-                    <p className="text-xs mt-1">Photo of a shirt, pants, dress, shoes…</p>
+                    <p className="font-semibold text-foreground text-sm">{t.assistant.fromPhoto.tapToAdd}</p>
+                    <p className="text-xs mt-1">{t.assistant.fromPhoto.photoHint}</p>
                   </div>
                 </button>
               ) : (
@@ -555,7 +546,6 @@ export default function AssistantPage() {
                     alt="Selected clothing"
                     className="w-full h-full object-cover"
                   />
-                  {/* Clear button */}
                   <button
                     type="button"
                     onClick={handleClearPhoto}
@@ -564,7 +554,6 @@ export default function AssistantPage() {
                   >
                     <X className="w-4 h-4" />
                   </button>
-                  {/* Detected item badge — show after analysis */}
                   {photoResult && (
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-8">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -590,7 +579,6 @@ export default function AssistantPage() {
                 data-testid="input-photo-file"
               />
 
-              {/* Analyze button */}
               {photoPreview && !photoResult && (
                 <Button
                   type="button"
@@ -600,12 +588,11 @@ export default function AssistantPage() {
                   data-testid="button-analyze-photo"
                 >
                   {photoMutation.isPending
-                    ? "AI is analyzing your item..."
-                    : <><Sparkles className="w-4 h-4 mr-2" /> Suggest Outfits</>}
+                    ? t.assistant.fromPhoto.suggesting
+                    : <><Sparkles className="w-4 h-4 mr-2" /> {t.assistant.fromPhoto.suggestButton}</>}
                 </Button>
               )}
 
-              {/* Re-analyze / change photo after result */}
               {photoResult && (
                 <div className="flex gap-3">
                   <Button
@@ -615,7 +602,7 @@ export default function AssistantPage() {
                     onClick={() => fileInputRef.current?.click()}
                     data-testid="button-change-photo"
                   >
-                    <Camera className="w-4 h-4 mr-2" /> Change Photo
+                    <Camera className="w-4 h-4 mr-2" /> {t.assistant.fromPhoto.changePhoto}
                   </Button>
                   <Button
                     type="button"
@@ -624,40 +611,36 @@ export default function AssistantPage() {
                     isLoading={photoMutation.isPending}
                     data-testid="button-reanalyze-photo"
                   >
-                    <RefreshCw className="w-4 h-4 mr-2" /> Try Again
+                    <RefreshCw className="w-4 h-4 mr-2" /> {t.assistant.fromPhoto.tryAgain}
                   </Button>
                 </div>
               )}
 
-              {/* Loading skeleton */}
               {photoMutation.isPending && (
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Sparkles className="w-4 h-4 text-primary animate-pulse" />
-                    <span>Detecting item and styling outfits…</span>
+                    <span>{t.assistant.fromPhoto.detectingText}</span>
                   </div>
                   {[0, 1, 2].map((i) => <SkeletonCard key={i} index={i} />)}
                 </div>
               )}
 
-              {/* Error */}
               {photoMutation.isError && (
                 <div className="text-center py-6 text-destructive bg-destructive/5 rounded-2xl">
-                  <p className="font-medium">Could not analyze the photo.</p>
-                  <p className="text-sm text-muted-foreground mt-1">Please try a clearer image.</p>
+                  <p className="font-medium">{t.assistant.fromPhoto.error}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{t.assistant.fromPhoto.errorHint}</p>
                 </div>
               )}
 
-              {/* Detected item + outfits */}
               {!photoMutation.isPending && photoResult && (
                 <div className="space-y-4">
-                  {/* Detected item summary */}
                   <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex items-start gap-3">
                     <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                       <Tag className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">AI Detected</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">{t.assistant.fromPhoto.aiDetected}</p>
                       <p className="font-bold text-foreground capitalize">{photoResult.detectedItem.description}</p>
                       <p className="text-sm text-muted-foreground capitalize">
                         {photoResult.detectedItem.category} · {photoResult.detectedItem.color}
@@ -667,17 +650,17 @@ export default function AssistantPage() {
 
                   {photoResult.outfits.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground bg-secondary/30 rounded-2xl">
-                      <p className="font-medium">No matching wardrobe items found.</p>
-                      <p className="text-sm mt-1">Add more clothes to your wardrobe first.</p>
+                      <p className="font-medium">{t.assistant.fromPhoto.emptyWardrobe}</p>
+                      <p className="text-sm mt-1">{t.assistant.fromPhoto.emptyWardrobeHint}</p>
                     </div>
                   ) : (
                     <>
                       <div className="flex items-center justify-between">
                         <p className="text-sm font-semibold">
-                          {photoResult.outfits.length} outfit{photoResult.outfits.length > 1 ? "s" : ""} suggested
+                          {t.assistant.fromPhoto.outfitsSuggested(photoResult.outfits.length)}
                         </p>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Sparkles className="w-3.5 h-3.5 text-primary" /> AI curated
+                          <Sparkles className="w-3.5 h-3.5 text-primary" /> {t.assistant.generator.aiCurated}
                         </span>
                       </div>
                       {photoResult.outfits.map((outfit, i) => (
@@ -717,28 +700,28 @@ export default function AssistantPage() {
                     <ShoppingBag className="w-6 h-6 text-accent-foreground" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold">Smart Shopper</h2>
-                    <p className="text-sm text-muted-foreground">Avoid buying duplicates</p>
+                    <h2 className="text-lg font-bold">{t.assistant.shopping.title}</h2>
+                    <p className="text-sm text-muted-foreground">{t.assistant.shopping.subtitle}</p>
                   </div>
                 </div>
                 <form onSubmit={handleShoppingSubmit} className="space-y-4">
                   <div>
-                    <Label>What are you thinking of buying?</Label>
+                    <Label>{t.assistant.shopping.what}</Label>
                     <Select name="category" required data-testid="shopping-select-category">
-                      <option value="">Select a category...</option>
-                      <option value="tops">Top / Shirt</option>
-                      <option value="bottoms">Pants / Skirt</option>
-                      <option value="dresses">Dress</option>
-                      <option value="outerwear">Jacket / Coat</option>
-                      <option value="shoes">Shoes</option>
-                      <option value="accessories">Accessories</option>
+                      <option value="">{t.assistant.shopping.selectCategory}</option>
+                      <option value="tops">{t.assistant.shopping.categories.tops}</option>
+                      <option value="bottoms">{t.assistant.shopping.categories.bottoms}</option>
+                      <option value="dresses">{t.assistant.shopping.categories.dresses}</option>
+                      <option value="outerwear">{t.assistant.shopping.categories.outerwear}</option>
+                      <option value="shoes">{t.assistant.shopping.categories.shoes}</option>
+                      <option value="accessories">{t.assistant.shopping.categories.accessories}</option>
                     </Select>
                   </div>
                   <div>
-                    <Label>What color? (Optional)</Label>
+                    <Label>{t.assistant.shopping.colorLabel}</Label>
                     <Input
                       name="color"
-                      placeholder="e.g. Black, Floral, White"
+                      placeholder={t.assistant.shopping.colorPlaceholder}
                       data-testid="shopping-input-color"
                     />
                   </div>
@@ -748,7 +731,7 @@ export default function AssistantPage() {
                     isLoading={shoppingMutation.isPending}
                     data-testid="button-check-wardrobe"
                   >
-                    Check My Wardrobe <ArrowRight className="w-4 h-4 ml-2" />
+                    {t.assistant.shopping.checkButton} <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </form>
               </div>
@@ -767,8 +750,8 @@ export default function AssistantPage() {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-foreground mb-1">
                         {shoppingMutation.data.similarItemsCount > 0
-                          ? `You already own ${shoppingMutation.data.similarItemsCount} similar item${shoppingMutation.data.similarItemsCount > 1 ? "s" : ""}`
-                          : "This would be a fresh addition!"}
+                          ? t.assistant.shopping.similarItems(shoppingMutation.data.similarItemsCount)
+                          : t.assistant.shopping.freshAddition}
                       </p>
                       <p className="text-sm text-muted-foreground leading-relaxed">
                         {shoppingMutation.data.advice}

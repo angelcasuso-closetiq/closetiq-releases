@@ -16,6 +16,7 @@ A mobile-first web app that helps users manage their wardrobe and create AI-powe
 3. **AI Outfit Suggestions** — POST /api/ai/suggest-outfit uses GPT to pick a combination from the wardrobe
 4. **Shopping Assistant** — POST /api/ai/shopping-assistant warns if user already owns similar items
 5. **Mobile-First Design** — Max-width 390px constraint, bottom navigation, polished animations
+6. **Multilingual (EN/ES)** — EN|ES pill toggle in every page header; all UI text served from typed JSON-like translation objects; preference persisted to localStorage
 
 ## Architecture
 - `shared/schema.ts` — Drizzle table definitions (clothes, outfits, outfitClothes)
@@ -24,8 +25,9 @@ A mobile-first web app that helps users manage their wardrobe and create AI-powe
 - `server/storage.ts` — DatabaseStorage class + seedDatabase() for initial data
 - `server/db.ts` — Drizzle + pg Pool setup
 - `client/src/pages/` — wardrobe, add-clothing, outfits, create-outfit, assistant
-- `client/src/components/` — layout (with bottom nav), clothing-card, ui-elements
+- `client/src/components/` — layout (with bottom nav + language toggle), clothing-card, ui-elements
 - `client/src/hooks/` — use-clothes, use-outfits, use-ai, use-upload
+- `client/src/i18n/` — translations.ts (EN + ES strings), LanguageContext.tsx (React context + useT hook)
 
 ## API Endpoints
 - `GET /api/clothes` — list all wardrobe items

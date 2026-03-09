@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui-elements";
 import type { Clothing } from "@shared/schema";
+import { useT } from "@/i18n/LanguageContext";
 
 // ── Date helpers ──────────────────────────────────────────────────────────────
 function toYMD(d: Date) {
@@ -30,7 +31,7 @@ function daysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate();
 }
 function firstDayOfWeek(year: number, month: number) {
-  return new Date(year, month, 1).getDay(); // 0=Sun
+  return new Date(year, month, 1).getDay();
 }
 
 // ── Tiny outfit thumbnail ─────────────────────────────────────────────────────
@@ -69,11 +70,11 @@ function OutfitPickerSheet({
   isPending: boolean;
 }) {
   const { data: outfits = [] } = useOutfits();
+  const { t } = useT();
   const today = todayYMD();
   const isToday = date === today;
   const isFuture = date > today;
 
-  // Build a map of outfitId → last worn date (excluding this date)
   const lastWornMap = useMemo(() => {
     const map: Record<number, string> = {};
     for (const e of entries) {
@@ -111,8 +112,10 @@ function OutfitPickerSheet({
         {/* Header */}
         <div className="px-6 pt-3 pb-4 flex items-start justify-between border-b border-border/50">
           <div>
-            <h2 className="text-lg font-bold">{isToday ? "Today's Outfit" : displayDate}</h2>
-            {isFuture && <p className="text-sm text-muted-foreground">Can't log future dates</p>}
+            <h2 className="text-lg font-bold">
+              {isToday ? t.calendar.picker.todayTitle : displayDate}
+            </h2>
+            {isFuture && <p className="text-sm text-muted-foreground">{t.calendar.picker.futureDateMsg}</p>}
           </div>
           <button
             onClick={onClose}
@@ -125,11 +128,10 @@ function OutfitPickerSheet({
         {isFuture ? (
           <div className="px-6 py-12 text-center text-muted-foreground">
             <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p>Future dates can't be logged yet.</p>
+            <p>{t.calendar.picker.futureDateMsg}</p>
           </div>
         ) : (
           <>
-            {/* Current log remove */}
             {currentOutfitId != null && (
               <div className="px-6 pt-4">
                 <button
@@ -137,17 +139,16 @@ function OutfitPickerSheet({
                   className="w-full flex items-center justify-center gap-2 text-sm text-destructive border border-destructive/30 rounded-xl py-2.5 hover:bg-destructive/5 transition-colors"
                   data-testid="button-remove-log"
                 >
-                  <Trash2 className="w-4 h-4" /> Remove log for this day
+                  <Trash2 className="w-4 h-4" /> {t.calendar.picker.removeLog}
                 </button>
               </div>
             )}
 
-            {/* Outfit list */}
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
               {outfits.length === 0 ? (
                 <div className="text-center py-10 text-muted-foreground">
-                  <p>No saved outfits yet.</p>
-                  <p className="text-sm mt-1">Create outfits in the Lookbook tab first.</p>
+                  <p>{t.calendar.picker.noOutfits}</p>
+                  <p className="text-sm mt-1">{t.calendar.picker.noOutfitsHint}</p>
                 </div>
               ) : (
                 outfits.map((outfit) => {
@@ -169,7 +170,6 @@ function OutfitPickerSheet({
                             : "border-border hover:border-primary/40 hover:bg-secondary/30"
                       }`}
                     >
-                      {/* Thumbnail */}
                       <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-secondary">
                         {outfit.clothes.length > 0 ? (
                           <OutfitThumb clothes={outfit.clothes.slice(0, 2)} />
@@ -178,22 +178,21 @@ function OutfitPickerSheet({
                         )}
                       </div>
 
-                      {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm truncate">{outfit.name || "Untitled Look"}</p>
-                        {wornRecently && (
+                        <p className="font-semibold text-sm truncate">{outfit.name || t.outfits.untitled}</p>
+                        {wornRecently && daysSince !== null && (
                           <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1 mt-0.5">
                             <AlertTriangle className="w-3 h-3" />
-                            Worn {daysSince} day{daysSince !== 1 ? "s" : ""} ago
+                            {t.calendar.picker.wornRecently(daysSince)}
                           </p>
                         )}
                         {!wornRecently && lastWorn && (
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Last worn {diffDays(lastWorn, todayYMD())} days ago
+                            {t.calendar.picker.lastWorn(diffDays(lastWorn, todayYMD()))}
                           </p>
                         )}
                         {!lastWorn && (
-                          <p className="text-xs text-muted-foreground mt-0.5">Never worn</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{t.calendar.picker.neverWorn}</p>
                         )}
                       </div>
 
@@ -214,6 +213,7 @@ function OutfitPickerSheet({
 
 // ── Main calendar page ────────────────────────────────────────────────────────
 export default function CalendarPage() {
+  const { t } = useT();
   const now = new Date();
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
@@ -224,21 +224,18 @@ export default function CalendarPage() {
   const logMutation = useLogOutfit();
   const removeMutation = useRemoveLog();
 
-  // Map date → entry for O(1) lookup
   const entryByDate = useMemo(() => {
     const m: Record<string, CalendarEntry> = {};
     for (const e of entries) m[e.date] = e;
     return m;
   }, [entries]);
 
-  // Map outfitId → clothes for rendering thumbnails
   const outfitClothesMap = useMemo(() => {
     const m: Record<number, Clothing[]> = {};
     for (const o of outfits) m[o.id] = o.clothes;
     return m;
   }, [outfits]);
 
-  // Streak: consecutive days logged ending today (going backwards)
   const streak = useMemo(() => {
     let count = 0;
     const cursor = new Date();
@@ -251,7 +248,6 @@ export default function CalendarPage() {
     return count;
   }, [entryByDate]);
 
-  // Repeat radar: outfits worn in the last 14 days
   const recentlyWorn = useMemo(() => {
     const today = todayYMD();
     const cutoff = toYMD(new Date(Date.now() - 14 * 86400000));
@@ -267,7 +263,6 @@ export default function CalendarPage() {
     return result.sort((a, b) => a.daysAgo - b.daysAgo);
   }, [entries]);
 
-  // Calendar grid construction
   const firstDay = firstDayOfWeek(viewYear, viewMonth);
   const days = daysInMonth(viewYear, viewMonth);
   const today = todayYMD();
@@ -282,7 +277,7 @@ export default function CalendarPage() {
   };
 
   const handleDayTap = (dayStr: string) => {
-    if (dayStr > today) return; // ignore future
+    if (dayStr > today) return;
     setPickerDate(dayStr);
   };
 
@@ -300,9 +295,8 @@ export default function CalendarPage() {
 
   const currentEntry = pickerDate ? entryByDate[pickerDate] : undefined;
 
-  // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <Layout title="Calendar">
+    <Layout title={t.calendar.title}>
       <div className="px-6 py-5 pb-32 space-y-6">
 
         {/* Streak banner */}
@@ -315,8 +309,8 @@ export default function CalendarPage() {
           >
             <Flame className="w-6 h-6 shrink-0" />
             <div>
-              <p className="font-bold text-sm">{streak}-day logging streak!</p>
-              <p className="text-xs text-primary-foreground/80">Keep it up — you're on a roll.</p>
+              <p className="font-bold text-sm">{t.calendar.streak(streak)}</p>
+              <p className="text-xs text-primary-foreground/80">{t.calendar.streakSubtitle}</p>
             </div>
           </motion.div>
         )}
@@ -329,7 +323,7 @@ export default function CalendarPage() {
           data-testid="button-log-today"
         >
           <Plus className="w-4 h-4 mr-2" />
-          {entryByDate[today] ? "Update Today's Outfit" : "Log Today's Outfit"}
+          {entryByDate[today] ? t.calendar.updateToday : t.calendar.logToday}
         </Button>
 
         {/* Month navigation */}
@@ -337,6 +331,7 @@ export default function CalendarPage() {
           <button
             onClick={prevMonth}
             className="p-2 rounded-full hover:bg-secondary transition-colors"
+            aria-label={t.calendar.prevMonth}
             data-testid="button-prev-month"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -347,6 +342,7 @@ export default function CalendarPage() {
           <button
             onClick={nextMonth}
             className="p-2 rounded-full hover:bg-secondary transition-colors"
+            aria-label={t.calendar.nextMonth}
             data-testid="button-next-month"
           >
             <ChevronRight className="w-5 h-5" />
@@ -355,16 +351,14 @@ export default function CalendarPage() {
 
         {/* Day-of-week headers */}
         <div className="grid grid-cols-7 gap-1 text-center">
-          {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(d => (
+          {t.calendar.weekdays.map(d => (
             <div key={d} className="text-[10px] font-semibold text-muted-foreground py-1">{d}</div>
           ))}
 
-          {/* Empty cells before first day */}
           {Array.from({ length: firstDay }).map((_, i) => (
             <div key={`empty-${i}`} />
           ))}
 
-          {/* Day cells */}
           {Array.from({ length: days }).map((_, i) => {
             const dayNum = i + 1;
             const dayStr = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
@@ -387,14 +381,11 @@ export default function CalendarPage() {
                       : "hover:bg-secondary/50 active:bg-secondary"
                 } ${isToday2 ? "ring-2 ring-primary shadow-md" : ""}`}
               >
-                {/* Outfit thumbnail as background */}
                 {entry && clothes.length > 0 && (
                   <div className="absolute inset-0 opacity-80">
                     <OutfitThumb clothes={clothes} />
                   </div>
                 )}
-
-                {/* Day number */}
                 <div className={`relative z-10 w-full h-full flex items-center justify-center ${
                   entry && clothes.length > 0 ? "text-white drop-shadow font-bold" : ""
                 }`}>
@@ -410,8 +401,6 @@ export default function CalendarPage() {
                     {dayNum}
                   </span>
                 </div>
-
-                {/* Dot indicator when outfit logged but no clothes images */}
                 {entry && clothes.length === 0 && (
                   <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary" />
                 )}
@@ -425,8 +414,8 @@ export default function CalendarPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
-              <h3 className="font-bold text-sm">Repeat Radar</h3>
-              <span className="text-xs text-muted-foreground">— worn in the last 14 days</span>
+              <h3 className="font-bold text-sm">{t.calendar.repeatRadar}</h3>
+              <span className="text-xs text-muted-foreground">{t.calendar.repeatRadarHint}</span>
             </div>
             <div className="space-y-2">
               {recentlyWorn.map(({ entry, daysAgo }) => {
@@ -442,9 +431,9 @@ export default function CalendarPage() {
                       <OutfitThumb clothes={outfit.clothes.slice(0, 2)} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">{outfit.name || "Untitled Look"}</p>
+                      <p className="font-semibold text-sm truncate">{outfit.name || t.outfits.untitled}</p>
                       <p className="text-xs text-amber-600 dark:text-amber-400">
-                        Worn {daysAgo === 0 ? "today" : `${daysAgo} day${daysAgo !== 1 ? "s" : ""} ago`}
+                        {daysAgo === 0 ? t.calendar.wornToday : t.calendar.wornDaysAgo(daysAgo)}
                       </p>
                     </div>
                   </div>
@@ -454,18 +443,17 @@ export default function CalendarPage() {
           </div>
         )}
 
-        {/* Empty month placeholder */}
+        {/* Empty placeholder */}
         {!isLoading && entries.length === 0 && (
           <div className="text-center py-6 px-4 bg-secondary/20 rounded-3xl border border-dashed border-border">
             <CalendarDays className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-50" />
             <p className="text-sm text-muted-foreground">
-              No outfits logged yet. Tap <strong>Log Today's Outfit</strong> to start your style history.
+              {t.calendar.empty} <strong>{t.calendar.emptyBold}</strong> {t.calendar.emptyEnd}
             </p>
           </div>
         )}
       </div>
 
-      {/* Outfit picker sheet */}
       <AnimatePresence>
         {pickerDate && (
           <OutfitPickerSheet
