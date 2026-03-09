@@ -3,10 +3,13 @@ import {
   clothes, 
   outfits, 
   outfitClothes,
+  calendarEntries,
   type Clothing,
   type InsertClothing,
   type Outfit,
-  type InsertOutfit
+  type InsertOutfit,
+  type CalendarEntry,
+  type InsertCalendarEntry,
 } from "@shared/schema";
 import { eq, inArray, desc } from "drizzle-orm";
 
@@ -22,6 +25,12 @@ export interface IStorage {
   getOutfit(id: number): Promise<(Outfit & { clothes: Clothing[] }) | undefined>;
   createOutfit(outfit: InsertOutfit, clothingIds: number[]): Promise<Outfit & { clothes: Clothing[] }>;
   deleteOutfit(id: number): Promise<void>;
+
+  // Calendar
+  getCalendarEntries(): Promise<CalendarEntry[]>;
+  getCalendarEntry(date: string): Promise<CalendarEntry | undefined>;
+  upsertCalendarEntry(entry: InsertCalendarEntry): Promise<CalendarEntry>;
+  deleteCalendarEntry(date: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -88,9 +97,35 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteOutfit(id: number): Promise<void> {
-    // Delete relations first (or rely on cascade, but we'll do it manually here)
     await db.delete(outfitClothes).where(eq(outfitClothes.outfitId, id));
     await db.delete(outfits).where(eq(outfits.id, id));
+  }
+
+  async getCalendarEntries(): Promise<CalendarEntry[]> {
+    return await db.select().from(calendarEntries).orderBy(desc(calendarEntries.date));
+  }
+
+  async getCalendarEntry(date: string): Promise<CalendarEntry | undefined> {
+    const [entry] = await db.select().from(calendarEntries).where(eq(calendarEntries.date, date));
+    return entry;
+  }
+
+  async upsertCalendarEntry(entry: InsertCalendarEntry): Promise<CalendarEntry> {
+    const existing = await this.getCalendarEntry(entry.date);
+    if (existing) {
+      const [updated] = await db
+        .update(calendarEntries)
+        .set({ outfitId: entry.outfitId, notes: entry.notes })
+        .where(eq(calendarEntries.date, entry.date))
+        .returning();
+      return updated;
+    }
+    const [created] = await db.insert(calendarEntries).values(entry).returning();
+    return created;
+  }
+
+  async deleteCalendarEntry(date: string): Promise<void> {
+    await db.delete(calendarEntries).where(eq(calendarEntries.date, date));
   }
 }
 

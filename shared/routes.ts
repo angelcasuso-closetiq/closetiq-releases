@@ -133,6 +133,44 @@ export const api = {
       }
     }
   },
+  calendar: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/calendar' as const,
+      responses: {
+        200: z.array(z.object({
+          id: z.number(),
+          date: z.string(),
+          outfitId: z.number().nullable(),
+          notes: z.string().nullable(),
+        })),
+      },
+    },
+    upsert: {
+      method: 'POST' as const,
+      path: '/api/calendar' as const,
+      input: z.object({
+        date: z.string(), // YYYY-MM-DD
+        outfitId: z.number().nullable().optional(),
+        notes: z.string().nullable().optional(),
+      }),
+      responses: {
+        200: z.object({
+          id: z.number(),
+          date: z.string(),
+          outfitId: z.number().nullable(),
+          notes: z.string().nullable(),
+        }),
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/calendar/:date' as const,
+      responses: {
+        204: z.void(),
+      },
+    },
+  },
   uploads: {
     uploadImage: {
       method: 'POST' as const,

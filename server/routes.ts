@@ -259,6 +259,35 @@ Respond ONLY with a valid JSON object (no markdown):
     }
   });
 
+  // --- Calendar ---
+  app.get(api.calendar.list.path, async (_req, res) => {
+    const entries = await storage.getCalendarEntries();
+    res.json(entries);
+  });
+
+  app.post(api.calendar.upsert.path, async (req, res) => {
+    try {
+      const input = api.calendar.upsert.input.parse(req.body);
+      const entry = await storage.upsertCalendarEntry({
+        date: input.date,
+        outfitId: input.outfitId ?? null,
+        notes: input.notes ?? null,
+      });
+      res.json(entry);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      console.error("Calendar upsert error:", err);
+      res.status(500).json({ message: "Failed to save calendar entry" });
+    }
+  });
+
+  app.delete('/api/calendar/:date', async (req, res) => {
+    await storage.deleteCalendarEntry(req.params.date);
+    res.status(204).send();
+  });
+
   // --- AI: Outfit From Photo ---
   app.post('/api/ai/outfit-from-photo', upload.single('photo'), async (req, res) => {
     if (!req.file) {

@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Shirt, Layers, Sparkles, Plus } from "lucide-react";
+import { Shirt, Layers, Sparkles, Plus, CalendarDays } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface LayoutProps {
@@ -15,7 +15,8 @@ export function Layout({ children, title, showAdd, addHref }: LayoutProps) {
 
   const navItems = [
     { href: "/", icon: Shirt, label: "Closet" },
-    { href: "/outfits", icon: Layers, label: "Outfits" },
+    { href: "/outfits", icon: Layers, label: "Lookbook" },
+    { href: "/calendar", icon: CalendarDays, label: "Calendar" },
     { href: "/assistant", icon: Sparkles, label: "AI Stylist" },
   ];
 

@@ -11,6 +11,7 @@ import AddClothingPage from "@/pages/add-clothing";
 import OutfitsPage from "@/pages/outfits";
 import CreateOutfitPage from "@/pages/create-outfit";
 import AssistantPage from "@/pages/assistant";
+import CalendarPage from "@/pages/calendar";
 
 function Router() {
   return (
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/add" component={AddClothingPage} />
       <Route path="/outfits" component={OutfitsPage} />
       <Route path="/outfits/new" component={CreateOutfitPage} />
+      <Route path="/calendar" component={CalendarPage} />
       <Route path="/assistant" component={AssistantPage} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />

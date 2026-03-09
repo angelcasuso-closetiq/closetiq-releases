@@ -27,12 +27,22 @@ export const outfitClothes = pgTable("outfit_clothes", {
   clothingId: integer("clothing_id").notNull(),
 });
 
+export const calendarEntries = pgTable("calendar_entries", {
+  id: serial("id").primaryKey(),
+  date: text("date").notNull().unique(), // YYYY-MM-DD
+  outfitId: integer("outfit_id"),        // nullable FK to outfits
+  notes: text("notes"),
+});
+
 // Zod schemas
 export const insertClothingSchema = createInsertSchema(clothes).omit({ id: true, createdAt: true });
 export const insertOutfitSchema = createInsertSchema(outfits).omit({ id: true, createdAt: true });
 export const insertOutfitClothingSchema = createInsertSchema(outfitClothes).omit({ id: true });
+export const insertCalendarEntrySchema = createInsertSchema(calendarEntries).omit({ id: true });
 
 export type Clothing = typeof clothes.$inferSelect;
 export type InsertClothing = z.infer<typeof insertClothingSchema>;
 export type Outfit = typeof outfits.$inferSelect;
 export type InsertOutfit = z.infer<typeof insertOutfitSchema>;
+export type CalendarEntry = typeof calendarEntries.$inferSelect;
+export type InsertCalendarEntry = z.infer<typeof insertCalendarEntrySchema>;
