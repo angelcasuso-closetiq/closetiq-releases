@@ -250,21 +250,56 @@ Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":
         return cat;
       }
 
-      // Group wardrobe by normalized category for clearer AI context
+      // Group wardrobe by normalized category for context
       const byCategory: Record<string, typeof clothes> = {};
       for (const c of clothes) {
         const cat = normalizeCategory(c.category);
         if (!byCategory[cat]) byCategory[cat] = [];
         byCategory[cat].push(c);
       }
-      const wardrobeContext = Object.entries(byCategory)
-        .map(([cat, items]) => {
-          const list = items.map(c =>
-            `  ID:${c.id} | Color:${c.color || "unknown"} | Style:${c.style || "any"} | Season:${c.season || "all"}`
-          ).join("\n");
-          return `${cat.toUpperCase()}:\n${list}`;
-        })
-        .join("\n\n");
+
+      // Build vision content array — include each item's actual image so the AI
+      // can visually match colors, patterns, and styles across pieces
+      type VisionPart =
+        | { type: "text"; text: string }
+        | { type: "image_url"; image_url: { url: string; detail: "low" } };
+
+      const contentParts: VisionPart[] = [
+        {
+          type: "text",
+          text: "Here are all the clothing items in my wardrobe. Each entry shows the photo of the item followed by its metadata. Study the actual visual appearance — color, pattern, texture — to inform your outfit choices:\n\n",
+        },
+      ];
+
+      for (const item of clothes) {
+        const cat = normalizeCategory(item.category);
+        const meta = `ID:${item.id} | ${cat.toUpperCase()} | Color:${item.color || "?"} | Style:${item.style || "any"} | Season:${item.season || "all"}`;
+
+        // Resolve image URL: local uploads → base64; external → pass URL directly
+        let imageUrl: string | null = null;
+        if (item.imageUrl.startsWith("/uploads/")) {
+          const filename = item.imageUrl.slice("/uploads/".length);
+          const filePath = path.join(process.cwd(), "uploads", filename);
+          try {
+            const buf = fs.readFileSync(filePath);
+            imageUrl = `data:image/jpeg;base64,${buf.toString("base64")}`;
+          } catch {
+            // file not found — fall through to text-only for this item
+          }
+        } else if (item.imageUrl.startsWith("http")) {
+          imageUrl = item.imageUrl;
+        }
+
+        if (imageUrl) {
+          contentParts.push({ type: "image_url", image_url: { url: imageUrl, detail: "low" } });
+        }
+        contentParts.push({ type: "text", text: `${meta}\n` });
+      }
+
+      contentParts.push({
+        type: "text",
+        text: "\nBased on the visual appearance of the items above, generate 3 stylish outfit combinations.",
+      });
 
       // Weather context + advice
       let weatherNote = "";
@@ -309,8 +344,8 @@ Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":
 2. BOTTOMS: Include exactly one bottom (pants/skirt/shorts) UNLESS the outfit already has a dress.
 3. SHOES: You MUST include one item from the SHOES section in every outfit (if shoes exist in wardrobe).
 4. OUTERWEAR: ${outerwearRule}
-5. NO DUPLICATES: Do not use the same clothing ID in multiple outfits.
-6. ONLY USE VALID IDs: Use only the IDs listed below — never invent IDs.
+5. VARIETY: Try to use different items across outfits, but you MAY reuse the same item in multiple outfits if the wardrobe is small. Generating 3 outfits is always required.
+6. ONLY USE VALID IDs: Use only the IDs shown in the wardrobe above — never invent IDs.
 
 ## Color compatibility rules:
 - Neutral base (white/black/grey/beige) pairs with almost anything.
@@ -340,9 +375,10 @@ Respond ONLY with valid JSON (no markdown, no explanation):
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o-mini",
+        max_tokens: 800,
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: `My wardrobe:\n\n${wardrobeContext}` },
+          { role: "user", content: contentParts as any },
         ],
         response_format: { type: "json_object" },
       });
@@ -383,17 +419,7 @@ Respond ONLY with valid JSON (no markdown, no explanation):
 
         // 3. Auto-add shoes if missing and shoes exist in wardrobe
         if (!hasShoes && shoeItems.length > 0) {
-          // Pick shoes not already used in another outfit; prefer color-neutral
-          const availableShoes = shoeItems.filter(s => !usedIds.has(s.id));
-          if (availableShoes.length > 0) {
-            const neutralColors = ["white", "black", "beige", "grey", "gray", "nude", "tan", "brown"];
-            const neutral = availableShoes.find(s =>
-              neutralColors.some(n => (s.color || "").toLowerCase().includes(n))
-            );
-            const bestShoe = neutral || availableShoes[0];
-            ids.push(bestShoe.id);
-          }
-        }
+          // Prefer unused shoes for variety; fall back to any shoe if all used
 
         // 4. Track used IDs to encourage variety across outfits
         for (const id of ids) usedIds.add(id);

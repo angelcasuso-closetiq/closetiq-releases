@@ -200,10 +200,10 @@ function OutfitCard({
           </div>
         ) : (
           <>
-            {/* Row 1: Top/Dress + Shoes (or leadPhoto + Shoes) */}
-            <div className="flex gap-2 h-44">
+            {/* Row 1: Top/Dress hero (full-width, tall) — or leadPhoto */}
+            <div className="h-52">
               {leadPhoto ? (
-                <div className="relative flex-1 rounded-2xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
+                <div className="relative w-full h-full rounded-2xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
                   <img src={leadPhoto} alt="Your item" className="w-full h-full object-cover" />
                   <span className="absolute bottom-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none bg-primary text-primary-foreground">
                     {t.assistant.fromPhoto.yours}
@@ -212,31 +212,44 @@ function OutfitCard({
               ) : primaryTop ? (
                 <OutfitSlot
                   item={primaryTop}
-                  className="flex-1 h-full"
+                  className="w-full h-full"
                   badgeOverride={isDress ? CATEGORY_LABELS.dresses.short : CATEGORY_LABELS.tops.short}
                 />
               ) : (
-                <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
-                  <Shirt className="w-8 h-8 text-muted-foreground/30" />
-                </div>
-              )}
-              {shoesItem ? (
-                <OutfitSlot item={shoesItem} className="w-[42%] h-full" />
-              ) : (
-                <div className="w-[42%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
-                  <span className="text-[10px] text-muted-foreground/40 font-medium">SHOES</span>
+                <div className="w-full h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                  <Shirt className="w-10 h-10 text-muted-foreground/20" />
                 </div>
               )}
             </div>
 
-            {/* Row 2: Bottom (only if no dress) */}
-            {!isDress && bottomItem && (
-              <div className="h-32">
-                <OutfitSlot item={bottomItem} className="w-full h-full" />
+            {/* Row 2: Bottom + Shoes side by side (or just shoes if dress) */}
+            {!isDress ? (
+              <div className="flex gap-2 h-36">
+                {bottomItem ? (
+                  <OutfitSlot item={bottomItem} className="flex-1 h-full" />
+                ) : (
+                  <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                    <span className="text-[10px] text-muted-foreground/40 font-semibold">BOTTOM</span>
+                  </div>
+                )}
+                {shoesItem ? (
+                  <OutfitSlot item={shoesItem} className="w-[44%] h-full" />
+                ) : (
+                  <div className="w-[44%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                    <span className="text-[10px] text-muted-foreground/40 font-semibold">SHOES</span>
+                  </div>
+                )}
               </div>
+            ) : (
+              /* Dress outfit: just shoes full-width */
+              shoesItem && (
+                <div className="h-32">
+                  <OutfitSlot item={shoesItem} className="w-full h-full" />
+                </div>
+              )
             )}
 
-            {/* Row 3: Outerwear (if present) */}
+            {/* Outerwear strip (if present) */}
             {outerItem && (
               <div className="h-28">
                 <OutfitSlot item={outerItem} className="w-full h-full" />
@@ -305,11 +318,11 @@ function SkeletonCard({ index }: { index: number }) {
         <div className="h-5 bg-secondary rounded-full w-2/3" />
       </div>
       <div className="px-4 pb-4 space-y-2">
-        <div className="flex gap-2 h-44">
+        <div className="h-52 bg-secondary rounded-2xl" />
+        <div className="flex gap-2 h-36">
           <div className="flex-1 bg-secondary rounded-2xl" />
-          <div className="w-[42%] bg-secondary rounded-2xl" />
+          <div className="w-[44%] bg-secondary rounded-2xl" />
         </div>
-        <div className="h-32 bg-secondary rounded-2xl" />
       </div>
       <div className="px-5 pb-5 space-y-2">
         <div className="h-3 bg-secondary rounded-full w-full" />
