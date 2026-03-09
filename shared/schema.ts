@@ -2,6 +2,16 @@ import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Singleton user profile (always id = 1)
+export const userProfile = pgTable("user_profile", {
+  id: serial("id").primaryKey(),
+  name: text("name"),
+  preferredStyle: text("preferred_style"), // casual | elegant | sporty | minimal
+  favoriteColors: text("favorite_colors"),  // comma-separated, e.g. "black,white,navy"
+  clothingSize: text("clothing_size"),      // XS | S | M | L | XL | XXL
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const clothes = pgTable("clothes", {
   id: serial("id").primaryKey(),
   imageUrl: text("image_url").notNull(),
@@ -39,6 +49,7 @@ export const insertClothingSchema = createInsertSchema(clothes).omit({ id: true,
 export const insertOutfitSchema = createInsertSchema(outfits).omit({ id: true, createdAt: true });
 export const insertOutfitClothingSchema = createInsertSchema(outfitClothes).omit({ id: true });
 export const insertCalendarEntrySchema = createInsertSchema(calendarEntries).omit({ id: true });
+export const upsertProfileSchema = createInsertSchema(userProfile).omit({ id: true, updatedAt: true });
 
 export type Clothing = typeof clothes.$inferSelect;
 export type InsertClothing = z.infer<typeof insertClothingSchema>;
@@ -46,3 +57,5 @@ export type Outfit = typeof outfits.$inferSelect;
 export type InsertOutfit = z.infer<typeof insertOutfitSchema>;
 export type CalendarEntry = typeof calendarEntries.$inferSelect;
 export type InsertCalendarEntry = z.infer<typeof insertCalendarEntrySchema>;
+export type UserProfile = typeof userProfile.$inferSelect;
+export type UpsertProfile = z.infer<typeof upsertProfileSchema>;

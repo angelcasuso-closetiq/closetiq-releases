@@ -4,12 +4,15 @@ import {
   outfits, 
   outfitClothes,
   calendarEntries,
+  userProfile,
   type Clothing,
   type InsertClothing,
   type Outfit,
   type InsertOutfit,
   type CalendarEntry,
   type InsertCalendarEntry,
+  type UserProfile,
+  type UpsertProfile,
 } from "@shared/schema";
 import { eq, inArray, desc } from "drizzle-orm";
 
@@ -31,6 +34,10 @@ export interface IStorage {
   getCalendarEntry(date: string): Promise<CalendarEntry | undefined>;
   upsertCalendarEntry(entry: InsertCalendarEntry): Promise<CalendarEntry>;
   deleteCalendarEntry(date: string): Promise<void>;
+
+  // Profile
+  getProfile(): Promise<UserProfile | undefined>;
+  upsertProfile(data: UpsertProfile): Promise<UserProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -126,6 +133,25 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCalendarEntry(date: string): Promise<void> {
     await db.delete(calendarEntries).where(eq(calendarEntries.date, date));
+  }
+
+  async getProfile(): Promise<UserProfile | undefined> {
+    const [profile] = await db.select().from(userProfile).limit(1);
+    return profile;
+  }
+
+  async upsertProfile(data: UpsertProfile): Promise<UserProfile> {
+    const existing = await this.getProfile();
+    if (existing) {
+      const [updated] = await db
+        .update(userProfile)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(userProfile.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [created] = await db.insert(userProfile).values(data).returning();
+    return created;
   }
 }
 

@@ -13,6 +13,7 @@ import OutfitsPage from "@/pages/outfits";
 import CreateOutfitPage from "@/pages/create-outfit";
 import AssistantPage from "@/pages/assistant";
 import CalendarPage from "@/pages/calendar";
+import ProfilePage from "@/pages/profile";
 
 function Router() {
   return (
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/outfits/new" component={CreateOutfitPage} />
       <Route path="/calendar" component={CalendarPage} />
       <Route path="/assistant" component={AssistantPage} />
+      <Route path="/profile" component={ProfilePage} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

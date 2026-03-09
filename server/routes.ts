@@ -194,9 +194,10 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
   app.post(api.ai.suggestOutfit.path, async (req, res) => {
     try {
       const { occasion = "any", lat, lon } = req.body;
-      const [clothes, calendarEntries] = await Promise.all([
+      const [clothes, calendarEntries, profile] = await Promise.all([
         storage.getClothes(),
         storage.getCalendarEntries(),
+        storage.getProfile(),
       ]);
 
       if (clothes.length === 0) {
@@ -286,7 +287,18 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
         ? "- MUST include one outerwear item from the OUTERWEAR section due to the cold/wet weather."
         : "- Outerwear is optional unless the weather requires it.";
 
-      const systemPrompt = `You are a professional fashion stylist. Generate EXACTLY 3 distinct outfit suggestions using ONLY the clothing IDs listed below.
+      // Build profile context for personalisation
+      let profileNote = "";
+      if (profile) {
+        const parts: string[] = [];
+        if (profile.name) parts.push(`User's name: ${profile.name}`);
+        if (profile.preferredStyle) parts.push(`Preferred style: ${profile.preferredStyle} — strongly prefer outfits that match this aesthetic`);
+        if (profile.favoriteColors) parts.push(`Favorite colors: ${profile.favoriteColors} — prioritize these colors when choosing items`);
+        if (profile.clothingSize) parts.push(`Clothing size: ${profile.clothingSize}`);
+        if (parts.length > 0) profileNote = parts.join(". ") + ".";
+      }
+
+      const systemPrompt = `You are a professional fashion stylist personalizing outfits for a specific user. Generate EXACTLY 3 distinct outfit suggestions using ONLY the clothing IDs listed below.
 
 ## Rules — every outfit MUST follow all of these:
 1. TOPS/DRESS: Include exactly one top OR one dress. A dress alone satisfies both top and bottom.
@@ -306,6 +318,7 @@ Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
 ## Context:
 - ${occasionNote}
 ${weatherNote ? `- Weather: ${weatherNote}` : ""}
+${profileNote ? `- User profile: ${profileNote}` : ""}
 ${wornRecentlyLines.length > 0 ? `- Wear history (avoid repeating):\n  ${wornRecentlyLines.join("\n  ")}` : ""}
 
 Respond ONLY with valid JSON (no markdown, no explanation):
@@ -571,6 +584,26 @@ Respond ONLY with a JSON object (no markdown):
     } catch (err) {
       console.error("Outfit From Photo Error:", err);
       res.status(500).json({ message: "Failed to analyze photo" });
+    }
+  });
+
+  // --- User Profile ---
+  app.get(api.profile.get.path, async (_req, res) => {
+    const profile = await storage.getProfile();
+    res.json(profile ?? null);
+  });
+
+  app.put(api.profile.upsert.path, async (req, res) => {
+    try {
+      const input = api.profile.upsert.input.parse(req.body);
+      const profile = await storage.upsertProfile(input);
+      res.json(profile);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      console.error("Profile upsert error:", err);
+      res.status(500).json({ message: "Failed to save profile" });
     }
   });
 

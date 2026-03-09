@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Shirt, Layers, Sparkles, Plus, CalendarDays, ChevronDown } from "lucide-react";
+import { Shirt, Layers, Sparkles, Plus, CalendarDays, ChevronDown, UserCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
 import { LANGUAGES, type Lang } from "@/i18n/translations";
@@ -92,6 +92,7 @@ export function Layout({ children, title, showAdd, addHref }: LayoutProps) {
     { href: "/outfits", icon: Layers, label: t.nav.lookbook },
     { href: "/calendar", icon: CalendarDays, label: t.nav.calendar },
     { href: "/assistant", icon: Sparkles, label: t.nav.aiStylist },
+    { href: "/profile", icon: UserCircle, label: t.nav.profile },
   ];
 
   return (

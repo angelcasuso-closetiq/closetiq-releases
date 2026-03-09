@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { insertClothingSchema, insertOutfitSchema, clothes, outfits } from "./schema";
+import { insertClothingSchema, insertOutfitSchema, upsertProfileSchema, clothes, outfits, userProfile } from "./schema";
 
 export const errorSchemas = {
   validation: z.object({
@@ -203,7 +203,24 @@ export const api = {
         })
       }
     }
-  }
+  },
+  profile: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/profile' as const,
+      responses: {
+        200: z.custom<typeof userProfile.$inferSelect>().nullable(),
+      },
+    },
+    upsert: {
+      method: 'PUT' as const,
+      path: '/api/profile' as const,
+      input: upsertProfileSchema,
+      responses: {
+        200: z.custom<typeof userProfile.$inferSelect>(),
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {
