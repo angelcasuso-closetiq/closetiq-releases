@@ -5,6 +5,7 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import multer from "multer";
 import path from "path";
+import fs from "fs";
 import express from "express";
 import OpenAI from "openai";
 
@@ -88,13 +89,67 @@ export async function registerRoutes(
     }
   });
 
-  // --- Image Upload ---
-  app.post(api.uploads.uploadImage.path, upload.single("image"), (req, res) => {
+  // --- Image Upload + AI Analysis ---
+  app.post(api.uploads.uploadImage.path, upload.single("image"), async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
     }
+
     const url = `/uploads/${req.file.filename}`;
-    res.json({ url });
+
+    // Run AI vision analysis in parallel with responding fast — we do it synchronously
+    // so the frontend gets detected fields right away
+    try {
+      const imageBuffer = fs.readFileSync(req.file.path);
+      const base64Image = imageBuffer.toString("base64");
+      const mimeType = req.file.mimetype || "image/jpeg";
+
+      const visionResponse = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_tokens: 200,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:${mimeType};base64,${base64Image}`,
+                  detail: "low",
+                },
+              },
+              {
+                type: "text",
+                text: `Analyze this clothing item photo and respond ONLY with a JSON object (no markdown, no code block) with these exact keys:
+- "category": one of: tops, bottoms, dresses, outerwear, shoes, accessories
+- "color": main color in 1-3 words (e.g. "navy blue", "white", "black")  
+- "style": one of: casual, formal, sport, evening, work
+- "season": one of: all, spring, summer, fall, winter
+
+Example: {"category":"tops","color":"white","style":"casual","season":"all"}`,
+              },
+            ],
+          },
+        ],
+      });
+
+      const rawContent = visionResponse.choices[0]?.message?.content?.trim() || "{}";
+      // Strip any markdown code fences if the model adds them
+      const jsonStr = rawContent.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/i, "").trim();
+      const detected = JSON.parse(jsonStr);
+
+      return res.json({
+        url,
+        detectedCategory: detected.category,
+        detectedColor: detected.color,
+        detectedStyle: detected.style,
+        detectedSeason: detected.season,
+      });
+    } catch (err) {
+      console.error("AI vision analysis failed (non-fatal):", err);
+      // Still return the URL even if analysis fails
+      return res.json({ url });
+    }
   });
 
   // --- AI: Suggest Outfit ---

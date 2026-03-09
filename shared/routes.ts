@@ -112,7 +112,11 @@ export const api = {
       path: '/api/upload' as const,
       responses: {
         200: z.object({
-          url: z.string()
+          url: z.string(),
+          detectedCategory: z.string().optional(),
+          detectedColor: z.string().optional(),
+          detectedStyle: z.string().optional(),
+          detectedSeason: z.string().optional(),
         })
       }
     }
