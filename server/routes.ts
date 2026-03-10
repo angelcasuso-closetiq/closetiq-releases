@@ -45,16 +45,60 @@ export async function registerRoutes(
   app.post(api.clothes.create.path, async (req, res) => {
     try {
       const input = api.clothes.create.input.parse(req.body);
-      const clothing = await storage.createClothing(input);
+
+      // analizar imagen con IA
+      const visionResponse = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_tokens: 200,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: `
+Analyze this clothing item image.
+
+Return ONLY JSON:
+
+{
+ "clothingType": "",
+ "category": "",
+ "color": "",
+ "material": "",
+ "pattern": ""
+}
+`,
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: input.imageUrl,
+                },
+              },
+            ],
+          },
+        ],
+      });
+
+      const raw = visionResponse.choices[0]?.message?.content || "{}";
+      const detected = JSON.parse(raw);
+
+      // guardar prenda con datos IA
+      const clothing = await storage.createClothing({
+        ...input,
+        category: detected.category || input.category,
+        color: detected.color || null,
+        material: detected.material || null,
+      });
+
       res.status(201).json(clothing);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          message: err.errors[0].message,
-          field: err.errors[0].path.join("."),
-        });
+        return res.status(400).json({ message: err.errors[0].message });
       }
-      throw err;
+      console.error(err);
+      res.status(500).json({ message: "Failed to create clothing" });
     }
   });
 
@@ -114,7 +158,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-     const url = req.file.path;
+      const url = req.file.path;
 
       // Run AI vision analysis in parallel with responding fast — we do it synchronously
       // so the frontend gets detected fields right away
