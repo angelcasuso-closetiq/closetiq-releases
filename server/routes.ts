@@ -1,21 +1,19 @@
 import multer from "multer";
 import path from "path";
+import fs from "fs";
+import express from "express";
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage, seedDatabase } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import multer from "multer";
-import path from "path";
-import fs from "fs";
-import express from "express";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
-const storage = multer.diskStorage({
+const multerStorage = multer.diskStorage({
   destination: "uploads/",
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
@@ -24,7 +22,7 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({ storage });
+const upload = multer({ storage: multerStorage });
 
 export async function registerRoutes(
   httpServer: Server,
