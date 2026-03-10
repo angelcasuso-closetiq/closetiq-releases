@@ -141,15 +141,28 @@ export async function registerRoutes(
                 },
                 {
                   type: "text",
-                  text: `Analyze this clothing item photo and respond ONLY with a JSON object (no markdown, no code block) with these exact keys:
-- "clothingType": specific item name in 2-5 words (e.g. "white linen button-up shirt", "blue straight-leg jeans", "floral maxi dress", "white leather sneakers")
-- "category": one of: tops, bottoms, dresses, outerwear, shoes, accessories
-- "color": main color in 1-3 words (e.g. "navy blue", "white", "black")
-- "style": one of: casual, formal, sport, evening, work
-- "season": one of: all, spring, summer, fall, winter
-- "pattern": one of: solid, stripes, floral, denim, plaid, checkered, graphic, animal — choose the best match based on the visible texture or print; use "solid" if no pattern is visible
+                  text: `You are a professional fashion stylist AI.
+                  Analyze this clothing item photo carefully and respond ONLY with a JSON object.
 
-Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":"white","style":"casual","season":"all","pattern":"solid"}`,
+                  Identify the garment as accurately as possible.
+
+                  Rules:
+                  - category must be one of: tops, bottoms, dresses, outerwear, shoes, accessories
+                  - color should be the dominant visible color
+                  - style should be one of: casual, formal, sport, evening, work
+                  - season should be the most suitable season for wearing the item
+                  - pattern should describe the visible texture or print
+
+                  Respond exactly in this format:
+
+                 {
+                  "clothingType": "specific garment name",
+                  "category": "tops | bottoms | dresses | outerwear | shoes | accessories",
+                  "color": "dominant color",
+                  "style": "casual | formal | sport | evening | work",
+                  "season": "all | spring | summer | fall | winter",
+                   "pattern": "solid | stripes | plaid | floral | denim | graphic | animal"
+                   }`,
                 },
               ],
             },
