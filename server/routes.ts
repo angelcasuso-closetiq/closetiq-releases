@@ -284,6 +284,79 @@ export async function registerRoutes(
           ],
         });
       }
+
+      // --- AI: Today Outfit ---
+
+      app.get("/api/ai/today-outfit", async (req, res) => {
+        try {
+          const { lat, lon } = req.query;
+
+          const clothes = await storage.getClothes();
+
+          if (clothes.length === 0) {
+            return res.json({
+              message: "Your wardrobe is empty. Add clothes first.",
+            });
+          }
+
+          let weatherInfo = "";
+
+          if (lat && lon) {
+            const weather = await fetchWeather(Number(lat), Number(lon));
+            if (weather) {
+              weatherInfo = `Weather today: ${weather.condition}, ${weather.tempC}°C`;
+            }
+          }
+
+          const wardrobe = clothes
+            .map((c) => `ID:${c.id} | ${c.category} | ${c.color}`)
+            .join("\n");
+
+          const prompt = `
+You are a professional fashion stylist.
+
+Based on the user's wardrobe and the weather, suggest ONE outfit for today.
+
+${weatherInfo}
+
+Wardrobe:
+${wardrobe}
+
+Rules:
+- choose 3-5 items maximum
+- outfit must be realistic
+- prioritize color harmony
+- include shoes if available
+
+Respond ONLY JSON:
+
+{
+ "clothingIds":[numbers],
+ "name":"short outfit name",
+ "reason":"why this outfit fits today's weather"
+}
+`;
+
+          const response = await openai.chat.completions.create({
+            model: "gpt-4o",
+            messages: [
+              { role: "system", content: "You are a fashion stylist." },
+              { role: "user", content: prompt },
+            ],
+            response_format: { type: "json_object" },
+          });
+
+          const raw = response.choices[0]?.message?.content || "{}";
+          const outfit = JSON.parse(raw);
+
+          res.json(outfit);
+        } catch (err) {
+          console.error("Today outfit error:", err);
+          res
+            .status(500)
+            .json({ message: "Failed to generate today's outfit" });
+        }
+      });
       // Fetch weather if coordinates provided
       const weather =
         lat && lon ? await fetchWeather(Number(lat), Number(lon)) : null;
