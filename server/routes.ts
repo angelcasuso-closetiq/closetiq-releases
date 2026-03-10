@@ -46,59 +46,19 @@ export async function registerRoutes(
     try {
       const input = api.clothes.create.input.parse(req.body);
 
-      // analizar imagen con IA
-      const visionResponse = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        max_tokens: 200,
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: `
-Analyze this clothing item image.
-
-Return ONLY JSON:
-
-{
- "clothingType": "",
- "category": "",
- "color": "",
- "material": "",
- "pattern": ""
-}
-`,
-              },
-              {
-                type: "image_url",
-                image_url: {
-                  url: input.imageUrl,
-                },
-              },
-            ],
-          },
-        ],
-      });
-
-      const raw = visionResponse.choices[0]?.message?.content || "{}";
-      const detected = JSON.parse(raw);
-
-      // guardar prenda con datos IA
-      const clothing = await storage.createClothing({
-        ...input,
-        category: detected.category || input.category,
-        color: detected.color || null,
-        material: detected.material || null,
-      });
+      const clothing = await storage.createClothing(input);
 
       res.status(201).json(clothing);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({ message: err.errors[0].message });
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
       }
       console.error(err);
-      res.status(500).json({ message: "Failed to create clothing" });
+      res.status(500).json({
+        message: "Failed to create clothing",
+      });
     }
   });
 
@@ -158,15 +118,12 @@ Return ONLY JSON:
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const url = req.file.path;
+      const url = req.file.path || req.file.url;
 
       // Run AI vision analysis in parallel with responding fast — we do it synchronously
       // so the frontend gets detected fields right away
       try {
-        const imageBuffer = fs.readFileSync(req.file.path);
-        const base64Image = imageBuffer.toString("base64");
-        const mimeType = req.file.mimetype || "image/jpeg";
-
+        const imageUrl = req.file.path;
         const visionResponse = await openai.chat.completions.create({
           model: "gpt-4o",
           max_tokens: 200,
@@ -177,7 +134,7 @@ Return ONLY JSON:
                 {
                   type: "image_url",
                   image_url: {
-                    url: `data:${mimeType};base64,${base64Image}`,
+                    url: imageUrl,
                     detail: "high",
                   },
                 },
