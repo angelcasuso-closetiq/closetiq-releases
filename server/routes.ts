@@ -29,7 +29,14 @@ export async function registerRoutes(
   // --- Clothes ---
   app.get(api.clothes.list.path, async (_req, res) => {
     const clothes = await storage.getClothes();
-    res.json(clothes);
+    const baseUrl = "https://style-assistant.replit.app";
+    const clothesWithImages = clothes.map((item) => ({
+      ...item,
+      imageUrl: item.imageUrl?.startsWith("http")
+        ? item.imageUrl
+        : baseUrl + item.imageUrl,
+    }));
+    res.json(clothesWithImages);
   });
 
   app.post(api.clothes.create.path, async (req, res) => {
@@ -39,12 +46,10 @@ export async function registerRoutes(
       res.status(201).json(clothing);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res
-          .status(400)
-          .json({
-            message: err.errors[0].message,
-            field: err.errors[0].path.join("."),
-          });
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join("."),
+        });
       }
       throw err;
     }
@@ -76,12 +81,10 @@ export async function registerRoutes(
       res.status(201).json(outfit);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res
-          .status(400)
-          .json({
-            message: err.errors[0].message,
-            field: err.errors[0].path.join("."),
-          });
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join("."),
+        });
       }
       throw err;
     }
@@ -233,8 +236,8 @@ Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":
   // --- AI: Suggest Outfits ---
   app.post(api.ai.suggestOutfit.path, async (req, res) => {
     try {
-     const { occasion = "any" , lat, lon } = req.body; 
-     const [clothes, calendarEntries, profile] = await Promise.all([
+      const { occasion = "any", lat, lon } = req.body;
+      const [clothes, calendarEntries, profile] = await Promise.all([
         storage.getClothes(),
         storage.getCalendarEntries(),
         storage.getProfile(),
@@ -252,202 +255,212 @@ Example: {"clothingType":"white cotton crew-neck tee","category":"tops","color":
           ],
         });
       }
-  // Fetch weather if coordinates provided
-  const weather =
-    lat && lon ? await fetchWeather(Number(lat), Number(lon)) : null;
+      // Fetch weather if coordinates provided
+      const weather =
+        lat && lon ? await fetchWeather(Number(lat), Number(lon)) : null;
 
-  // Build past-outfit context (last 30 days)
-  const today = new Date();
-  const cutoff = new Date(today);
-  cutoff.setDate(cutoff.getDate() - 30);
-  const cutoffStr = cutoff.toISOString().slice(0, 10);
+      // Build past-outfit context (last 30 days)
+      const today = new Date();
+      const cutoff = new Date(today);
+      cutoff.setDate(cutoff.getDate() - 30);
+      const cutoffStr = cutoff.toISOString().slice(0, 10);
 
-  const recentEntries = calendarEntries.filter(
-    (e) => e.date >= cutoffStr && e.outfitId,
-  );
-  const recentOutfitMap: Record<number, string> = {};
-  for (const e of recentEntries) {
-    if (!e.outfitId) continue;
-    if (!recentOutfitMap[e.outfitId] || e.date > recentOutfitMap[e.outfitId]) {
-      recentOutfitMap[e.outfitId] = e.date;
-    }
-  }
-
-  const wornRecentlyLines = Object.entries(recentOutfitMap).map(
-    ([oid, date]) => {
-      const daysAgo = Math.round(
-        (today.getTime() - new Date(date).getTime()) / 86400000,
+      const recentEntries = calendarEntries.filter(
+        (e) => e.date >= cutoffStr && e.outfitId,
       );
-      return `Outfit ID ${oid} was worn ${daysAgo} day${daysAgo !== 1 ? "s" : ""} ago — prefer avoiding if possible.`;
-    },
-  );
-
-  // Normalize category names for the AI context (handles legacy seed data)
-  function normalizeCategory(cat: string): string {
-    const c = (cat || "").toLowerCase().trim();
-    if (
-      [
-        "shirt",
-        "blouse",
-        "tee",
-        "t-shirt",
-        "top",
-        "sweater",
-        "hoodie",
-        "jumper",
-        "pullover",
-      ].some((k) => c.includes(k))
-    )
-      return "tops";
-    if (
-      ["pant", "jean", "trouser", "skirt", "short", "legging", "bottom"].some(
-        (k) => c.includes(k),
-      )
-    )
-      return "bottoms";
-    if (["dress", "gown", "frock"].some((k) => c.includes(k))) return "dresses";
-    if (
-      ["jacket", "coat", "blazer", "outerwear", "cardigan", "vest"].some((k) =>
-        c.includes(k),
-      )
-    )
-      return "outerwear";
-    if (
-      [
-        "shoe",
-        "boot",
-        "sneaker",
-        "heel",
-        "sandal",
-        "loafer",
-        "pump",
-        "flat",
-      ].some((k) => c.includes(k))
-    )
-      return "shoes";
-    if (
-      [
-        "bag",
-        "belt",
-        "hat",
-        "scarf",
-        "jewelry",
-        "watch",
-        "accessory",
-        "accessories",
-      ].some((k) => c.includes(k))
-    )
-      return "accessories";
-    return cat;
-  }
-
-  // Group wardrobe by normalized category for context
-  const byCategory: Record<string, typeof clothes> = {};
-  for (const c of clothes) {
-    const cat = normalizeCategory(c.category);
-    if (!byCategory[cat]) byCategory[cat] = [];
-    byCategory[cat].push(c);
-  }
-
-  // Build vision content array — include each item's actual image so the AI
-  // can visually match colors, patterns, and styles across pieces
-  type VisionPart =
-    | { type: "text"; text: string }
-    | { type: "image_url"; image_url: { url: string; detail: "low" } };
-
-  const contentParts: VisionPart[] = [
-    {
-      type: "text",
-      text: "Here are all the clothing items in my wardrobe. Each entry shows the photo of the item followed by its metadata. Study the actual visual appearance — color, pattern, texture — to inform your outfit choices:\n\n",
-    },
-  ];
-
-  for (const item of clothes) {
-    const cat = normalizeCategory(item.category);
-    const meta = `ID:${item.id} | ${cat.toUpperCase()} | Color:${item.color || "?"} | Style:${item.style || "any"} | Season:${item.season || "all"}`;
-
-    // Resolve image URL: local uploads → base64; external → pass URL directly
-    let imageUrl: string | null = null;
-    if (item.imageUrl.startsWith("/uploads/")) {
-      const filename = item.imageUrl.slice("/uploads/".length);
-      const filePath = path.join(process.cwd(), "uploads", filename);
-      try {
-        const buf = fs.readFileSync(filePath);
-        imageUrl = `data:image/jpeg;base64,${buf.toString("base64")}`;
-      } catch {
-        // file not found — fall through to text-only for this item
+      const recentOutfitMap: Record<number, string> = {};
+      for (const e of recentEntries) {
+        if (!e.outfitId) continue;
+        if (
+          !recentOutfitMap[e.outfitId] ||
+          e.date > recentOutfitMap[e.outfitId]
+        ) {
+          recentOutfitMap[e.outfitId] = e.date;
+        }
       }
-    } else if (item.imageUrl.startsWith("http")) {
-      imageUrl = item.imageUrl;
-    }
 
-    if (imageUrl) {
+      const wornRecentlyLines = Object.entries(recentOutfitMap).map(
+        ([oid, date]) => {
+          const daysAgo = Math.round(
+            (today.getTime() - new Date(date).getTime()) / 86400000,
+          );
+          return `Outfit ID ${oid} was worn ${daysAgo} day${daysAgo !== 1 ? "s" : ""} ago — prefer avoiding if possible.`;
+        },
+      );
+
+      // Normalize category names for the AI context (handles legacy seed data)
+      function normalizeCategory(cat: string): string {
+        const c = (cat || "").toLowerCase().trim();
+        if (
+          [
+            "shirt",
+            "blouse",
+            "tee",
+            "t-shirt",
+            "top",
+            "sweater",
+            "hoodie",
+            "jumper",
+            "pullover",
+          ].some((k) => c.includes(k))
+        )
+          return "tops";
+        if (
+          [
+            "pant",
+            "jean",
+            "trouser",
+            "skirt",
+            "short",
+            "legging",
+            "bottom",
+          ].some((k) => c.includes(k))
+        )
+          return "bottoms";
+        if (["dress", "gown", "frock"].some((k) => c.includes(k)))
+          return "dresses";
+        if (
+          ["jacket", "coat", "blazer", "outerwear", "cardigan", "vest"].some(
+            (k) => c.includes(k),
+          )
+        )
+          return "outerwear";
+        if (
+          [
+            "shoe",
+            "boot",
+            "sneaker",
+            "heel",
+            "sandal",
+            "loafer",
+            "pump",
+            "flat",
+          ].some((k) => c.includes(k))
+        )
+          return "shoes";
+        if (
+          [
+            "bag",
+            "belt",
+            "hat",
+            "scarf",
+            "jewelry",
+            "watch",
+            "accessory",
+            "accessories",
+          ].some((k) => c.includes(k))
+        )
+          return "accessories";
+        return cat;
+      }
+
+      // Group wardrobe by normalized category for context
+      const byCategory: Record<string, typeof clothes> = {};
+      for (const c of clothes) {
+        const cat = normalizeCategory(c.category);
+        if (!byCategory[cat]) byCategory[cat] = [];
+        byCategory[cat].push(c);
+      }
+
+      // Build vision content array — include each item's actual image so the AI
+      // can visually match colors, patterns, and styles across pieces
+      type VisionPart =
+        | { type: "text"; text: string }
+        | { type: "image_url"; image_url: { url: string; detail: "low" } };
+
+      const contentParts: VisionPart[] = [
+        {
+          type: "text",
+          text: "Here are all the clothing items in my wardrobe. Each entry shows the photo of the item followed by its metadata. Study the actual visual appearance — color, pattern, texture — to inform your outfit choices:\n\n",
+        },
+      ];
+
+      for (const item of clothes) {
+        const cat = normalizeCategory(item.category);
+        const meta = `ID:${item.id} | ${cat.toUpperCase()} | Color:${item.color || "?"} | Style:${item.style || "any"} | Season:${item.season || "all"}`;
+
+        // Resolve image URL: local uploads → base64; external → pass URL directly
+        let imageUrl: string | null = null;
+        if (item.imageUrl.startsWith("/uploads/")) {
+          const filename = item.imageUrl.slice("/uploads/".length);
+          const filePath = path.join(process.cwd(), "uploads", filename);
+          try {
+            const buf = fs.readFileSync(filePath);
+            imageUrl = `data:image/jpeg;base64,${buf.toString("base64")}`;
+          } catch {
+            // file not found — fall through to text-only for this item
+          }
+        } else if (item.imageUrl.startsWith("http")) {
+          imageUrl = item.imageUrl;
+        }
+
+        if (imageUrl) {
+          contentParts.push({
+            type: "image_url",
+            image_url: { url: imageUrl, detail: "low" },
+          });
+        }
+        contentParts.push({ type: "text", text: `${meta}\n` });
+      }
+
       contentParts.push({
-        type: "image_url",
-        image_url: { url: imageUrl, detail: "low" },
+        type: "text",
+        text: "\nBased on the visual appearance of the items above, generate 3 stylish outfit combinations.",
       });
-    }
-    contentParts.push({ type: "text", text: `${meta}\n` });
-  }
 
-  contentParts.push({
-    type: "text",
-    text: "\nBased on the visual appearance of the items above, generate 3 stylish outfit combinations.",
-  });
+      // Weather context + advice
+      let weatherNote = "";
+      let needsOuterwear = false;
+      if (weather) {
+        const { tempC, condition } = weather;
+        if (tempC >= 25)
+          weatherNote = `${condition}, ${tempC}°C — light fabrics only, skip heavy outerwear.`;
+        else if (tempC >= 15) {
+          weatherNote = `${condition}, ${tempC}°C — mild, a light jacket is optional.`;
+        } else if (tempC >= 5) {
+          weatherNote = `${condition}, ${tempC}°C — cool, include a jacket or coat.`;
+          needsOuterwear = true;
+        } else {
+          weatherNote = `${condition}, ${tempC}°C — very cold, prioritize warm outerwear and layers.`;
+          needsOuterwear = true;
+        }
+        if (["Rainy", "Stormy", "Showery"].includes(condition)) {
+          weatherNote += " Practical footwear is important — avoid suede.";
+        }
+        if (["Snowy", "Snow Showers"].includes(condition)) {
+          weatherNote += " Warm boots and heavy outerwear are essential.";
+        }
+      }
 
-  // Weather context + advice
-  let weatherNote = "";
-  let needsOuterwear = false;
-  if (weather) {
-    const { tempC, condition } = weather;
-    if (tempC >= 25)
-      weatherNote = `${condition}, ${tempC}°C — light fabrics only, skip heavy outerwear.`;
-    else if (tempC >= 15) {
-      weatherNote = `${condition}, ${tempC}°C — mild, a light jacket is optional.`;
-    } else if (tempC >= 5) {
-      weatherNote = `${condition}, ${tempC}°C — cool, include a jacket or coat.`;
-      needsOuterwear = true;
-    } else {
-      weatherNote = `${condition}, ${tempC}°C — very cold, prioritize warm outerwear and layers.`;
-      needsOuterwear = true;
-    }
-    if (["Rainy", "Stormy", "Showery"].includes(condition)) {
-      weatherNote += " Practical footwear is important — avoid suede.";
-    }
-    if (["Snowy", "Snow Showers"].includes(condition)) {
-      weatherNote += " Warm boots and heavy outerwear are essential.";
-    }
-  }
+      const occasionNote =
+        occasion && occasion !== "any"
+          ? `Occasion: ${occasion}`
+          : "Occasion: everyday versatile wear";
 
-  const occasionNote =
-    occasion && occasion !== "any"
-      ? `Occasion: ${occasion}`
-      : "Occasion: everyday versatile wear";
+      const outerwearRule =
+        needsOuterwear && byCategory["outerwear"]?.length
+          ? "- MUST include one outerwear item from the OUTERWEAR section due to the cold/wet weather."
+          : "- Outerwear is optional unless the weather requires it.";
 
-  const outerwearRule =
-    needsOuterwear && byCategory["outerwear"]?.length
-      ? "- MUST include one outerwear item from the OUTERWEAR section due to the cold/wet weather."
-      : "- Outerwear is optional unless the weather requires it.";
+      // Build profile context for personalisation
+      let profileNote = "";
+      if (profile) {
+        const parts: string[] = [];
+        if (profile.name) parts.push(`User's name: ${profile.name}`);
+        if (profile.preferredStyle)
+          parts.push(
+            `Preferred style: ${profile.preferredStyle} — strongly prefer outfits that match this aesthetic`,
+          );
+        if (profile.favoriteColors)
+          parts.push(
+            `Favorite colors: ${profile.favoriteColors} — prioritize these colors when choosing items`,
+          );
+        if (profile.clothingSize)
+          parts.push(`Clothing size: ${profile.clothingSize}`);
+        if (parts.length > 0) profileNote = parts.join(". ") + ".";
+      }
 
-  // Build profile context for personalisation
-  let profileNote = "";
-  if (profile) {
-    const parts: string[] = [];
-    if (profile.name) parts.push(`User's name: ${profile.name}`);
-    if (profile.preferredStyle)
-      parts.push(
-        `Preferred style: ${profile.preferredStyle} — strongly prefer outfits that match this aesthetic`,
-      );
-    if (profile.favoriteColors)
-      parts.push(
-        `Favorite colors: ${profile.favoriteColors} — prioritize these colors when choosing items`,
-      );
-    if (profile.clothingSize)
-      parts.push(`Clothing size: ${profile.clothingSize}`);
-    if (parts.length > 0) profileNote = parts.join(". ") + ".";
-  }
-
-  const systemPrompt = `You are a professional fashion stylist personalizing outfits for a specific user. Generate EXACTLY 3 distinct outfit suggestions using ONLY the clothing IDs listed below.
+      const systemPrompt = `You are a professional fashion stylist personalizing outfits for a specific user. Generate EXACTLY 3 distinct outfit suggestions using ONLY the clothing IDs listed below.
 
 ## Rules — every outfit MUST follow all of these:
 1. TOPS/DRESS: Include exactly one top OR one dress. A dress alone satisfies both top and bottom.
@@ -483,86 +496,89 @@ Respond ONLY with valid JSON (no markdown, no explanation):
   ]
 }`;
 
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    max_tokens: 800,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: contentParts as any },
-    ],
-    response_format: { type: "json_object" },
-  });
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_tokens: 800,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: contentParts as any },
+        ],
+        response_format: { type: "json_object" },
+      });
 
-  const raw = response.choices[0]?.message?.content || '{"outfits":[]}';
-  const parsed = JSON.parse(raw);
-  if (!Array.isArray(parsed.outfits)) parsed.outfits = [];
+      const raw = response.choices[0]?.message?.content || '{"outfits":[]}';
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.outfits)) parsed.outfits = [];
 
-  // ── Server-side validation + auto-fix ───────────────────────────────
-  const validIds = new Set(clothes.map((c) => c.id));
-  const clotheById = new Map(clothes.map((c) => [c.id, c]));
-  const shoeItems = clothes.filter(
-    (c) => normalizeCategory(c.category) === "shoes",
-  );
-  const usedIds = new Set<number>();
+      // ── Server-side validation + auto-fix ───────────────────────────────
+      const validIds = new Set(clothes.map((c) => c.id));
+      const clotheById = new Map(clothes.map((c) => [c.id, c]));
+      const shoeItems = clothes.filter(
+        (c) => normalizeCategory(c.category) === "shoes",
+      );
+      const usedIds = new Set<number>();
 
-  const TOP_CATS = new Set(["tops", "dresses", "outerwear"]);
-  const BOTTOM_CATS = new Set(["bottoms", "dresses"]);
-  const DRESS_CATS = new Set(["dresses"]);
+      const TOP_CATS = new Set(["tops", "dresses", "outerwear"]);
+      const BOTTOM_CATS = new Set(["bottoms", "dresses"]);
+      const DRESS_CATS = new Set(["dresses"]);
 
-  const validatedOutfits = [];
+      const validatedOutfits = [];
 
-  for (const outfit of parsed.outfits) {
-    if (!Array.isArray(outfit.clothingIds)) continue;
+      for (const outfit of parsed.outfits) {
+        if (!Array.isArray(outfit.clothingIds)) continue;
 
-    // 1. Filter to only valid, known IDs
-    let ids: number[] = outfit.clothingIds
-      .map((id: unknown) => Number(id))
-      .filter((id: number) => validIds.has(id));
+        // 1. Filter to only valid, known IDs
+        let ids: number[] = outfit.clothingIds
+          .map((id: unknown) => Number(id))
+          .filter((id: number) => validIds.has(id));
 
-    const items = ids.map((id) => clotheById.get(id)!);
-    const hasDress = items.some((i) =>
-      DRESS_CATS.has(normalizeCategory(i.category)),
-    );
-    const hasTop = items.some((i) =>
-      TOP_CATS.has(normalizeCategory(i.category)),
-    );
-    const hasBottom = items.some((i) =>
-      BOTTOM_CATS.has(normalizeCategory(i.category)),
-    );
-    const hasShoes = items.some(
-      (i) => normalizeCategory(i.category) === "shoes",
-    );
+        const items = ids.map((id) => clotheById.get(id)!);
+        const hasDress = items.some((i) =>
+          DRESS_CATS.has(normalizeCategory(i.category)),
+        );
+        const hasTop = items.some((i) =>
+          TOP_CATS.has(normalizeCategory(i.category)),
+        );
+        const hasBottom = items.some((i) =>
+          BOTTOM_CATS.has(normalizeCategory(i.category)),
+        );
+        const hasShoes = items.some(
+          (i) => normalizeCategory(i.category) === "shoes",
+        );
 
-    // 2. Skip outfits missing both a top and bottom (no valid base)
-    if (!hasTop && !hasDress) continue;
-    if (!hasBottom && !hasDress) continue;
+        // 2. Skip outfits missing both a top and bottom (no valid base)
+        if (!hasTop && !hasDress) continue;
+        if (!hasBottom && !hasDress) continue;
 
-    // 3. Auto-add shoes if missing and shoes exist in wardrobe
-    if (!hasShoes && shoeItems.length > 0) {
-      // Prefer unused shoes for variety; fall back to any shoe 
-      const unusedShoe = shoeItems.find(s => !usedIds.has(s.id)); 
-      const shoeToAdd = unusedShoe || shoeItems[0]; ids.push(shoeToAdd.id);
-    }
+        // 3. Auto-add shoes if missing and shoes exist in wardrobe
+        if (!hasShoes && shoeItems.length > 0) {
+          // Prefer unused shoes for variety; fall back to any shoe
+          const unusedShoe = shoeItems.find((s) => !usedIds.has(s.id));
+          const shoeToAdd = unusedShoe || shoeItems[0];
+          ids.push(shoeToAdd.id);
+        }
 
-    // 4. Track used IDs to encourage variety across outfits
-    for (const id of ids) usedIds.add(id);
+        // 4. Track used IDs to encourage variety across outfits
+        for (const id of ids) usedIds.add(id);
 
-    validatedOutfits.push({
-      clothingIds: ids,
-      name: outfit.name || "Styled Look",
-      reasoning: outfit.reasoning || "",
-      colorHarmony: Array.isArray(outfit.colorHarmony)
-        ? outfit.colorHarmony
-        : [],
-      harmonyType: outfit.harmonyType || "",
-    });
+        validatedOutfits.push({
+          clothingIds: ids,
+          name: outfit.name || "Styled Look",
+          reasoning: outfit.reasoning || "",
+          colorHarmony: Array.isArray(outfit.colorHarmony)
+            ? outfit.colorHarmony
+            : [],
+          harmonyType: outfit.harmonyType || "",
+        });
 
-    if (validatedOutfits.length === 3) break;
-  }
-    res.json({ outfits: validatedOutfits });
+        if (validatedOutfits.length === 3) break;
+      }
+      res.json({ outfits: validatedOutfits });
     } catch (err) {
       console.error("AI Suggest Outfit Error:", err);
-      res.status(500).json({ message: "Failed to generate outfit suggestions" });
+      res
+        .status(500)
+        .json({ message: "Failed to generate outfit suggestions" });
     }
   });
   // --- AI: Shopping Assistant ---
