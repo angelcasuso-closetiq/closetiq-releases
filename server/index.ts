@@ -1,9 +1,13 @@
+import fs from "fs";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
-
 const app = express();
+const uploadDir = process.cwd() + "/uploads";
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir);
+}
 app.use("/uploads", express.static(process.cwd() + "/uploads"));
 const httpServer = createServer(app);
 
