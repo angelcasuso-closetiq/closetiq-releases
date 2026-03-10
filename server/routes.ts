@@ -726,6 +726,75 @@ Respond ONLY with valid JSON (no markdown, no explanation):
     }
   });
 
+  // --- AI: Organize Wardrobe ---
+  app.get("/api/ai/organize-wardrobe", async (req, res) => {
+    try {
+      const clothes = await storage.getClothes();
+
+      if (clothes.length === 0) {
+        return res.json({
+          message: "Wardrobe empty",
+        });
+      }
+
+      const wardrobe = clothes.map((c) => ({
+        id: c.id,
+        category: c.category,
+        color: c.color,
+        style: c.style,
+        season: c.season,
+      }));
+
+      const prompt = `
+You are a fashion wardrobe organizer.
+
+Group these clothing items into logical sections.
+
+Clothing:
+${JSON.stringify(wardrobe)}
+
+Organize by:
+- color
+- season
+- style
+
+Respond ONLY JSON:
+
+{
+ "byColor": {
+   "black":[ids],
+   "white":[ids]
+ },
+ "bySeason":{
+   "summer":[ids],
+   "winter":[ids]
+ },
+ "byStyle":{
+   "casual":[ids],
+   "formal":[ids]
+ }
+}
+`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: "You organize wardrobes." },
+          { role: "user", content: prompt },
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const raw = response.choices[0]?.message?.content || "{}";
+      const organized = JSON.parse(raw);
+
+      res.json(organized);
+    } catch (err) {
+      console.error("Wardrobe organization error:", err);
+      res.status(500).json({ message: "Failed to organize wardrobe" });
+    }
+  });
+
   // --- AI: Mix & Match ---
   app.post("/api/ai/mix-match", async (req, res) => {
     try {

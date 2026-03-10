@@ -178,9 +178,10 @@ function OutfitSlot({
       <img
         src={item.imageUrl}
         alt={`${item.color ?? ""} ${item.category}`}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-cover cursor-pointer"
         loading="lazy"
         data-testid={`outfit-item-${item.id}`}
+        onClick={() => setSelectedImage(item.imageUrl)}
       />
       {isYours && (
         <div className="absolute inset-0 ring-2 ring-primary ring-inset rounded-2xl pointer-events-none" />
@@ -605,6 +606,20 @@ export default function AssistantPage() {
   );
   const [photoSavingIndex, setPhotoSavingIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  {
+    selectedImage && (
+      <div
+        className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+        onClick={() => setSelectedImage(null)}
+      >
+        <img
+          src={selectedImage}
+          className="max-h-[90%] max-w-[90%] rounded-xl"
+        />
+      </div>
+    );
+  }
 
   // ── Rate My Outfit tab state ──────────────────────────────────────────────
   const [ratePreview, setRatePreview] = useState<string | null>(null);
