@@ -17,10 +17,26 @@ import { useClothes } from "@/hooks/use-clothes";
 import { useCreateOutfit } from "@/hooks/use-outfits";
 import { Button, Input, Select, Label } from "@/components/ui-elements";
 import {
-  Sparkles, ShoppingBag, Wand2, ArrowRight,
-  RefreshCw, BookMarked, Check, Camera, Upload,
-  Shirt, Tag, Palette, X, MapPin,
-  History, Star, Lightbulb, Share2, Download, Shuffle,
+  Sparkles,
+  ShoppingBag,
+  Wand2,
+  ArrowRight,
+  RefreshCw,
+  BookMarked,
+  Check,
+  Camera,
+  Upload,
+  Shirt,
+  Tag,
+  Palette,
+  X,
+  MapPin,
+  History,
+  Star,
+  Lightbulb,
+  Share2,
+  Download,
+  Shuffle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
@@ -28,11 +44,25 @@ import { useT } from "@/i18n/LanguageContext";
 
 // ── Color swatch helper ──────────────────────────────────────────────────────
 const COLOR_MAP: Record<string, string> = {
-  white: "#f8f8f8", black: "#1a1a1a", navy: "#1B2A4A", blue: "#3B7BC8",
-  red: "#D03030", pink: "#F06090", green: "#3D9B5E", grey: "#8A8A8A",
-  gray: "#8A8A8A", beige: "#D9C9A8", brown: "#8B5E3C", yellow: "#F5C842",
-  orange: "#F07020", purple: "#8B5CF6", cream: "#F5EDD6", khaki: "#BDB76B",
-  gold: "#C8A855", silver: "#A8A8A8", denim: "#4A6FA5",
+  white: "#f8f8f8",
+  black: "#1a1a1a",
+  navy: "#1B2A4A",
+  blue: "#3B7BC8",
+  red: "#D03030",
+  pink: "#F06090",
+  green: "#3D9B5E",
+  grey: "#8A8A8A",
+  gray: "#8A8A8A",
+  beige: "#D9C9A8",
+  brown: "#8B5E3C",
+  yellow: "#F5C842",
+  orange: "#F07020",
+  purple: "#8B5CF6",
+  cream: "#F5EDD6",
+  khaki: "#BDB76B",
+  gold: "#C8A855",
+  silver: "#A8A8A8",
+  denim: "#4A6FA5",
 };
 function colorToHex(name: string): string {
   const lower = name.toLowerCase().trim();
@@ -43,27 +73,82 @@ function colorToHex(name: string): string {
 }
 
 type Occasion = "any" | "casual" | "work" | "formal" | "evening" | "sport";
-const OCCASION_VALUES: Occasion[] = ["any", "casual", "work", "formal", "evening", "sport"];
+const OCCASION_VALUES: Occasion[] = [
+  "any",
+  "casual",
+  "work",
+  "formal",
+  "evening",
+  "sport",
+];
 
 // ── Category badge label for clothing items ──────────────────────────────────
 const CATEGORY_LABELS: Record<string, { short: string; color: string }> = {
-  tops:      { short: "TOP",   color: "bg-sky-500/90 text-white" },
-  bottoms:   { short: "BTM",   color: "bg-violet-500/90 text-white" },
-  dresses:   { short: "DRESS", color: "bg-pink-500/90 text-white" },
+  tops: { short: "TOP", color: "bg-sky-500/90 text-white" },
+  bottoms: { short: "BTM", color: "bg-violet-500/90 text-white" },
+  dresses: { short: "DRESS", color: "bg-pink-500/90 text-white" },
   outerwear: { short: "OUTER", color: "bg-amber-500/90 text-white" },
-  shoes:     { short: "SHOES", color: "bg-emerald-500/90 text-white" },
-  accessories:{ short: "ACC",  color: "bg-rose-500/90 text-white" },
+  shoes: { short: "SHOES", color: "bg-emerald-500/90 text-white" },
+  accessories: { short: "ACC", color: "bg-rose-500/90 text-white" },
 };
 
 // ── Client-side category normalizer (mirrors server logic) ────────────────────
 function normalizeCat(cat: string): string {
   const c = (cat || "").toLowerCase();
-  if (["tops","shirt","blouse","tee","t-shirt","sweater","hoodie","jumper","pullover"].some(k => c.includes(k))) return "tops";
-  if (["bottoms","pant","jean","trouser","skirt","short","legging"].some(k => c.includes(k))) return "bottoms";
-  if (["dress","gown","frock"].some(k => c.includes(k))) return "dresses";
-  if (["outerwear","jacket","coat","blazer","cardigan","vest"].some(k => c.includes(k))) return "outerwear";
-  if (["shoes","shoe","boot","sneaker","heel","sandal","loafer","pump","flat"].some(k => c.includes(k))) return "shoes";
-  if (["bag","belt","hat","scarf","jewelry","watch","accessory","accessories"].some(k => c.includes(k))) return "accessories";
+  if (
+    [
+      "tops",
+      "shirt",
+      "blouse",
+      "tee",
+      "t-shirt",
+      "sweater",
+      "hoodie",
+      "jumper",
+      "pullover",
+    ].some((k) => c.includes(k))
+  )
+    return "tops";
+  if (
+    ["bottoms", "pant", "jean", "trouser", "skirt", "short", "legging"].some(
+      (k) => c.includes(k),
+    )
+  )
+    return "bottoms";
+  if (["dress", "gown", "frock"].some((k) => c.includes(k))) return "dresses";
+  if (
+    ["outerwear", "jacket", "coat", "blazer", "cardigan", "vest"].some((k) =>
+      c.includes(k),
+    )
+  )
+    return "outerwear";
+  if (
+    [
+      "shoes",
+      "shoe",
+      "boot",
+      "sneaker",
+      "heel",
+      "sandal",
+      "loafer",
+      "pump",
+      "flat",
+    ].some((k) => c.includes(k))
+  )
+    return "shoes";
+  if (
+    [
+      "bag",
+      "belt",
+      "hat",
+      "scarf",
+      "jewelry",
+      "watch",
+      "accessory",
+      "accessories",
+    ].some((k) => c.includes(k))
+  )
+    return "accessories";
   return cat;
 }
 
@@ -81,14 +166,17 @@ function OutfitSlot({
 }) {
   if (!item) return null;
   const cat = normalizeCat(item.category);
-  const label = badgeOverride ?? CATEGORY_LABELS[cat]?.short ?? cat.toUpperCase();
+  const label =
+    badgeOverride ?? CATEGORY_LABELS[cat]?.short ?? cat.toUpperCase();
   const badgeColor = badgeOverride
     ? "bg-primary text-primary-foreground"
     : (CATEGORY_LABELS[cat]?.color ?? "bg-muted text-muted-foreground");
   return (
-    <div className={`relative rounded-2xl overflow-hidden bg-secondary/30 ${className}`}>
+    <div
+      className={`relative rounded-2xl overflow-hidden bg-secondary/30 ${className}`}
+    >
       <img
-        src={item.imageUrl}
+        src={item.image_Url}
         alt={`${item.color ?? ""} ${item.category}`}
         className="w-full h-full object-cover"
         loading="lazy"
@@ -97,7 +185,9 @@ function OutfitSlot({
       {isYours && (
         <div className="absolute inset-0 ring-2 ring-primary ring-inset rounded-2xl pointer-events-none" />
       )}
-      <span className={`absolute bottom-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none ${badgeColor}`}>
+      <span
+        className={`absolute bottom-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none ${badgeColor}`}
+      >
         {label}
       </span>
     </div>
@@ -106,11 +196,15 @@ function OutfitSlot({
 
 // ── Harmony type badge ────────────────────────────────────────────────────────
 const HARMONY_COLORS: Record<string, string> = {
-  "Neutral Base":   "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300",
-  "Complementary":  "bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-300",
-  "Analogous":      "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300",
-  "Monochromatic":  "bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-300",
-  "Bold Contrast":  "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300",
+  "Neutral Base":
+    "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300",
+  Complementary:
+    "bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-300",
+  Analogous: "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300",
+  Monochromatic:
+    "bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-300",
+  "Bold Contrast":
+    "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300",
 };
 
 // ── Shared outfit card ───────────────────────────────────────────────────────
@@ -139,16 +233,17 @@ function OutfitCard({
     .filter(Boolean) as Clothing[];
 
   // Sort items into named slots for structured visual layout
-  const topItem     = items.find(i => normalizeCat(i.category) === "tops");
-  const dressItem   = items.find(i => normalizeCat(i.category) === "dresses");
-  const bottomItem  = items.find(i => normalizeCat(i.category) === "bottoms");
-  const shoesItem   = items.find(i => normalizeCat(i.category) === "shoes");
-  const outerItem   = items.find(i => normalizeCat(i.category) === "outerwear");
-  const primaryTop  = dressItem ?? topItem ?? null;
-  const isDress     = !!dressItem;
+  const topItem = items.find((i) => normalizeCat(i.category) === "tops");
+  const dressItem = items.find((i) => normalizeCat(i.category) === "dresses");
+  const bottomItem = items.find((i) => normalizeCat(i.category) === "bottoms");
+  const shoesItem = items.find((i) => normalizeCat(i.category) === "shoes");
+  const outerItem = items.find((i) => normalizeCat(i.category) === "outerwear");
+  const primaryTop = dressItem ?? topItem ?? null;
+  const isDress = !!dressItem;
 
   const harmonyStyle = outfit.harmonyType
-    ? HARMONY_COLORS[outfit.harmonyType] ?? "bg-secondary text-secondary-foreground"
+    ? (HARMONY_COLORS[outfit.harmonyType] ??
+      "bg-secondary text-secondary-foreground")
     : null;
 
   return (
@@ -166,7 +261,9 @@ function OutfitCard({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               {t.assistant.generator.lookOf(index + 1, total)}
             </span>
-            <h3 className="text-lg font-bold text-foreground leading-tight mt-0.5 truncate">{outfit.name}</h3>
+            <h3 className="text-lg font-bold text-foreground leading-tight mt-0.5 truncate">
+              {outfit.name}
+            </h3>
           </div>
           {outfit.colorHarmony.length > 0 && (
             <div className="flex gap-1 shrink-0 mt-1">
@@ -204,7 +301,11 @@ function OutfitCard({
             <div className="h-52">
               {leadPhoto ? (
                 <div className="relative w-full h-full rounded-2xl overflow-hidden bg-secondary/30 ring-2 ring-primary/40">
-                  <img src={leadPhoto} alt="Your item" className="w-full h-full object-cover" />
+                  <img
+                    src={leadPhoto}
+                    alt="Your item"
+                    className="w-full h-full object-cover"
+                  />
                   <span className="absolute bottom-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none bg-primary text-primary-foreground">
                     {t.assistant.fromPhoto.yours}
                   </span>
@@ -213,7 +314,11 @@ function OutfitCard({
                 <OutfitSlot
                   item={primaryTop}
                   className="w-full h-full"
-                  badgeOverride={isDress ? CATEGORY_LABELS.dresses.short : CATEGORY_LABELS.tops.short}
+                  badgeOverride={
+                    isDress
+                      ? CATEGORY_LABELS.dresses.short
+                      : CATEGORY_LABELS.tops.short
+                  }
                 />
               ) : (
                 <div className="w-full h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
@@ -229,14 +334,18 @@ function OutfitCard({
                   <OutfitSlot item={bottomItem} className="flex-1 h-full" />
                 ) : (
                   <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
-                    <span className="text-[10px] text-muted-foreground/40 font-semibold">BOTTOM</span>
+                    <span className="text-[10px] text-muted-foreground/40 font-semibold">
+                      BOTTOM
+                    </span>
                   </div>
                 )}
                 {shoesItem ? (
                   <OutfitSlot item={shoesItem} className="w-[44%] h-full" />
                 ) : (
                   <div className="w-[44%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
-                    <span className="text-[10px] text-muted-foreground/40 font-semibold">SHOES</span>
+                    <span className="text-[10px] text-muted-foreground/40 font-semibold">
+                      SHOES
+                    </span>
                   </div>
                 )}
               </div>
@@ -296,9 +405,15 @@ function OutfitCard({
           data-testid={`button-save-outfit-${index}`}
         >
           {isSaved ? (
-            <><Check className="w-4 h-4 mr-2" /> {t.assistant.generator.savedToLookbook}</>
+            <>
+              <Check className="w-4 h-4 mr-2" />{" "}
+              {t.assistant.generator.savedToLookbook}
+            </>
           ) : (
-            <><BookMarked className="w-4 h-4 mr-2" /> {t.assistant.generator.saveToLookbook}</>
+            <>
+              <BookMarked className="w-4 h-4 mr-2" />{" "}
+              {t.assistant.generator.saveToLookbook}
+            </>
           )}
         </Button>
       </div>
@@ -373,7 +488,8 @@ async function generateShareImage(
   ctx.fillRect(0, photoH, W, H - photoH);
 
   // Score circle
-  const scoreColor = score >= 8 ? "#10b981" : score >= 5 ? "#f59e0b" : "#ef4444";
+  const scoreColor =
+    score >= 8 ? "#10b981" : score >= 5 ? "#f59e0b" : "#ef4444";
   const cx = W / 2;
   const cy = photoH + 130;
   const r = 108;
@@ -421,7 +537,12 @@ async function generateShareImage(
   ctx.lineTo(vibeX + vibeW - rad, vibeY);
   ctx.quadraticCurveTo(vibeX + vibeW, vibeY, vibeX + vibeW, vibeY + rad);
   ctx.lineTo(vibeX + vibeW, vibeY + vibeH - rad);
-  ctx.quadraticCurveTo(vibeX + vibeW, vibeY + vibeH, vibeX + vibeW - rad, vibeY + vibeH);
+  ctx.quadraticCurveTo(
+    vibeX + vibeW,
+    vibeY + vibeH,
+    vibeX + vibeW - rad,
+    vibeY + vibeH,
+  );
   ctx.lineTo(vibeX + rad, vibeY + vibeH);
   ctx.quadraticCurveTo(vibeX, vibeY + vibeH, vibeX, vibeY + vibeH - rad);
   ctx.lineTo(vibeX, vibeY + rad);
@@ -449,7 +570,8 @@ async function generateShareImage(
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("Canvas export failed"))),
+      (blob) =>
+        blob ? resolve(blob) : reject(new Error("Canvas export failed")),
       "image/png",
     );
   });
@@ -468,13 +590,19 @@ export default function AssistantPage() {
   const [savingIndex, setSavingIndex] = useState<number | null>(null);
 
   // ── Geolocation state ────────────────────────────────────────────────────
-  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
-  const [geoStatus, setGeoStatus] = useState<"idle" | "loading" | "granted" | "denied">("idle");
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(
+    null,
+  );
+  const [geoStatus, setGeoStatus] = useState<
+    "idle" | "loading" | "granted" | "denied"
+  >("idle");
 
   // ── From Photo tab state ─────────────────────────────────────────────────
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [photoSavedIndexes, setPhotoSavedIndexes] = useState<Set<number>>(new Set());
+  const [photoSavedIndexes, setPhotoSavedIndexes] = useState<Set<number>>(
+    new Set(),
+  );
   const [photoSavingIndex, setPhotoSavingIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -482,7 +610,9 @@ export default function AssistantPage() {
   const [ratePreview, setRatePreview] = useState<string | null>(null);
   const [rateFile, setRateFile] = useState<File | null>(null);
   const [isSharing, setIsSharing] = useState(false);
-  const [shareMode, setShareMode] = useState<"idle" | "shared" | "downloaded">("idle");
+  const [shareMode, setShareMode] = useState<"idle" | "shared" | "downloaded">(
+    "idle",
+  );
   const rateFileInputRef = useRef<HTMLInputElement>(null);
 
   // ── Mix & Match tab state ─────────────────────────────────────────────────
@@ -493,7 +623,9 @@ export default function AssistantPage() {
   // ── Virtual Try-On tab state ──────────────────────────────────────────────
   const [tryonUserPreview, setTryonUserPreview] = useState<string | null>(null);
   const [tryonUserFile, setTryonUserFile] = useState<File | null>(null);
-  const [tryonSelectedIds, setTryonSelectedIds] = useState<Set<number>>(new Set());
+  const [tryonSelectedIds, setTryonSelectedIds] = useState<Set<number>>(
+    new Set(),
+  );
   const tryonFileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: clothes = [] } = useClothes();
@@ -506,13 +638,16 @@ export default function AssistantPage() {
   const createOutfitMutation = useCreateOutfit();
   const { data: weather } = useWeather(
     coords?.lat ?? null,
-    coords?.lon ?? null
+    coords?.lon ?? null,
   );
 
   // Request geolocation when the Generator tab is active
   useEffect(() => {
     if (activeTab !== "stylist" || geoStatus !== "idle") return;
-    if (!navigator.geolocation) { setGeoStatus("denied"); return; }
+    if (!navigator.geolocation) {
+      setGeoStatus("denied");
+      return;
+    }
     setGeoStatus("loading");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -520,7 +655,7 @@ export default function AssistantPage() {
         setGeoStatus("granted");
       },
       () => setGeoStatus("denied"),
-      { timeout: 8000 }
+      { timeout: 8000 },
     );
   }, [activeTab, geoStatus]);
 
@@ -537,7 +672,12 @@ export default function AssistantPage() {
     });
   };
 
-  const handleSave = async (outfit: OutfitSuggestion, index: number, setSaved: (fn: (prev: Set<number>) => Set<number>) => void, setSaving: (n: number | null) => void) => {
+  const handleSave = async (
+    outfit: OutfitSuggestion,
+    index: number,
+    setSaved: (fn: (prev: Set<number>) => Set<number>) => void,
+    setSaving: (n: number | null) => void,
+  ) => {
     setSaving(index);
     try {
       await createOutfitMutation.mutateAsync({
@@ -594,15 +734,18 @@ export default function AssistantPage() {
   };
 
   // ── Rate My Outfit handlers ──────────────────────────────────────────────
-  const handleRateFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setRateFile(file);
-    const reader = new FileReader();
-    reader.onload = (ev) => setRatePreview(ev.target?.result as string);
-    reader.readAsDataURL(file);
-    rateMutation.reset();
-  }, [rateMutation]);
+  const handleRateFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      setRateFile(file);
+      const reader = new FileReader();
+      reader.onload = (ev) => setRatePreview(ev.target?.result as string);
+      reader.readAsDataURL(file);
+      rateMutation.reset();
+    },
+    [rateMutation],
+  );
 
   const handleRateClear = useCallback(() => {
     setRatePreview(null);
@@ -622,19 +765,34 @@ export default function AssistantPage() {
     if (!rateMutation.data || !ratePreview) return;
     const { score, overallVibe } = rateMutation.data;
     const label =
-      score >= 9 ? t.assistant.rate.scoreLabels.exceptional :
-      score >= 8 ? t.assistant.rate.scoreLabels.great :
-      score >= 7 ? t.assistant.rate.scoreLabels.good :
-      score >= 5 ? t.assistant.rate.scoreLabels.average :
-      score >= 3 ? t.assistant.rate.scoreLabels.needsWork :
-      t.assistant.rate.scoreLabels.majorIssues;
+      score >= 9
+        ? t.assistant.rate.scoreLabels.exceptional
+        : score >= 8
+          ? t.assistant.rate.scoreLabels.great
+          : score >= 7
+            ? t.assistant.rate.scoreLabels.good
+            : score >= 5
+              ? t.assistant.rate.scoreLabels.average
+              : score >= 3
+                ? t.assistant.rate.scoreLabels.needsWork
+                : t.assistant.rate.scoreLabels.majorIssues;
 
     setIsSharing(true);
     try {
-      const blob = await generateShareImage(ratePreview, score, overallVibe, label);
-      const file = new File([blob], "my-outfit-score.png", { type: "image/png" });
+      const blob = await generateShareImage(
+        ratePreview,
+        score,
+        overallVibe,
+        label,
+      );
+      const file = new File([blob], "my-outfit-score.png", {
+        type: "image/png",
+      });
 
-      if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+      if (
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files: [file] })
+      ) {
         await navigator.share({
           files: [file],
           title: `My Outfit Score: ${score}/10`,
@@ -660,17 +818,16 @@ export default function AssistantPage() {
   }, [rateMutation.data, ratePreview, t.assistant.rate.scoreLabels]);
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: "stylist",  label: t.assistant.tabs.generator },
-    { id: "photo",    label: t.assistant.tabs.fromPhoto },
+    { id: "stylist", label: t.assistant.tabs.generator },
+    { id: "photo", label: t.assistant.tabs.fromPhoto },
     { id: "shopping", label: t.assistant.tabs.shopper },
-    { id: "rate",     label: t.assistant.tabs.rate },
+    { id: "rate", label: t.assistant.tabs.rate },
     { id: "mixmatch", label: t.assistant.tabs.mixmatch },
-    { id: "tryon",    label: t.assistant.tabs.tryon },
+    { id: "tryon", label: t.assistant.tabs.tryon },
   ];
 
   return (
     <Layout title={t.assistant.title}>
-
       {/* Tabs */}
       <div className="px-6 pt-4 pb-2 sticky top-[73px] z-30 bg-background/90 backdrop-blur-xl">
         <div
@@ -696,7 +853,6 @@ export default function AssistantPage() {
 
       <div className="px-6 py-4 pb-32 overflow-y-auto">
         <AnimatePresence mode="wait">
-
           {/* ── Outfit Generator ─────────────────────────────────────── */}
           {activeTab === "stylist" && (
             <motion.div
@@ -707,7 +863,9 @@ export default function AssistantPage() {
               className="space-y-5"
             >
               <div>
-                <p className="text-sm font-semibold text-foreground mb-3">{t.assistant.generator.occasion}</p>
+                <p className="text-sm font-semibold text-foreground mb-3">
+                  {t.assistant.generator.occasion}
+                </p>
                 <div className="flex gap-2 flex-wrap">
                   {OCCASION_VALUES.map((occ) => (
                     <button
@@ -731,7 +889,8 @@ export default function AssistantPage() {
               <div className="flex flex-wrap gap-2">
                 {geoStatus === "loading" && (
                   <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground animate-pulse">
-                    <MapPin className="w-3 h-3" /> {t.assistant.generator.chips.detectingLocation}
+                    <MapPin className="w-3 h-3" />{" "}
+                    {t.assistant.generator.chips.detectingLocation}
                   </span>
                 )}
                 {geoStatus === "granted" && weather && (
@@ -741,19 +900,24 @@ export default function AssistantPage() {
                   >
                     <span>{weather.emoji}</span>
                     <span>{weather.condition}</span>
-                    <span className="text-blue-500 dark:text-blue-400">{weather.tempC}°C</span>
+                    <span className="text-blue-500 dark:text-blue-400">
+                      {weather.tempC}°C
+                    </span>
                   </span>
                 )}
                 {geoStatus === "denied" && (
                   <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
-                    <MapPin className="w-3 h-3" /> {t.assistant.generator.chips.noLocation}
+                    <MapPin className="w-3 h-3" />{" "}
+                    {t.assistant.generator.chips.noLocation}
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
-                  <History className="w-3 h-3" /> {t.assistant.generator.chips.wearHistory}
+                  <History className="w-3 h-3" />{" "}
+                  {t.assistant.generator.chips.wearHistory}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-secondary rounded-full text-muted-foreground">
-                  <Palette className="w-3 h-3" /> {t.assistant.generator.chips.colorTheory}
+                  <Palette className="w-3 h-3" />{" "}
+                  {t.assistant.generator.chips.colorTheory}
                 </span>
               </div>
 
@@ -764,37 +928,57 @@ export default function AssistantPage() {
                 isLoading={suggestMutation.isPending}
                 data-testid="button-generate-outfits"
               >
-                {suggestMutation.isPending
-                  ? t.assistant.generator.generating
-                  : outfits.length > 0
-                    ? <><RefreshCw className="w-4 h-4 mr-2" /> {t.assistant.generator.regenerateButton}</>
-                    : <><Wand2 className="w-4 h-4 mr-2" /> {t.assistant.generator.generateButton}</>}
+                {suggestMutation.isPending ? (
+                  t.assistant.generator.generating
+                ) : outfits.length > 0 ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2" />{" "}
+                    {t.assistant.generator.regenerateButton}
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-4 h-4 mr-2" />{" "}
+                    {t.assistant.generator.generateButton}
+                  </>
+                )}
               </Button>
 
               {suggestMutation.isPending && (
                 <div className="space-y-4">
-                  {[0, 1, 2].map((i) => <SkeletonCard key={i} index={i} />)}
+                  {[0, 1, 2].map((i) => (
+                    <SkeletonCard key={i} index={i} />
+                  ))}
                 </div>
               )}
 
               {suggestMutation.isError && (
                 <div className="text-center py-8 text-destructive">
-                  <p className="font-medium">{t.assistant.generator.error.title}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{t.assistant.generator.error.subtitle}</p>
+                  <p className="font-medium">
+                    {t.assistant.generator.error.title}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {t.assistant.generator.error.subtitle}
+                  </p>
                 </div>
               )}
 
               {!suggestMutation.isPending && outfits.length > 0 && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold">{t.assistant.generator.outfitsFor(outfits.length)}</p>
+                    <p className="text-sm font-semibold">
+                      {t.assistant.generator.outfitsFor(outfits.length)}
+                    </p>
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 text-primary" /> {t.assistant.generator.aiCurated}
+                      <Sparkles className="w-3.5 h-3.5 text-primary" />{" "}
+                      {t.assistant.generator.aiCurated}
                     </span>
                   </div>
 
                   {resultWeather && (
-                    <div className="flex items-center gap-3 bg-blue-50/70 dark:bg-blue-900/15 border border-blue-200/50 dark:border-blue-700/30 rounded-2xl px-4 py-3" data-testid="weather-context-card">
+                    <div
+                      className="flex items-center gap-3 bg-blue-50/70 dark:bg-blue-900/15 border border-blue-200/50 dark:border-blue-700/30 rounded-2xl px-4 py-3"
+                      data-testid="weather-context-card"
+                    >
                       <span className="text-2xl">{resultWeather.emoji}</span>
                       <div>
                         <p className="text-sm font-semibold text-blue-800 dark:text-blue-200">
@@ -814,7 +998,9 @@ export default function AssistantPage() {
                       clothes={clothes}
                       index={i}
                       total={outfits.length}
-                      onSave={() => handleSave(outfit, i, setSavedIndexes, setSavingIndex)}
+                      onSave={() =>
+                        handleSave(outfit, i, setSavedIndexes, setSavingIndex)
+                      }
                       isSaving={savingIndex === i}
                       isSaved={savedIndexes.has(i)}
                     />
@@ -822,30 +1008,51 @@ export default function AssistantPage() {
                 </div>
               )}
 
-              {!suggestMutation.isPending && outfits.length === 0 && !suggestMutation.isError && (
-                <div className="py-8 px-4 bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10">
-                  <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Wand2 className="w-8 h-8" />
+              {!suggestMutation.isPending &&
+                outfits.length === 0 &&
+                !suggestMutation.isError && (
+                  <div className="py-8 px-4 bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10">
+                    <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Wand2 className="w-8 h-8" />
+                    </div>
+                    <h2 className="text-xl font-bold mb-2 text-center">
+                      {t.assistant.generator.empty.title}
+                    </h2>
+                    <p className="text-muted-foreground text-sm leading-relaxed text-center mb-4">
+                      {t.assistant.generator.empty.subtitle}
+                    </p>
+                    <div className="space-y-2">
+                      {[
+                        {
+                          icon: "🌤️",
+                          label: t.assistant.generator.empty.factors[0],
+                        },
+                        {
+                          icon: "🎨",
+                          label: t.assistant.generator.empty.factors[1],
+                        },
+                        {
+                          icon: "👗",
+                          label: t.assistant.generator.empty.factors[2],
+                        },
+                        {
+                          icon: "📅",
+                          label: t.assistant.generator.empty.factors[3],
+                        },
+                      ].map(({ icon, label }) => (
+                        <div
+                          key={label}
+                          className="flex items-center gap-3 bg-background/60 rounded-xl px-3 py-2.5"
+                        >
+                          <span className="text-base">{icon}</span>
+                          <span className="text-sm text-foreground">
+                            {label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <h2 className="text-xl font-bold mb-2 text-center">{t.assistant.generator.empty.title}</h2>
-                  <p className="text-muted-foreground text-sm leading-relaxed text-center mb-4">
-                    {t.assistant.generator.empty.subtitle}
-                  </p>
-                  <div className="space-y-2">
-                    {[
-                      { icon: "🌤️", label: t.assistant.generator.empty.factors[0] },
-                      { icon: "🎨", label: t.assistant.generator.empty.factors[1] },
-                      { icon: "👗", label: t.assistant.generator.empty.factors[2] },
-                      { icon: "📅", label: t.assistant.generator.empty.factors[3] },
-                    ].map(({ icon, label }) => (
-                      <div key={label} className="flex items-center gap-3 bg-background/60 rounded-xl px-3 py-2.5">
-                        <span className="text-base">{icon}</span>
-                        <span className="text-sm text-foreground">{label}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                )}
             </motion.div>
           )}
 
@@ -865,7 +1072,9 @@ export default function AssistantPage() {
                     <Camera className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base mb-1">{t.assistant.fromPhoto.title}</h2>
+                    <h2 className="font-bold text-base mb-1">
+                      {t.assistant.fromPhoto.title}
+                    </h2>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {t.assistant.fromPhoto.subtitle}
                     </p>
@@ -885,8 +1094,12 @@ export default function AssistantPage() {
                     <Upload className="w-7 h-7" />
                   </div>
                   <div className="text-center px-6">
-                    <p className="font-semibold text-foreground text-sm">{t.assistant.fromPhoto.tapToAdd}</p>
-                    <p className="text-xs mt-1">{t.assistant.fromPhoto.photoHint}</p>
+                    <p className="font-semibold text-foreground text-sm">
+                      {t.assistant.fromPhoto.tapToAdd}
+                    </p>
+                    <p className="text-xs mt-1">
+                      {t.assistant.fromPhoto.photoHint}
+                    </p>
                   </div>
                 </button>
               ) : (
@@ -908,10 +1121,12 @@ export default function AssistantPage() {
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-8">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="inline-flex items-center gap-1 text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full capitalize">
-                          <Shirt className="w-3 h-3" /> {photoResult.detectedItem.category}
+                          <Shirt className="w-3 h-3" />{" "}
+                          {photoResult.detectedItem.category}
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold bg-white/20 backdrop-blur-sm text-white px-2.5 py-1 rounded-full capitalize">
-                          <Palette className="w-3 h-3" /> {photoResult.detectedItem.color}
+                          <Palette className="w-3 h-3" />{" "}
+                          {photoResult.detectedItem.color}
                         </span>
                       </div>
                     </div>
@@ -937,9 +1152,14 @@ export default function AssistantPage() {
                   isLoading={photoMutation.isPending}
                   data-testid="button-analyze-photo"
                 >
-                  {photoMutation.isPending
-                    ? t.assistant.fromPhoto.suggesting
-                    : <><Sparkles className="w-4 h-4 mr-2" /> {t.assistant.fromPhoto.suggestButton}</>}
+                  {photoMutation.isPending ? (
+                    t.assistant.fromPhoto.suggesting
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 mr-2" />{" "}
+                      {t.assistant.fromPhoto.suggestButton}
+                    </>
+                  )}
                 </Button>
               )}
 
@@ -952,7 +1172,8 @@ export default function AssistantPage() {
                     onClick={() => fileInputRef.current?.click()}
                     data-testid="button-change-photo"
                   >
-                    <Camera className="w-4 h-4 mr-2" /> {t.assistant.fromPhoto.changePhoto}
+                    <Camera className="w-4 h-4 mr-2" />{" "}
+                    {t.assistant.fromPhoto.changePhoto}
                   </Button>
                   <Button
                     type="button"
@@ -961,7 +1182,8 @@ export default function AssistantPage() {
                     isLoading={photoMutation.isPending}
                     data-testid="button-reanalyze-photo"
                   >
-                    <RefreshCw className="w-4 h-4 mr-2" /> {t.assistant.fromPhoto.tryAgain}
+                    <RefreshCw className="w-4 h-4 mr-2" />{" "}
+                    {t.assistant.fromPhoto.tryAgain}
                   </Button>
                 </div>
               )}
@@ -972,14 +1194,18 @@ export default function AssistantPage() {
                     <Sparkles className="w-4 h-4 text-primary animate-pulse" />
                     <span>{t.assistant.fromPhoto.detectingText}</span>
                   </div>
-                  {[0, 1, 2].map((i) => <SkeletonCard key={i} index={i} />)}
+                  {[0, 1, 2].map((i) => (
+                    <SkeletonCard key={i} index={i} />
+                  ))}
                 </div>
               )}
 
               {photoMutation.isError && (
                 <div className="text-center py-6 text-destructive bg-destructive/5 rounded-2xl">
                   <p className="font-medium">{t.assistant.fromPhoto.error}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{t.assistant.fromPhoto.errorHint}</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {t.assistant.fromPhoto.errorHint}
+                  </p>
                 </div>
               )}
 
@@ -990,27 +1216,39 @@ export default function AssistantPage() {
                       <Tag className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">{t.assistant.fromPhoto.aiDetected}</p>
-                      <p className="font-bold text-foreground capitalize">{photoResult.detectedItem.description}</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">
+                        {t.assistant.fromPhoto.aiDetected}
+                      </p>
+                      <p className="font-bold text-foreground capitalize">
+                        {photoResult.detectedItem.description}
+                      </p>
                       <p className="text-sm text-muted-foreground capitalize">
-                        {photoResult.detectedItem.category} · {photoResult.detectedItem.color}
+                        {photoResult.detectedItem.category} ·{" "}
+                        {photoResult.detectedItem.color}
                       </p>
                     </div>
                   </div>
 
                   {photoResult.outfits.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground bg-secondary/30 rounded-2xl">
-                      <p className="font-medium">{t.assistant.fromPhoto.emptyWardrobe}</p>
-                      <p className="text-sm mt-1">{t.assistant.fromPhoto.emptyWardrobeHint}</p>
+                      <p className="font-medium">
+                        {t.assistant.fromPhoto.emptyWardrobe}
+                      </p>
+                      <p className="text-sm mt-1">
+                        {t.assistant.fromPhoto.emptyWardrobeHint}
+                      </p>
                     </div>
                   ) : (
                     <>
                       <div className="flex items-center justify-between">
                         <p className="text-sm font-semibold">
-                          {t.assistant.fromPhoto.outfitsSuggested(photoResult.outfits.length)}
+                          {t.assistant.fromPhoto.outfitsSuggested(
+                            photoResult.outfits.length,
+                          )}
                         </p>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Sparkles className="w-3.5 h-3.5 text-primary" /> {t.assistant.generator.aiCurated}
+                          <Sparkles className="w-3.5 h-3.5 text-primary" />{" "}
+                          {t.assistant.generator.aiCurated}
                         </span>
                       </div>
                       {photoResult.outfits.map((outfit, i) => (
@@ -1022,7 +1260,12 @@ export default function AssistantPage() {
                           total={photoResult.outfits.length}
                           leadPhoto={photoResult.photoUrl}
                           onSave={() =>
-                            handleSave(outfit, i, setPhotoSavedIndexes, setPhotoSavingIndex)
+                            handleSave(
+                              outfit,
+                              i,
+                              setPhotoSavedIndexes,
+                              setPhotoSavingIndex,
+                            )
                           }
                           isSaving={photoSavingIndex === i}
                           isSaved={photoSavedIndexes.has(i)}
@@ -1050,21 +1293,43 @@ export default function AssistantPage() {
                     <ShoppingBag className="w-6 h-6 text-accent-foreground" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold">{t.assistant.shopping.title}</h2>
-                    <p className="text-sm text-muted-foreground">{t.assistant.shopping.subtitle}</p>
+                    <h2 className="text-lg font-bold">
+                      {t.assistant.shopping.title}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {t.assistant.shopping.subtitle}
+                    </p>
                   </div>
                 </div>
                 <form onSubmit={handleShoppingSubmit} className="space-y-4">
                   <div>
                     <Label>{t.assistant.shopping.what}</Label>
-                    <Select name="category" required data-testid="shopping-select-category">
-                      <option value="">{t.assistant.shopping.selectCategory}</option>
-                      <option value="tops">{t.assistant.shopping.categories.tops}</option>
-                      <option value="bottoms">{t.assistant.shopping.categories.bottoms}</option>
-                      <option value="dresses">{t.assistant.shopping.categories.dresses}</option>
-                      <option value="outerwear">{t.assistant.shopping.categories.outerwear}</option>
-                      <option value="shoes">{t.assistant.shopping.categories.shoes}</option>
-                      <option value="accessories">{t.assistant.shopping.categories.accessories}</option>
+                    <Select
+                      name="category"
+                      required
+                      data-testid="shopping-select-category"
+                    >
+                      <option value="">
+                        {t.assistant.shopping.selectCategory}
+                      </option>
+                      <option value="tops">
+                        {t.assistant.shopping.categories.tops}
+                      </option>
+                      <option value="bottoms">
+                        {t.assistant.shopping.categories.bottoms}
+                      </option>
+                      <option value="dresses">
+                        {t.assistant.shopping.categories.dresses}
+                      </option>
+                      <option value="outerwear">
+                        {t.assistant.shopping.categories.outerwear}
+                      </option>
+                      <option value="shoes">
+                        {t.assistant.shopping.categories.shoes}
+                      </option>
+                      <option value="accessories">
+                        {t.assistant.shopping.categories.accessories}
+                      </option>
                     </Select>
                   </div>
                   <div>
@@ -1081,7 +1346,8 @@ export default function AssistantPage() {
                     isLoading={shoppingMutation.isPending}
                     data-testid="button-check-wardrobe"
                   >
-                    {t.assistant.shopping.checkButton} <ArrowRight className="w-4 h-4 ml-2" />
+                    {t.assistant.shopping.checkButton}{" "}
+                    <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </form>
               </div>
@@ -1100,7 +1366,9 @@ export default function AssistantPage() {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-foreground mb-1">
                         {shoppingMutation.data.similarItemsCount > 0
-                          ? t.assistant.shopping.similarItems(shoppingMutation.data.similarItemsCount)
+                          ? t.assistant.shopping.similarItems(
+                              shoppingMutation.data.similarItemsCount,
+                            )
                           : t.assistant.shopping.freshAddition}
                       </p>
                       <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1129,7 +1397,9 @@ export default function AssistantPage() {
                     <Star className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base mb-1">{t.assistant.rate.title}</h2>
+                    <h2 className="font-bold text-base mb-1">
+                      {t.assistant.rate.title}
+                    </h2>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {t.assistant.rate.subtitle}
                     </p>
@@ -1149,7 +1419,9 @@ export default function AssistantPage() {
                     <Upload className="w-7 h-7" />
                   </div>
                   <div className="text-center px-6">
-                    <p className="font-semibold text-foreground text-sm">{t.assistant.rate.tapToAdd}</p>
+                    <p className="font-semibold text-foreground text-sm">
+                      {t.assistant.rate.tapToAdd}
+                    </p>
                     <p className="text-xs mt-1">{t.assistant.rate.photoHint}</p>
                   </div>
                 </button>
@@ -1197,9 +1469,14 @@ export default function AssistantPage() {
                   isLoading={rateMutation.isPending}
                   data-testid="button-rate-outfit"
                 >
-                  {rateMutation.isPending
-                    ? t.assistant.rate.analyzing
-                    : <><Star className="w-4 h-4 mr-2" /> {t.assistant.rate.rateButton}</>}
+                  {rateMutation.isPending ? (
+                    t.assistant.rate.analyzing
+                  ) : (
+                    <>
+                      <Star className="w-4 h-4 mr-2" />{" "}
+                      {t.assistant.rate.rateButton}
+                    </>
+                  )}
                 </Button>
               )}
 
@@ -1212,7 +1489,8 @@ export default function AssistantPage() {
                     onClick={handleRateClear}
                     data-testid="button-rate-new-photo"
                   >
-                    <Camera className="w-4 h-4 mr-2" /> {t.assistant.rate.newPhoto}
+                    <Camera className="w-4 h-4 mr-2" />{" "}
+                    {t.assistant.rate.newPhoto}
                   </Button>
                   <Button
                     type="button"
@@ -1221,7 +1499,8 @@ export default function AssistantPage() {
                     isLoading={rateMutation.isPending}
                     data-testid="button-rerate-outfit"
                   >
-                    <RefreshCw className="w-4 h-4 mr-2" /> {t.assistant.rate.rerate}
+                    <RefreshCw className="w-4 h-4 mr-2" />{" "}
+                    {t.assistant.rate.rerate}
                   </Button>
                 </div>
               )}
@@ -1236,145 +1515,190 @@ export default function AssistantPage() {
               {rateMutation.isError && (
                 <div className="text-center py-6 text-destructive bg-destructive/5 rounded-2xl">
                   <p className="font-medium">{t.assistant.rate.error}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{t.assistant.rate.errorHint}</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {t.assistant.rate.errorHint}
+                  </p>
                 </div>
               )}
 
               {/* Rating Result Card */}
-              {rateMutation.data && (() => {
-                const r = rateMutation.data;
-                const scoreColor =
-                  r.score >= 8 ? "text-emerald-500" :
-                  r.score >= 5 ? "text-amber-500" : "text-red-500";
-                const ringColor =
-                  r.score >= 8 ? "border-emerald-400" :
-                  r.score >= 5 ? "border-amber-400" : "border-red-400";
-                const bgColor =
-                  r.score >= 8 ? "bg-emerald-50 dark:bg-emerald-900/10" :
-                  r.score >= 5 ? "bg-amber-50 dark:bg-amber-900/10" : "bg-red-50 dark:bg-red-900/10";
-                const label =
-                  r.score >= 9 ? t.assistant.rate.scoreLabels.exceptional :
-                  r.score >= 8 ? t.assistant.rate.scoreLabels.great :
-                  r.score >= 7 ? t.assistant.rate.scoreLabels.good :
-                  r.score >= 5 ? t.assistant.rate.scoreLabels.average :
-                  r.score >= 3 ? t.assistant.rate.scoreLabels.needsWork :
-                  t.assistant.rate.scoreLabels.majorIssues;
-                return (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-card border border-border/60 rounded-3xl overflow-hidden shadow-sm"
-                    data-testid="rate-result-card"
-                  >
-                    {/* Score header */}
-                    <div className={`px-6 py-6 flex items-center gap-5 ${bgColor}`}>
-                      <div className={`w-20 h-20 rounded-full border-4 ${ringColor} flex flex-col items-center justify-center shrink-0 bg-background shadow-sm`}>
-                        <span className={`text-3xl font-black leading-none ${scoreColor}`} data-testid="rate-score">
-                          {r.score}
-                        </span>
-                        <span className="text-[10px] font-semibold text-muted-foreground leading-none mt-0.5">/10</span>
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                          {t.assistant.rate.yourScore}
-                        </p>
-                        <h3 className="text-xl font-black text-foreground leading-tight">{label}</h3>
-                        <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-background/80 border border-border px-2.5 py-1 rounded-full">
-                          <Palette className="w-3 h-3 text-primary" />
-                          {r.overallVibe}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="px-5 py-5 space-y-4">
-                      {/* Color Harmony */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                            <Palette className="w-3.5 h-3.5" />
-                          </div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                            {t.assistant.rate.colorHarmonyLabel}
-                          </p>
-                        </div>
-                        <p className="text-sm text-foreground leading-relaxed pl-8" data-testid="rate-color-harmony">
-                          {r.colorHarmony}
-                        </p>
-                      </div>
-
-                      {/* Style Compatibility */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                            <Shirt className="w-3.5 h-3.5" />
-                          </div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                            {t.assistant.rate.styleCompatLabel}
-                          </p>
-                        </div>
-                        <p className="text-sm text-foreground leading-relaxed pl-8" data-testid="rate-style-compat">
-                          {r.styleCompatibility}
-                        </p>
-                      </div>
-
-                      {/* Suggestions */}
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                            <Lightbulb className="w-3.5 h-3.5" />
-                          </div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                            {t.assistant.rate.suggestionsLabel}
-                          </p>
-                        </div>
-                        <div className="space-y-2 pl-8" data-testid="rate-suggestions">
-                          {r.suggestions.map((tip, i) => (
-                            <div
-                              key={i}
-                              className="flex items-start gap-2.5 bg-secondary/40 rounded-xl px-3 py-2.5"
-                              data-testid={`rate-suggestion-${i}`}
-                            >
-                              <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                                {i + 1}
-                              </span>
-                              <p className="text-sm text-foreground leading-relaxed">{tip}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Share button */}
-                      <div className="pt-2 border-t border-border/50">
-                        <Button
-                          type="button"
-                          className="w-full"
-                          onClick={handleShare}
-                          isLoading={isSharing}
-                          data-testid="button-share-score"
+              {rateMutation.data &&
+                (() => {
+                  const r = rateMutation.data;
+                  const scoreColor =
+                    r.score >= 8
+                      ? "text-emerald-500"
+                      : r.score >= 5
+                        ? "text-amber-500"
+                        : "text-red-500";
+                  const ringColor =
+                    r.score >= 8
+                      ? "border-emerald-400"
+                      : r.score >= 5
+                        ? "border-amber-400"
+                        : "border-red-400";
+                  const bgColor =
+                    r.score >= 8
+                      ? "bg-emerald-50 dark:bg-emerald-900/10"
+                      : r.score >= 5
+                        ? "bg-amber-50 dark:bg-amber-900/10"
+                        : "bg-red-50 dark:bg-red-900/10";
+                  const label =
+                    r.score >= 9
+                      ? t.assistant.rate.scoreLabels.exceptional
+                      : r.score >= 8
+                        ? t.assistant.rate.scoreLabels.great
+                        : r.score >= 7
+                          ? t.assistant.rate.scoreLabels.good
+                          : r.score >= 5
+                            ? t.assistant.rate.scoreLabels.average
+                            : r.score >= 3
+                              ? t.assistant.rate.scoreLabels.needsWork
+                              : t.assistant.rate.scoreLabels.majorIssues;
+                  return (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="bg-card border border-border/60 rounded-3xl overflow-hidden shadow-sm"
+                      data-testid="rate-result-card"
+                    >
+                      {/* Score header */}
+                      <div
+                        className={`px-6 py-6 flex items-center gap-5 ${bgColor}`}
+                      >
+                        <div
+                          className={`w-20 h-20 rounded-full border-4 ${ringColor} flex flex-col items-center justify-center shrink-0 bg-background shadow-sm`}
                         >
-                          {isSharing ? (
-                            t.assistant.rate.sharing
-                          ) : shareMode === "shared" ? (
-                            <><Check className="w-4 h-4 mr-2" /> {t.assistant.rate.shareSuccess}</>
-                          ) : shareMode === "downloaded" ? (
-                            <><Check className="w-4 h-4 mr-2" /> {t.assistant.rate.downloadSuccess}</>
-                          ) : (
-                            <>
-                              <Share2 className="w-4 h-4 mr-2" />
-                              {t.assistant.rate.shareButton}
-                            </>
-                          )}
-                        </Button>
-                        {shareMode === "downloaded" && (
-                          <p className="text-xs text-muted-foreground text-center mt-2">
-                            {t.assistant.rate.downloadHint}
+                          <span
+                            className={`text-3xl font-black leading-none ${scoreColor}`}
+                            data-testid="rate-score"
+                          >
+                            {r.score}
+                          </span>
+                          <span className="text-[10px] font-semibold text-muted-foreground leading-none mt-0.5">
+                            /10
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                            {t.assistant.rate.yourScore}
                           </p>
-                        )}
+                          <h3 className="text-xl font-black text-foreground leading-tight">
+                            {label}
+                          </h3>
+                          <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold bg-background/80 border border-border px-2.5 py-1 rounded-full">
+                            <Palette className="w-3 h-3 text-primary" />
+                            {r.overallVibe}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </motion.div>
-                );
-              })()}
+
+                      <div className="px-5 py-5 space-y-4">
+                        {/* Color Harmony */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                              <Palette className="w-3.5 h-3.5" />
+                            </div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                              {t.assistant.rate.colorHarmonyLabel}
+                            </p>
+                          </div>
+                          <p
+                            className="text-sm text-foreground leading-relaxed pl-8"
+                            data-testid="rate-color-harmony"
+                          >
+                            {r.colorHarmony}
+                          </p>
+                        </div>
+
+                        {/* Style Compatibility */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                              <Shirt className="w-3.5 h-3.5" />
+                            </div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                              {t.assistant.rate.styleCompatLabel}
+                            </p>
+                          </div>
+                          <p
+                            className="text-sm text-foreground leading-relaxed pl-8"
+                            data-testid="rate-style-compat"
+                          >
+                            {r.styleCompatibility}
+                          </p>
+                        </div>
+
+                        {/* Suggestions */}
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                              <Lightbulb className="w-3.5 h-3.5" />
+                            </div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                              {t.assistant.rate.suggestionsLabel}
+                            </p>
+                          </div>
+                          <div
+                            className="space-y-2 pl-8"
+                            data-testid="rate-suggestions"
+                          >
+                            {r.suggestions.map((tip, i) => (
+                              <div
+                                key={i}
+                                className="flex items-start gap-2.5 bg-secondary/40 rounded-xl px-3 py-2.5"
+                                data-testid={`rate-suggestion-${i}`}
+                              >
+                                <span className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                  {i + 1}
+                                </span>
+                                <p className="text-sm text-foreground leading-relaxed">
+                                  {tip}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Share button */}
+                        <div className="pt-2 border-t border-border/50">
+                          <Button
+                            type="button"
+                            className="w-full"
+                            onClick={handleShare}
+                            isLoading={isSharing}
+                            data-testid="button-share-score"
+                          >
+                            {isSharing ? (
+                              t.assistant.rate.sharing
+                            ) : shareMode === "shared" ? (
+                              <>
+                                <Check className="w-4 h-4 mr-2" />{" "}
+                                {t.assistant.rate.shareSuccess}
+                              </>
+                            ) : shareMode === "downloaded" ? (
+                              <>
+                                <Check className="w-4 h-4 mr-2" />{" "}
+                                {t.assistant.rate.downloadSuccess}
+                              </>
+                            ) : (
+                              <>
+                                <Share2 className="w-4 h-4 mr-2" />
+                                {t.assistant.rate.shareButton}
+                              </>
+                            )}
+                          </Button>
+                          {shareMode === "downloaded" && (
+                            <p className="text-xs text-muted-foreground text-center mt-2">
+                              {t.assistant.rate.downloadHint}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })()}
             </motion.div>
           )}
 
@@ -1394,7 +1718,9 @@ export default function AssistantPage() {
                     <Shuffle className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base mb-1">{t.assistant.mixmatch.title}</h2>
+                    <h2 className="font-bold text-base mb-1">
+                      {t.assistant.mixmatch.title}
+                    </h2>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {t.assistant.mixmatch.subtitle}
                     </p>
@@ -1406,14 +1732,20 @@ export default function AssistantPage() {
               {clothes.length < 3 ? (
                 <div className="text-center py-10 bg-secondary/20 rounded-3xl">
                   <Shirt className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-sm text-muted-foreground px-4">{t.assistant.mixmatch.noWardrobe}</p>
+                  <p className="text-sm text-muted-foreground px-4">
+                    {t.assistant.mixmatch.noWardrobe}
+                  </p>
                 </div>
               ) : !mixMatchMutation.data ? (
                 <>
                   {/* Item picker */}
                   <div>
-                    <p className="text-sm font-bold text-foreground mb-1">{t.assistant.mixmatch.pickItem}</p>
-                    <p className="text-xs text-muted-foreground mb-3">{t.assistant.mixmatch.pickHint}</p>
+                    <p className="text-sm font-bold text-foreground mb-1">
+                      {t.assistant.mixmatch.pickItem}
+                    </p>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      {t.assistant.mixmatch.pickHint}
+                    </p>
                     <div className="grid grid-cols-3 gap-2">
                       {clothes.map((item) => {
                         const cat = normalizeCat(item.category);
@@ -1435,9 +1767,16 @@ export default function AssistantPage() {
                                 : "opacity-75 active:opacity-100"
                             }`}
                           >
-                            <img src={item.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+                            <img
+                              src={item.image_Url}
+                              alt=""
+                              className="w-full h-full object-cover"
+                              loading="lazy"
+                            />
                             {catLabel && (
-                              <span className={`absolute bottom-1 left-1 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}>
+                              <span
+                                className={`absolute bottom-1 left-1 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}
+                              >
                                 {catLabel.short}
                               </span>
                             )}
@@ -1467,158 +1806,226 @@ export default function AssistantPage() {
                       {mixMatchMutation.isPending ? (
                         t.assistant.mixmatch.matching
                       ) : (
-                        <><Shuffle className="w-4 h-4 mr-2" />{t.assistant.mixmatch.matchButton}</>
+                        <>
+                          <Shuffle className="w-4 h-4 mr-2" />
+                          {t.assistant.mixmatch.matchButton}
+                        </>
                       )}
                     </Button>
                   )}
 
                   {mixMatchMutation.isError && (
-                    <p className="text-sm text-destructive text-center">{t.assistant.mixmatch.error}</p>
+                    <p className="text-sm text-destructive text-center">
+                      {t.assistant.mixmatch.error}
+                    </p>
                   )}
                 </>
-              ) : (() => {
-                const result = mixMatchMutation.data;
-                const anchorItem = clothes.find(c => c.id === result.anchorId) ?? null;
-                const matchedItems = result.matches
-                  .map(m => clothes.find(c => c.id === m.clothingId))
-                  .filter(Boolean) as Clothing[];
-                const allItems = anchorItem ? [anchorItem, ...matchedItems] : matchedItems;
+              ) : (
+                (() => {
+                  const result = mixMatchMutation.data;
+                  const anchorItem =
+                    clothes.find((c) => c.id === result.anchorId) ?? null;
+                  const matchedItems = result.matches
+                    .map((m) => clothes.find((c) => c.id === m.clothingId))
+                    .filter(Boolean) as Clothing[];
+                  const allItems = anchorItem
+                    ? [anchorItem, ...matchedItems]
+                    : matchedItems;
 
-                const topItem    = allItems.find(i => normalizeCat(i.category) === "tops") ?? null;
-                const dressItem  = allItems.find(i => normalizeCat(i.category) === "dresses") ?? null;
-                const bottomItem = allItems.find(i => normalizeCat(i.category) === "bottoms") ?? null;
-                const shoesItem  = allItems.find(i => normalizeCat(i.category) === "shoes") ?? null;
-                const outerItem  = allItems.find(i => normalizeCat(i.category) === "outerwear") ?? null;
-                const primaryTop = dressItem ?? topItem;
-                const isDress    = !!dressItem;
+                  const topItem =
+                    allItems.find((i) => normalizeCat(i.category) === "tops") ??
+                    null;
+                  const dressItem =
+                    allItems.find(
+                      (i) => normalizeCat(i.category) === "dresses",
+                    ) ?? null;
+                  const bottomItem =
+                    allItems.find(
+                      (i) => normalizeCat(i.category) === "bottoms",
+                    ) ?? null;
+                  const shoesItem =
+                    allItems.find(
+                      (i) => normalizeCat(i.category) === "shoes",
+                    ) ?? null;
+                  const outerItem =
+                    allItems.find(
+                      (i) => normalizeCat(i.category) === "outerwear",
+                    ) ?? null;
+                  const primaryTop = dressItem ?? topItem;
+                  const isDress = !!dressItem;
 
-                const handleMmSave = async () => {
-                  if (allItems.length === 0) return;
-                  setMmSaving(true);
-                  try {
-                    await createOutfitMutation.mutateAsync({
-                      name: `Mix & Match: ${anchorItem?.color ?? ""} ${anchorItem?.category ?? ""}`.trim(),
-                      clothingIds: allItems.map(i => i.id),
-                    });
-                    setMmSaved(true);
-                  } finally {
-                    setMmSaving(false);
-                  }
-                };
+                  const handleMmSave = async () => {
+                    if (allItems.length === 0) return;
+                    setMmSaving(true);
+                    try {
+                      await createOutfitMutation.mutateAsync({
+                        name: `Mix & Match: ${anchorItem?.color ?? ""} ${anchorItem?.category ?? ""}`.trim(),
+                        clothingIds: allItems.map((i) => i.id),
+                      });
+                      setMmSaved(true);
+                    } finally {
+                      setMmSaving(false);
+                    }
+                  };
 
-                return (
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="space-y-4"
-                  >
-                    {/* Result header */}
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <h3 className="text-base font-bold">{t.assistant.mixmatch.resultTitle}</h3>
-                      {anchorItem && (
-                        <span className="text-xs text-primary font-semibold bg-primary/10 px-2.5 py-1 rounded-full capitalize">
-                          {t.assistant.mixmatch.anchor}: {[anchorItem.color, anchorItem.category].filter(Boolean).join(" ")}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Visual outfit grid */}
-                    <div className="space-y-2">
-                      <div className="flex gap-2 h-48">
-                        {primaryTop ? (
-                          <OutfitSlot
-                            item={primaryTop}
-                            className="flex-1 h-full"
-                            badgeOverride={isDress ? CATEGORY_LABELS.dresses.short : CATEGORY_LABELS.tops.short}
-                            isYours={primaryTop.id === result.anchorId}
-                          />
-                        ) : (
-                          <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
-                            <Shirt className="w-8 h-8 text-muted-foreground/30" />
-                          </div>
-                        )}
-                        {shoesItem ? (
-                          <OutfitSlot item={shoesItem} className="w-[40%] h-full" isYours={shoesItem.id === result.anchorId} />
-                        ) : (
-                          <div className="w-[40%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
-                            <span className="text-[10px] text-muted-foreground/40 font-medium">SHOES</span>
-                          </div>
+                  return (
+                    <motion.div
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-4"
+                    >
+                      {/* Result header */}
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 className="text-base font-bold">
+                          {t.assistant.mixmatch.resultTitle}
+                        </h3>
+                        {anchorItem && (
+                          <span className="text-xs text-primary font-semibold bg-primary/10 px-2.5 py-1 rounded-full capitalize">
+                            {t.assistant.mixmatch.anchor}:{" "}
+                            {[anchorItem.color, anchorItem.category]
+                              .filter(Boolean)
+                              .join(" ")}
+                          </span>
                         )}
                       </div>
-                      {!isDress && bottomItem && (
-                        <div className="h-32">
-                          <OutfitSlot item={bottomItem} className="w-full h-full" isYours={bottomItem.id === result.anchorId} />
-                        </div>
-                      )}
-                      {outerItem && (
-                        <div className="h-28">
-                          <OutfitSlot item={outerItem} className="w-full h-full" isYours={outerItem.id === result.anchorId} />
-                        </div>
-                      )}
-                    </div>
 
-                    {/* Match reasons */}
-                    {result.matches.length > 0 && (
+                      {/* Visual outfit grid */}
                       <div className="space-y-2">
-                        {result.matches.map((match) => {
-                          const item = clothes.find(c => c.id === match.clothingId);
-                          if (!item) return null;
-                          return (
-                            <div key={match.clothingId} className="flex items-center gap-3 bg-secondary/30 rounded-xl p-3">
-                              <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
-                                <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
-                              </div>
-                              <div className="min-w-0">
-                                <p className="text-xs font-semibold text-foreground capitalize">
-                                  {[item.color, item.category].filter(Boolean).join(" ")}
-                                </p>
-                                <p className="text-xs text-muted-foreground leading-snug">{match.reason}</p>
-                              </div>
+                        <div className="flex gap-2 h-48">
+                          {primaryTop ? (
+                            <OutfitSlot
+                              item={primaryTop}
+                              className="flex-1 h-full"
+                              badgeOverride={
+                                isDress
+                                  ? CATEGORY_LABELS.dresses.short
+                                  : CATEGORY_LABELS.tops.short
+                              }
+                              isYours={primaryTop.id === result.anchorId}
+                            />
+                          ) : (
+                            <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                              <Shirt className="w-8 h-8 text-muted-foreground/30" />
                             </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* AI reasoning */}
-                    {result.reasoning && (
-                      <p className="text-sm text-muted-foreground italic leading-relaxed">"{result.reasoning}"</p>
-                    )}
-
-                    {/* Actions */}
-                    <div className="space-y-2 pt-1">
-                      <Button
-                        type="button"
-                        variant={mmSaved ? "secondary" : "primary"}
-                        className="w-full"
-                        onClick={handleMmSave}
-                        isLoading={mmSaving}
-                        disabled={mmSaved || allItems.length === 0}
-                        data-testid="button-mm-save"
-                      >
-                        {mmSaved ? (
-                          <><Check className="w-4 h-4 mr-2" />{t.assistant.mixmatch.savedToLookbook}</>
-                        ) : (
-                          <><BookMarked className="w-4 h-4 mr-2" />{t.assistant.mixmatch.saveToLookbook}</>
+                          )}
+                          {shoesItem ? (
+                            <OutfitSlot
+                              item={shoesItem}
+                              className="w-[40%] h-full"
+                              isYours={shoesItem.id === result.anchorId}
+                            />
+                          ) : (
+                            <div className="w-[40%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
+                              <span className="text-[10px] text-muted-foreground/40 font-medium">
+                                SHOES
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        {!isDress && bottomItem && (
+                          <div className="h-32">
+                            <OutfitSlot
+                              item={bottomItem}
+                              className="w-full h-full"
+                              isYours={bottomItem.id === result.anchorId}
+                            />
+                          </div>
                         )}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="w-full"
-                        onClick={() => {
-                          mixMatchMutation.reset();
-                          setMmSaved(false);
-                        }}
-                        data-testid="button-mm-try-another"
-                      >
-                        <RefreshCw className="w-4 h-4 mr-2" />
-                        {t.assistant.mixmatch.tryAnother}
-                      </Button>
-                    </div>
-                  </motion.div>
-                );
-              })()}
+                        {outerItem && (
+                          <div className="h-28">
+                            <OutfitSlot
+                              item={outerItem}
+                              className="w-full h-full"
+                              isYours={outerItem.id === result.anchorId}
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Match reasons */}
+                      {result.matches.length > 0 && (
+                        <div className="space-y-2">
+                          {result.matches.map((match) => {
+                            const item = clothes.find(
+                              (c) => c.id === match.clothingId,
+                            );
+                            if (!item) return null;
+                            return (
+                              <div
+                                key={match.clothingId}
+                                className="flex items-center gap-3 bg-secondary/30 rounded-xl p-3"
+                              >
+                                <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
+                                  <img
+                                    src={item.image_Url}
+                                    alt=""
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-foreground capitalize">
+                                    {[item.color, item.category]
+                                      .filter(Boolean)
+                                      .join(" ")}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground leading-snug">
+                                    {match.reason}
+                                  </p>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* AI reasoning */}
+                      {result.reasoning && (
+                        <p className="text-sm text-muted-foreground italic leading-relaxed">
+                          "{result.reasoning}"
+                        </p>
+                      )}
+
+                      {/* Actions */}
+                      <div className="space-y-2 pt-1">
+                        <Button
+                          type="button"
+                          variant={mmSaved ? "secondary" : "primary"}
+                          className="w-full"
+                          onClick={handleMmSave}
+                          isLoading={mmSaving}
+                          disabled={mmSaved || allItems.length === 0}
+                          data-testid="button-mm-save"
+                        >
+                          {mmSaved ? (
+                            <>
+                              <Check className="w-4 h-4 mr-2" />
+                              {t.assistant.mixmatch.savedToLookbook}
+                            </>
+                          ) : (
+                            <>
+                              <BookMarked className="w-4 h-4 mr-2" />
+                              {t.assistant.mixmatch.saveToLookbook}
+                            </>
+                          )}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="w-full"
+                          onClick={() => {
+                            mixMatchMutation.reset();
+                            setMmSaved(false);
+                          }}
+                          data-testid="button-mm-try-another"
+                        >
+                          <RefreshCw className="w-4 h-4 mr-2" />
+                          {t.assistant.mixmatch.tryAnother}
+                        </Button>
+                      </div>
+                    </motion.div>
+                  );
+                })()
+              )}
             </motion.div>
           )}
 
@@ -1638,7 +2045,9 @@ export default function AssistantPage() {
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base mb-1">{t.assistant.tryon.title}</h2>
+                    <h2 className="font-bold text-base mb-1">
+                      {t.assistant.tryon.title}
+                    </h2>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {t.assistant.tryon.subtitle}
                     </p>
@@ -1654,10 +2063,14 @@ export default function AssistantPage() {
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold">{t.assistant.tryon.resultTitle}</h3>
+                    <h3 className="text-base font-bold">
+                      {t.assistant.tryon.resultTitle}
+                    </h3>
                     {tryonMutation.data.itemCount > 0 && (
                       <span className="text-xs text-primary font-semibold bg-primary/10 px-2.5 py-1 rounded-full">
-                        {t.assistant.tryon.itemsSelected(tryonMutation.data.itemCount)}
+                        {t.assistant.tryon.itemsSelected(
+                          tryonMutation.data.itemCount,
+                        )}
                       </span>
                     )}
                   </div>
@@ -1711,7 +2124,9 @@ export default function AssistantPage() {
                 <>
                   {/* Step 1: Upload photo */}
                   <div>
-                    <p className="text-sm font-bold text-foreground mb-3">{t.assistant.tryon.step1}</p>
+                    <p className="text-sm font-bold text-foreground mb-3">
+                      {t.assistant.tryon.step1}
+                    </p>
                     <input
                       ref={tryonFileInputRef}
                       type="file"
@@ -1723,14 +2138,19 @@ export default function AssistantPage() {
                         if (!file) return;
                         setTryonUserFile(file);
                         const reader = new FileReader();
-                        reader.onload = (ev) => setTryonUserPreview(ev.target?.result as string);
+                        reader.onload = (ev) =>
+                          setTryonUserPreview(ev.target?.result as string);
                         reader.readAsDataURL(file);
                         tryonMutation.reset();
                       }}
                     />
                     {tryonUserPreview ? (
                       <div className="relative rounded-2xl overflow-hidden bg-secondary/20 border border-border/50">
-                        <img src={tryonUserPreview} alt="" className="w-full max-h-48 object-cover" />
+                        <img
+                          src={tryonUserPreview}
+                          alt=""
+                          className="w-full max-h-48 object-cover"
+                        />
                         <button
                           type="button"
                           onClick={() => tryonFileInputRef.current?.click()}
@@ -1750,7 +2170,9 @@ export default function AssistantPage() {
                         <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
                           <Camera className="w-6 h-6 text-primary" />
                         </div>
-                        <span className="text-sm font-semibold text-foreground">{t.assistant.tryon.uploadBtn}</span>
+                        <span className="text-sm font-semibold text-foreground">
+                          {t.assistant.tryon.uploadBtn}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -1759,13 +2181,17 @@ export default function AssistantPage() {
                   {clothes.length === 0 ? (
                     <div className="text-center py-8 bg-secondary/20 rounded-2xl">
                       <Shirt className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">{t.assistant.tryon.noWardrobe}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {t.assistant.tryon.noWardrobe}
+                      </p>
                     </div>
                   ) : (
                     <div>
                       {/* Step 2 header */}
                       <div className="flex items-center justify-between mb-1">
-                        <p className="text-sm font-bold text-foreground">{t.assistant.tryon.step2}</p>
+                        <p className="text-sm font-bold text-foreground">
+                          {t.assistant.tryon.step2}
+                        </p>
                         {tryonSelectedIds.size > 0 && (
                           <button
                             type="button"
@@ -1777,29 +2203,42 @@ export default function AssistantPage() {
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground mb-3">{t.assistant.tryon.selectItem}</p>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        {t.assistant.tryon.selectItem}
+                      </p>
 
                       {/* Selected items strip */}
                       {tryonSelectedIds.size > 0 && (
                         <div className="mb-3">
                           <div className="flex items-center gap-2 mb-2">
                             <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
-                              {t.assistant.tryon.itemsSelected(tryonSelectedIds.size)}
+                              {t.assistant.tryon.itemsSelected(
+                                tryonSelectedIds.size,
+                              )}
                             </span>
                           </div>
-                          <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+                          <div
+                            className="flex gap-2 overflow-x-auto pb-1"
+                            style={{ scrollbarWidth: "none" }}
+                          >
                             {Array.from(tryonSelectedIds).map((id) => {
-                              const item = clothes.find(c => c.id === id);
+                              const item = clothes.find((c) => c.id === id);
                               if (!item) return null;
                               const cat = normalizeCat(item.category);
                               const catLabel = CATEGORY_LABELS[cat];
                               return (
                                 <div key={id} className="relative shrink-0">
                                   <div className="w-14 h-16 rounded-xl overflow-hidden bg-secondary/30">
-                                    <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
+                                    <img
+                                      src={item.image_Url}
+                                      alt=""
+                                      className="w-full h-full object-cover"
+                                    />
                                   </div>
                                   {catLabel && (
-                                    <span className={`absolute bottom-0.5 left-0.5 text-[7px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}>
+                                    <span
+                                      className={`absolute bottom-0.5 left-0.5 text-[7px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}
+                                    >
                                       {catLabel.short}
                                     </span>
                                   )}
@@ -1841,12 +2280,21 @@ export default function AssistantPage() {
                               }}
                               data-testid={`tryon-item-${item.id}`}
                               className={`relative aspect-[3/4] rounded-2xl overflow-hidden bg-secondary/30 transition-all ${
-                                isSelected ? "ring-2 ring-primary ring-offset-2" : "opacity-70 active:opacity-100"
+                                isSelected
+                                  ? "ring-2 ring-primary ring-offset-2"
+                                  : "opacity-70 active:opacity-100"
                               }`}
                             >
-                              <img src={item.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+                              <img
+                                src={item.image_Url}
+                                alt=""
+                                className="w-full h-full object-cover"
+                                loading="lazy"
+                              />
                               {catLabel && (
-                                <span className={`absolute bottom-1 left-1 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}>
+                                <span
+                                  className={`absolute bottom-1 left-1 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}
+                                >
                                   {catLabel.short}
                                 </span>
                               )}
@@ -1867,10 +2315,12 @@ export default function AssistantPage() {
                     <Button
                       type="button"
                       className="w-full"
-                      onClick={() => tryonMutation.mutate({
-                        userPhoto: tryonUserFile,
-                        clothingIds: Array.from(tryonSelectedIds),
-                      })}
+                      onClick={() =>
+                        tryonMutation.mutate({
+                          userPhoto: tryonUserFile,
+                          clothingIds: Array.from(tryonSelectedIds),
+                        })
+                      }
                       isLoading={tryonMutation.isPending}
                       data-testid="button-tryon-generate"
                     >
@@ -1891,13 +2341,14 @@ export default function AssistantPage() {
                   )}
 
                   {tryonMutation.isError && (
-                    <p className="text-sm text-destructive text-center">{t.assistant.tryon.error}</p>
+                    <p className="text-sm text-destructive text-center">
+                      {t.assistant.tryon.error}
+                    </p>
                   )}
                 </>
               )}
             </motion.div>
           )}
-
         </AnimatePresence>
       </div>
     </Layout>
