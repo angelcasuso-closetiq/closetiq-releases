@@ -1,3 +1,5 @@
+import multer from "multer";
+import path from "path";
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage, seedDatabase } from "./storage";
@@ -13,10 +15,6 @@ const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
-
-import multer from "multer";
-import path from "path";
-
 const storage = multer.diskStorage({
   destination: "uploads/",
   filename: (req, file, cb) => {
