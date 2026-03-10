@@ -1,3 +1,5 @@
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import cloudinary from "./cloudinary";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -13,21 +15,15 @@ const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
-const multerStorage = multer.diskStorage({
-  destination: uploadDir,
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const name = Date.now() + ext;
-    cb(null, name);
+const storageCloud = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: "wardrobe",
+    allowed_formats: ["jpg", "png", "jpeg"],
   },
 });
 
-const upload = multer({
-  storage: multerStorage,
-  limits: {
-    fileSize: 5 * 1024 * 1024,
-  },
-});
+const upload = multer({ storage: storageCloud });
 
 export async function registerRoutes(
   httpServer: Server,
@@ -118,7 +114,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const url = `/uploads/${req.file.filename}`;
+     const url = req.file.path;
 
       // Run AI vision analysis in parallel with responding fast — we do it synchronously
       // so the frontend gets detected fields right away
