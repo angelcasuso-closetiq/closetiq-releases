@@ -8,17 +8,17 @@ import { useT } from "@/i18n/LanguageContext";
 
 // ── Color palette ──────────────────────────────────────────────────────────────
 const PALETTE = [
-  { name: "black",  hex: "#1a1a1a" },
-  { name: "white",  hex: "#f4f4f4" },
-  { name: "grey",   hex: "#8a8a8a" },
-  { name: "beige",  hex: "#d9c9a8" },
-  { name: "navy",   hex: "#1b2a4a" },
-  { name: "red",    hex: "#d03030" },
-  { name: "blush",  hex: "#f4a7b9" },
-  { name: "green",  hex: "#3d9b5e" },
-  { name: "camel",  hex: "#c19a6b" },
-  { name: "olive",  hex: "#6b7c4a" },
-  { name: "blue",   hex: "#3b7bc8" },
+  { name: "black", hex: "#1a1a1a" },
+  { name: "white", hex: "#f4f4f4" },
+  { name: "grey", hex: "#8a8a8a" },
+  { name: "beige", hex: "#d9c9a8" },
+  { name: "navy", hex: "#1b2a4a" },
+  { name: "red", hex: "#d03030" },
+  { name: "blush", hex: "#f4a7b9" },
+  { name: "green", hex: "#3d9b5e" },
+  { name: "camel", hex: "#c19a6b" },
+  { name: "olive", hex: "#6b7c4a" },
+  { name: "blue", hex: "#3b7bc8" },
   { name: "yellow", hex: "#f5c842" },
 ];
 
@@ -51,7 +51,10 @@ export default function ProfilePage() {
   const [name, setName] = useState("");
   const [preferredStyle, setPreferredStyle] = useState("");
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
-  const [clothingSize, setClothingSize] = useState("");
+  const [topSize, setTopSize] = useState("");
+  const [bottomSize, setBottomSize] = useState("");
+  const [dressSize, setDressSize] = useState("");
+  const [shoeSize, setShoeSize] = useState("");
   const [showSaved, setShowSaved] = useState(false);
 
   // Populate form once profile loads
@@ -59,15 +62,19 @@ export default function ProfilePage() {
     if (!profile) return;
     if (profile.name) setName(profile.name);
     if (profile.preferredStyle) setPreferredStyle(profile.preferredStyle);
-    if (profile.favoriteColors) setSelectedColors(profile.favoriteColors.split(",").filter(Boolean));
-    if (profile.clothingSize) setClothingSize(profile.clothingSize);
+    if (profile.favoriteColors)
+      setSelectedColors(profile.favoriteColors.split(",").filter(Boolean));
+    if (profile.topSize) setTopSize(profile.topSize);
+    if (profile.bottomSize) setBottomSize(profile.bottomSize);
+    if (profile.dressSize) setDressSize(profile.dressSize);
+    if (profile.shoeSize) setShoeSize(profile.shoeSize);
   }, [profile]);
 
   const toggleColor = (colorName: string) => {
     setSelectedColors((prev) =>
       prev.includes(colorName)
         ? prev.filter((c) => c !== colorName)
-        : [...prev, colorName]
+        : [...prev, colorName],
     );
   };
 
@@ -75,24 +82,52 @@ export default function ProfilePage() {
     await upsertMutation.mutateAsync({
       name: name || null,
       preferredStyle: preferredStyle || null,
-      favoriteColors: selectedColors.length > 0 ? selectedColors.join(",") : null,
-      clothingSize: clothingSize || null,
+      favoriteColors:
+        selectedColors.length > 0 ? selectedColors.join(",") : null,
+      topSize: topSize || null,
+      bottomSize: bottomSize || null,
+      dressSize: dressSize || null,
+      shoeSize: shoeSize || null,
     });
     setShowSaved(true);
     setTimeout(() => setShowSaved(false), 2500);
   };
 
-  const styleOptions: { value: string; emoji: string; label: string; desc: string }[] = [
-    { value: "casual",  emoji: "👟", label: t.profile.styles.casual,  desc: t.profile.styleDescs.casual  },
-    { value: "elegant", emoji: "✨", label: t.profile.styles.elegant, desc: t.profile.styleDescs.elegant },
-    { value: "sporty",  emoji: "🏃", label: t.profile.styles.sporty,  desc: t.profile.styleDescs.sporty  },
-    { value: "minimal", emoji: "◻️", label: t.profile.styles.minimal, desc: t.profile.styleDescs.minimal },
+  const styleOptions: {
+    value: string;
+    emoji: string;
+    label: string;
+    desc: string;
+  }[] = [
+    {
+      value: "casual",
+      emoji: "👟",
+      label: t.profile.styles.casual,
+      desc: t.profile.styleDescs.casual,
+    },
+    {
+      value: "elegant",
+      emoji: "✨",
+      label: t.profile.styles.elegant,
+      desc: t.profile.styleDescs.elegant,
+    },
+    {
+      value: "sporty",
+      emoji: "🏃",
+      label: t.profile.styles.sporty,
+      desc: t.profile.styleDescs.sporty,
+    },
+    {
+      value: "minimal",
+      emoji: "◻️",
+      label: t.profile.styles.minimal,
+      desc: t.profile.styleDescs.minimal,
+    },
   ];
 
   return (
     <Layout title={t.profile.title}>
       <div className="px-6 py-6 pb-36 space-y-7">
-
         {/* Avatar + AI badge */}
         <div className="flex flex-col items-center gap-3 pt-2">
           <InitialsAvatar name={name} />
@@ -131,12 +166,18 @@ export default function ProfilePage() {
                       : "border-border bg-card"
                   }`}
                 >
-                  <span className="text-2xl leading-none mt-0.5">{s.emoji}</span>
+                  <span className="text-2xl leading-none mt-0.5">
+                    {s.emoji}
+                  </span>
                   <div className="min-w-0">
-                    <p className={`text-sm font-semibold leading-tight ${active ? "text-primary" : "text-foreground"}`}>
+                    <p
+                      className={`text-sm font-semibold leading-tight ${active ? "text-primary" : "text-foreground"}`}
+                    >
                       {s.label}
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{s.desc}</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                      {s.desc}
+                    </p>
                   </div>
                   {active && (
                     <div className="ml-auto shrink-0 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
@@ -170,7 +211,9 @@ export default function ProfilePage() {
                   data-testid={`color-${color.name}`}
                   title={color.name}
                   className={`relative w-10 h-10 rounded-full border-[3px] transition-all duration-200 ${
-                    active ? "border-primary scale-110 shadow-md" : "border-border"
+                    active
+                      ? "border-primary scale-110 shadow-md"
+                      : "border-border"
                   }`}
                   style={{ backgroundColor: color.hex }}
                 >
@@ -178,7 +221,13 @@ export default function ProfilePage() {
                     <span className="absolute inset-0 flex items-center justify-center">
                       <Check
                         className="w-4 h-4 drop-shadow-md"
-                        style={{ color: ["white", "beige", "yellow", "blush"].includes(color.name) ? "#333" : "#fff" }}
+                        style={{
+                          color: ["white", "beige", "yellow", "blush"].includes(
+                            color.name,
+                          )
+                            ? "#333"
+                            : "#fff",
+                        }}
                       />
                     </span>
                   )}
@@ -193,29 +242,68 @@ export default function ProfilePage() {
           )}
         </div>
 
-        {/* Clothing Size */}
-        <div className="space-y-3">
-          <Label>{t.profile.size}</Label>
+        {/* Clothing Sizes */}
+        <div className="space-y-4">
+          <Label>Top Size</Label>
           <div className="flex flex-wrap gap-2">
-            {SIZES.map((s) => {
-              const active = clothingSize === s;
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setClothingSize(active ? "" : s)}
-                  data-testid={`size-${s}`}
-                  className={`w-14 h-11 rounded-xl border-2 text-sm font-semibold transition-all duration-200 ${
-                    active
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border bg-card text-foreground"
-                  }`}
-                >
-                  {s}
-                </button>
-              );
-            })}
+            {SIZES.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setTopSize(topSize === s ? "" : s)}
+                className={`w-14 h-11 rounded-xl border-2 text-sm font-semibold ${
+                  topSize === s
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
           </div>
+
+          <Label>Bottom Size</Label>
+          <div className="flex flex-wrap gap-2">
+            {SIZES.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setBottomSize(bottomSize === s ? "" : s)}
+                className={`w-14 h-11 rounded-xl border-2 text-sm font-semibold ${
+                  bottomSize === s
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <Label>Dress Size</Label>
+          <div className="flex flex-wrap gap-2">
+            {SIZES.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setDressSize(dressSize === s ? "" : s)}
+                className={`w-14 h-11 rounded-xl border-2 text-sm font-semibold ${
+                  dressSize === s
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <Label>Shoe Size</Label>
+          <Input
+            value={shoeSize}
+            onChange={(e) => setShoeSize(e.target.value)}
+            placeholder="36, 37, 38..."
+          />
         </div>
 
         {/* Save */}

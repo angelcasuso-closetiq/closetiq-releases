@@ -7,8 +7,11 @@ export const userProfile = pgTable("user_profile", {
   id: serial("id").primaryKey(),
   name: text("name"),
   preferredStyle: text("preferred_style"), // casual | elegant | sporty | minimal
-  favoriteColors: text("favorite_colors"),  // comma-separated, e.g. "black,white,navy"
-  clothingSize: text("clothing_size"),      // XS | S | M | L | XL | XXL
+  favoriteColors: text("favorite_colors"), // comma-separated, e.g. "black,white,navy"
+  topSize: text("top_size"), // blusas, polos, chaquetas
+  bottomSize: text("bottom_size"), // pantalones, faldas
+  dressSize: text("dress_size"), // vestidos
+  shoeSize: text("shoe_size"), // zapatos,      // XS | S | M | L | XL | XXL
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
@@ -41,16 +44,29 @@ export const outfitClothes = pgTable("outfit_clothes", {
 export const calendarEntries = pgTable("calendar_entries", {
   id: serial("id").primaryKey(),
   date: text("date").notNull().unique(), // YYYY-MM-DD
-  outfitId: integer("outfit_id"),        // nullable FK to outfits
+  outfitId: integer("outfit_id"), // nullable FK to outfits
   notes: text("notes"),
 });
 
 // Zod schemas
-export const insertClothingSchema = createInsertSchema(clothes).omit({ id: true, createdAt: true });
-export const insertOutfitSchema = createInsertSchema(outfits).omit({ id: true, createdAt: true });
-export const insertOutfitClothingSchema = createInsertSchema(outfitClothes).omit({ id: true });
-export const insertCalendarEntrySchema = createInsertSchema(calendarEntries).omit({ id: true });
-export const upsertProfileSchema = createInsertSchema(userProfile).omit({ id: true, updatedAt: true });
+export const insertClothingSchema = createInsertSchema(clothes).omit({
+  id: true,
+  createdAt: true,
+});
+export const insertOutfitSchema = createInsertSchema(outfits).omit({
+  id: true,
+  createdAt: true,
+});
+export const insertOutfitClothingSchema = createInsertSchema(
+  outfitClothes,
+).omit({ id: true });
+export const insertCalendarEntrySchema = createInsertSchema(
+  calendarEntries,
+).omit({ id: true });
+export const upsertProfileSchema = createInsertSchema(userProfile).omit({
+  id: true,
+  updatedAt: true,
+});
 
 export type Clothing = typeof clothes.$inferSelect;
 export type InsertClothing = z.infer<typeof insertClothingSchema>;
