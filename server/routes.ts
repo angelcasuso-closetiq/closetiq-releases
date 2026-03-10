@@ -22,7 +22,12 @@ const multerStorage = multer.diskStorage({
   },
 });
 
-const upload = multer({ storage: multerStorage });
+const upload = multer({
+  storage: multerStorage,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -126,7 +131,7 @@ export async function registerRoutes(
         const mimeType = req.file.mimetype || "image/jpeg";
 
         const visionResponse = await openai.chat.completions.create({
-          model: "gpt-4o-mini",
+          model: "gpt-4o",
           max_tokens: 200,
           messages: [
             {
@@ -136,7 +141,7 @@ export async function registerRoutes(
                   type: "image_url",
                   image_url: {
                     url: `data:${mimeType};base64,${base64Image}`,
-                    detail: "low",
+                    detail: "high",
                   },
                 },
                 {
@@ -158,7 +163,9 @@ export async function registerRoutes(
                  {
                   "clothingType": "specific garment name",
                   "category": "tops | bottoms | dresses | outerwear | shoes | accessories",
+                  "material": "cotton | denim | leather | wool | polyester | linen | silk | unknown",
                   "color": "dominant color",
+                  "brand": "brand name if visible otherwise unknown",
                   "style": "casual | formal | sport | evening | work",
                   "season": "all | spring | summer | fall | winter",
                    "pattern": "solid | stripes | plaid | floral | denim | graphic | animal"
@@ -186,11 +193,15 @@ export async function registerRoutes(
           detectedStyle: detected.style,
           detectedSeason: detected.season,
           detectedPattern: detected.pattern,
+          detectedMaterial: detected.material || "unknown",
+          detectedBrand: detected.brand || "unknown",
         });
       } catch (err) {
         console.error("AI vision analysis failed (non-fatal):", err);
         // Still return the URL even if analysis fails
-        return res.json({ url });
+        return res.json({
+          url,
+        });
       }
     },
   );
@@ -230,7 +241,7 @@ export async function registerRoutes(
         emoji = "🌨️";
       } else {
         condition = "Stormy";
-        emoji = "⛈️";
+        emoji = " ��️";
       }
       return { tempC, condition, emoji };
     } catch {
@@ -384,7 +395,7 @@ export async function registerRoutes(
       // can visually match colors, patterns, and styles across pieces
       type VisionPart =
         | { type: "text"; text: string }
-        | { type: "image_url"; image_url: { url: string; detail: "low" } };
+        | { type: "image_url"; image_url: { url: string; detail: "high" } };
 
       const contentParts: VisionPart[] = [
         {
@@ -415,7 +426,7 @@ export async function registerRoutes(
         if (imageUrl) {
           contentParts.push({
             type: "image_url",
-            image_url: { url: imageUrl, detail: "low" },
+            image_url: { url: imageUrl, detail: "high" },
           });
         }
         contentParts.push({ type: "text", text: `${meta}\n` });
@@ -515,7 +526,7 @@ Respond ONLY with valid JSON (no markdown, no explanation):
 }`;
 
       const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         max_tokens: 800,
         messages: [
           { role: "system", content: systemPrompt },
@@ -616,7 +627,7 @@ Respond ONLY with valid JSON (no markdown, no explanation):
           : "Wardrobe is empty.";
 
       const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -761,7 +772,7 @@ Respond ONLY with a JSON object (no markdown):
 }`;
 
       const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         max_tokens: 400,
         messages: [{ role: "user", content: prompt }],
       });
@@ -839,7 +850,7 @@ Respond ONLY with a JSON object (no markdown):
 
         // Step 1: Vision — detect the clothing item
         const visionResponse = await openai.chat.completions.create({
-          model: "gpt-4o-mini",
+          model: "gpt-4o",
           max_tokens: 200,
           messages: [
             {
@@ -849,7 +860,7 @@ Respond ONLY with a JSON object (no markdown):
                   type: "image_url",
                   image_url: {
                     url: `data:${mimeType};base64,${base64Image}`,
-                    detail: "low",
+                    detail: "high",
                   },
                 },
                 {
@@ -896,7 +907,7 @@ Respond ONLY with a JSON object (no markdown):
           .join("\n");
 
         const styleResponse = await openai.chat.completions.create({
-          model: "gpt-4o-mini",
+          model: "gpt-4o",
           messages: [
             {
               role: "system",
@@ -955,7 +966,7 @@ Respond ONLY with a JSON object (no markdown):
       const mimeType = req.file.mimetype || "image/jpeg";
 
       const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         max_tokens: 600,
         messages: [
           {
@@ -965,7 +976,7 @@ Respond ONLY with a JSON object (no markdown):
                 type: "image_url",
                 image_url: {
                   url: `data:${mimeType};base64,${base64Image}`,
-                  detail: "low",
+                  detail: "high",
                 },
               },
               {
@@ -1098,12 +1109,12 @@ Keep suggestions concise, specific and actionable (e.g. "Swap white sneakers for
             type: "image_url",
             image_url: {
               url: `data:${userPhotoMime};base64,${userPhotoBase64}`,
-              detail: "low",
+              detail: "high",
             },
           },
           ...clothingImages.map(({ base64, mime }) => ({
             type: "image_url",
-            image_url: { url: `data:${mime};base64,${base64}`, detail: "low" },
+            image_url: { url: `data:${mime};base64,${base64}`, detail: "high" },
           })),
           {
             type: "text",
@@ -1119,7 +1130,7 @@ Respond ONLY with valid JSON (no markdown):
         ];
 
         const analysisResponse = await openai.chat.completions.create({
-          model: "gpt-4o-mini",
+          model: "gpt-4o",
           max_tokens: 400,
           messages: [{ role: "user", content: imageContent }],
         });
