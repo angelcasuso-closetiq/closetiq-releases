@@ -123,6 +123,12 @@ export default function ProfilePage() {
       label: t.profile.styles.minimal,
       desc: t.profile.styleDescs.minimal,
     },
+    {
+      value: "casual_sophisticated",
+      emoji: "🧥",
+      label: "Casual Sophisticated",
+      desc: "Relaxed yet refined pieces",
+    },
   ];
 
   return (

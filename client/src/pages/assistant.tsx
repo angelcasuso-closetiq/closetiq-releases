@@ -106,6 +106,10 @@ function normalizeCat(cat: string): string {
       "hoodie",
       "jumper",
       "pullover",
+      "long sleeve",
+"long sleeve shirt",
+"blusa",
+"polo manga larga"
     ].some((k) => c.includes(k))
   )
     return "tops";
