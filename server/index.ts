@@ -4,7 +4,7 @@ import { serveStatic } from "./static";
 import { createServer } from "http";
 
 const app = express();
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(process.cwd() + "/uploads"));
 const httpServer = createServer(app);
 
 declare module "http" {
