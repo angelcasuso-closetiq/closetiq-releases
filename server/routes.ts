@@ -39,12 +39,9 @@ export async function registerRoutes(
   // --- Clothes ---
   app.get(api.clothes.list.path, async (_req, res) => {
     const clothes = await storage.getClothes();
-    const baseUrl = "https://style-assistant.replit.app";
     const clothesWithImages = clothes.map((item) => ({
       ...item,
-      imageUrl: item.imageUrl?.startsWith("http")
-        ? item.imageUrl
-        : baseUrl + item.imageUrl,
+      imageUrl: item.imageUrl,
     }));
     res.json(clothesWithImages);
   });
