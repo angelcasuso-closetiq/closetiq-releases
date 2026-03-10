@@ -176,7 +176,7 @@ function OutfitSlot({
       className={`relative rounded-2xl overflow-hidden bg-secondary/30 ${className}`}
     >
       <img
-        src={item.image_Url}
+        src={item.imageUrl}
         alt={`${item.color ?? ""} ${item.category}`}
         className="w-full h-full object-cover"
         loading="lazy"
@@ -1768,7 +1768,7 @@ export default function AssistantPage() {
                             }`}
                           >
                             <img
-                              src={item.image_Url}
+                              src={item.imageUrl}
                               alt=""
                               className="w-full h-full object-cover"
                               loading="lazy"
@@ -1957,7 +1957,7 @@ export default function AssistantPage() {
                               >
                                 <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
                                   <img
-                                    src={item.image_Url}
+                                    src={item.imageUrl}
                                     alt=""
                                     className="w-full h-full object-cover"
                                   />
@@ -2230,7 +2230,7 @@ export default function AssistantPage() {
                                 <div key={id} className="relative shrink-0">
                                   <div className="w-14 h-16 rounded-xl overflow-hidden bg-secondary/30">
                                     <img
-                                      src={item.image_Url}
+                                      src={item.imageUrl}
                                       alt=""
                                       className="w-full h-full object-cover"
                                     />
@@ -2286,7 +2286,7 @@ export default function AssistantPage() {
                               }`}
                             >
                               <img
-                                src={item.image_Url}
+                                src={item.imageUrl}
                                 alt=""
                                 className="w-full h-full object-cover"
                                 loading="lazy"
