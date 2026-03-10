@@ -158,11 +158,13 @@ function OutfitSlot({
   className = "",
   badgeOverride,
   isYours,
+  onZoom,
 }: {
   item: Clothing | null;
   className?: string;
   badgeOverride?: string;
   isYours?: boolean;
+  onZoom?: (url: string) => void;
 }) {
   if (!item) return null;
   const cat = normalizeCat(item.category);
@@ -180,8 +182,7 @@ function OutfitSlot({
         alt={`${item.color ?? ""} ${item.category}`}
         className="w-full h-full object-cover cursor-pointer"
         loading="lazy"
-        data-testid={`outfit-item-${item.id}`}
-        onClick={() => setSelectedImage(item.imageUrl)}
+        onClick={() => onZoom?.(item.imageUrl)}
       />
       {isYours && (
         <div className="absolute inset-0 ring-2 ring-primary ring-inset rounded-2xl pointer-events-none" />
@@ -315,11 +316,7 @@ function OutfitCard({
                 <OutfitSlot
                   item={primaryTop}
                   className="w-full h-full"
-                  badgeOverride={
-                    isDress
-                      ? CATEGORY_LABELS.dresses.short
-                      : CATEGORY_LABELS.tops.short
-                  }
+                  onZoom={setZoomImage}
                 />
               ) : (
                 <div className="w-full h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
@@ -332,7 +329,11 @@ function OutfitCard({
             {!isDress ? (
               <div className="flex gap-2 h-36">
                 {bottomItem ? (
-                  <OutfitSlot item={bottomItem} className="flex-1 h-full" />
+                  <OutfitSlot
+                    item={primaryTop}
+                    className="w-full h-full"
+                    onZoom={setZoomImage}
+                  />
                 ) : (
                   <div className="flex-1 h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
                     <span className="text-[10px] text-muted-foreground/40 font-semibold">
@@ -341,7 +342,11 @@ function OutfitCard({
                   </div>
                 )}
                 {shoesItem ? (
-                  <OutfitSlot item={shoesItem} className="w-[44%] h-full" />
+                  <OutfitSlot
+                    item={primaryTop}
+                    className="w-full h-full"
+                    onZoom={setZoomImage}
+                  />
                 ) : (
                   <div className="w-[44%] h-full rounded-2xl bg-secondary/20 flex items-center justify-center">
                     <span className="text-[10px] text-muted-foreground/40 font-semibold">
@@ -606,7 +611,7 @@ export default function AssistantPage() {
   );
   const [photoSavingIndex, setPhotoSavingIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [zoomImage, setZoomImage] = useState<string | null>(null);
   {
     selectedImage && (
       <div
@@ -1940,18 +1945,18 @@ export default function AssistantPage() {
                         {!isDress && bottomItem && (
                           <div className="h-32">
                             <OutfitSlot
-                              item={bottomItem}
+                              item={primaryTop}
                               className="w-full h-full"
-                              isYours={bottomItem.id === result.anchorId}
+                              onZoom={setZoomImage}
                             />
                           </div>
                         )}
                         {outerItem && (
                           <div className="h-28">
                             <OutfitSlot
-                              item={outerItem}
+                              item={primaryTop}
                               className="w-full h-full"
-                              isYours={outerItem.id === result.anchorId}
+                              onZoom={setZoomImage}
                             />
                           </div>
                         )}
@@ -2366,6 +2371,14 @@ export default function AssistantPage() {
           )}
         </AnimatePresence>
       </div>
+      {zoomImage && (
+        <div
+          className="fixed inset-0 bg-black/90 flex items-center justify-center z-50"
+          onClick={() => setZoomImage(null)}
+        >
+          <img src={zoomImage} className="max-h-[90%] max-w-[90%] rounded-xl" />
+        </div>
+      )}
     </Layout>
   );
 }
