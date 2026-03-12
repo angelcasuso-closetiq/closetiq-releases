@@ -1420,7 +1420,12 @@ Respond ONLY with valid JSON (no markdown):
   app.put(api.profile.upsert.path, async (req, res) => {
     try {
       const input = api.profile.upsert.input.parse(req.body);
-      const profile = await storage.upsertProfile(input);
+
+      const profile = await storage.upsertProfile({
+        id: 1, // siempre usamos el mismo perfil
+        ...input,
+      });
+
       res.json(profile);
     } catch (err) {
       if (err instanceof z.ZodError) {
