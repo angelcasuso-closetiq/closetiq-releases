@@ -1399,8 +1399,22 @@ Respond ONLY with valid JSON (no markdown):
 
   // --- User Profile ---
   app.get(api.profile.get.path, async (_req, res) => {
-    const profile = await storage.getProfile();
-    res.json(profile ?? null);
+    let profile = await storage.getProfile();
+
+    // If profile doesn't exist, create an empty one
+    if (!profile) {
+      profile = await storage.upsertProfile({
+        name: null,
+        preferredStyle: null,
+        favoriteColors: null,
+        topSize: null,
+        bottomSize: null,
+        dressSize: null,
+        shoeSize: null,
+      });
+    }
+
+    res.json(profile);
   });
 
   app.put(api.profile.upsert.path, async (req, res) => {
