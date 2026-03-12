@@ -211,7 +211,6 @@ export class DatabaseStorage implements IStorage {
     const [created] = await db
       .insert(userProfile)
       .values({
-        id: 1,
         ...data,
       })
       .returning();
