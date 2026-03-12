@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { type Clothing } from "@shared/schema";
 import { useState } from "react";
+
 interface ClothingCardProps {
   item: Clothing;
   onDelete?: (id: number) => void;
@@ -17,6 +18,7 @@ export function ClothingCard({
   onClick,
 }: ClothingCardProps) {
   const [expanded, setExpanded] = useState(false);
+
   return (
     <>
       {expanded && (
@@ -30,6 +32,7 @@ export function ClothingCard({
           />
         </div>
       )}
+
       <div
         onClick={onClick}
         className={`
