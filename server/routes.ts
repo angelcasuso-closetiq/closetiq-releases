@@ -146,7 +146,19 @@ export async function registerRoutes(
                   Identify the garment as accurately as possible.
 
                   Rules:
-                  - category must be one of: tops, bottoms, dresses, outerwear, shoes, accessories
+                  - category must be one of:
+                                            tops,
+                                            blouses,
+                                            long_sleeve_tops,
+                                            bottoms,
+                                            shorts,
+                                            skirts,
+                                            sportswear,
+                                            lingerie,
+                                            dresses,
+                                            outerwear,
+                                            shoes,
+                                            accessories
                   - color should be the dominant visible color
                   - style should be one of: casual, formal, sport, evening, work
                   - season should be the most suitable season for wearing the item
@@ -457,10 +469,12 @@ Respond ONLY JSON:
       // Normalize category names for the AI context (handles legacy seed data)
       function normalizeCategory(cat: string): string {
         const c = (cat || "").toLowerCase().trim();
+        if (["blouse", "blusa"].some((k) => c.includes(k))) return "blouses";
+        if (["long sleeve", "manga larga", "3/4"].some((k) => c.includes(k)))
+          return "long_sleeve_tops";
+        if (["skirt", "falda"].some((k) => c.includes(k))) return "skirts";
         if (
           [
-            "shirt",
-            "blouse",
             "tee",
             "t-shirt",
             "top",
@@ -471,16 +485,20 @@ Respond ONLY JSON:
           ].some((k) => c.includes(k))
         )
           return "tops";
+        if (["short", "shorts", "pantalon corto"].some((k) => c.includes(k)))
+          return "shorts";
+        if (["sport", "gym", "training", "athletic"].some((k) => c.includes(k)))
+          return "sportswear";
         if (
-          [
-            "pant",
-            "jean",
-            "trouser",
-            "skirt",
-            "short",
-            "legging",
-            "bottom",
-          ].some((k) => c.includes(k))
+          ["lingerie", "bra", "panty", "underwear", "lenceria"].some((k) =>
+            c.includes(k),
+          )
+        )
+          return "lingerie";
+        if (
+          ["pant", "jean", "trouser", "legging", "bottom"].some((k) =>
+            c.includes(k),
+          )
         )
           return "bottoms";
         if (["dress", "gown", "frock"].some((k) => c.includes(k)))
