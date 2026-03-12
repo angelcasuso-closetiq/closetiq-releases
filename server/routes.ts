@@ -206,9 +206,12 @@ export async function registerRoutes(
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=celsius&timezone=auto`;
       const weatherRes = await fetch(url);
       if (!weatherRes.ok) return null;
-      const data = (await weatherRes.json()) as any;
-      const tempC: number = Math.round(data.current?.temperature_2m ?? 20);
-      const code: number = data.current?.weather_code ?? 0;
+
+      const data = await weatherRes.json();
+
+      const tempC = Math.round(data.current?.temperature_2m ?? 20);
+      const code = data.current?.weather_code ?? 0;
+
       // WMO code → friendly label + emoji
       let condition = "Clear";
       let emoji = "☀️";
@@ -257,56 +260,121 @@ export async function registerRoutes(
   });
 
   // --- AI: Suggest Outfits ---
-  app.post(api.ai.suggestOutfit.path, async (req, res) => {
-    try {
-      const { occasion = "any", lat, lon } = req.body;
-      const [clothes, calendarEntries, profile] = await Promise.all([
-        storage.getClothes(),
-        storage.getCalendarEntries(),
-        storage.getProfile(),
-      ]);
+  app.post(
+    "/api/ai/detect-outfit",
+    upload.single("image"),
+    async (req, res) => {
+      if (!req.file) {
+        return res.status(400).json({ message: "No image uploaded" });
+      }
 
-      if (clothes.length === 0) {
-        return res.json({
-          outfits: [
+      try {
+        const imageUrl = req.file.path;
+
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          max_tokens: 400,
+          messages: [
             {
-              clothingIds: [],
-              name: "Empty Wardrobe",
-              reasoning: "Your wardrobe is empty. Add some clothes first!",
-              colorHarmony: [],
+              role: "user",
+              content: [
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: imageUrl,
+                    detail: "high",
+                  },
+                },
+                {
+                  type: "text",
+                  text: `
+Analyze this photo.
+
+Detect ALL clothing items visible on the person.
+
+Respond ONLY JSON:
+
+{
+ "items":[
+   {
+    "category":"tops | bottoms | dresses | outerwear | shoes | accessories",
+    "type":"specific garment name",
+    "color":"dominant color",
+    "material":"cotton | denim | leather | wool | polyester | silk | linen | unknown"
+   }
+ ]
+}
+`,
+                },
+              ],
             },
           ],
         });
+
+        const raw = response.choices[0]?.message?.content || "{}";
+
+        const json = raw
+          .replace(/^```[a-z]*\n?/i, "")
+          .replace(/\n?```$/i, "")
+          .trim();
+
+        const detected = JSON.parse(json);
+
+        const savedItems = [];
+
+        for (const item of detected.items || []) {
+          const clothing = await storage.createClothing({
+            category: item.category,
+            color: item.color || null,
+            material: item.material || null,
+            imageUrl: imageUrl,
+          });
+
+          savedItems.push(clothing);
+        }
+
+        res.json({
+          imageUrl,
+          items: savedItems,
+        });
+      } catch (err) {
+        console.error("AI outfit detection error:", err);
+
+        res.status(500).json({
+          message: "Failed to analyze outfit",
+        });
+      }
+    },
+  );
+
+  // --- AI: Today Outfit ---
+
+  app.get("/api/ai/today-outfit", async (req, res) => {
+    try {
+      const { lat, lon } = req.query;
+
+      const clothes = await storage.getClothes();
+
+      if (clothes.length === 0) {
+        return res.json({
+          message: "Your wardrobe is empty. Add clothes first.",
+        });
       }
 
-      // --- AI: Today Outfit ---
+      let weatherInfo = "";
 
-      app.get("/api/ai/today-outfit", async (req, res) => {
-        try {
-          const { lat, lon } = req.query;
+      if (lat && lon) {
+        const weather = await fetchWeather(Number(lat), Number(lon));
+        if (weather) {
+          weatherInfo = `Weather today: ${weather.condition}, ${weather.tempC}°C`;
+        }
+      }
 
-          const clothes = await storage.getClothes();
+      const wardrobe = clothes
+        .map((c) => `ID:${c.id} | ${c.category} | ${c.color}`)
+        .join("\n");
 
-          if (clothes.length === 0) {
-            return res.json({
-              message: "Your wardrobe is empty. Add clothes first.",
-            });
-          }
-
-          let weatherInfo = "";
-
-          if (lat && lon) {
-            const weather = await fetchWeather(Number(lat), Number(lon));
-            if (weather) {
-              weatherInfo = `Weather today: ${weather.condition}, ${weather.tempC}°C`;
-            }
-          }
-
-          const wardrobe = clothes
-            .map((c) => `ID:${c.id} | ${c.category} | ${c.color}`)
-            .join("\n");
-
-          const prompt = `
+      const prompt = `
 You are a professional fashion stylist.
 
 Based on the user's wardrobe and the weather, suggest ONE outfit for today.
@@ -331,26 +399,28 @@ Respond ONLY JSON:
 }
 `;
 
-          const response = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-              { role: "system", content: "You are a fashion stylist." },
-              { role: "user", content: prompt },
-            ],
-            response_format: { type: "json_object" },
-          });
-
-          const raw = response.choices[0]?.message?.content || "{}";
-          const outfit = JSON.parse(raw);
-
-          res.json(outfit);
-        } catch (err) {
-          console.error("Today outfit error:", err);
-          res
-            .status(500)
-            .json({ message: "Failed to generate today's outfit" });
-        }
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: "You are a fashion stylist." },
+          { role: "user", content: prompt },
+        ],
+        response_format: { type: "json_object" },
       });
+
+      const raw = response.choices[0]?.message?.content || "{}";
+      const outfit = JSON.parse(raw);
+
+      res.json(outfit);
+    } catch (err) {
+      console.error("Today outfit error:", err);
+      res.status(500).json({ message: "Failed to generate today's outfit" });
+    }
+  });
+
+  // --- AI: Suggest Outfits ---
+  app.get("/api/ai/suggest-outfits", async (req, res) => {
+    try {
       // Fetch weather if coordinates provided
       const weather =
         lat && lon ? await fetchWeather(Number(lat), Number(lon)) : null;
