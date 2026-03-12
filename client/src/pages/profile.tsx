@@ -80,15 +80,15 @@ export default function ProfilePage() {
 
   const handleSave = async () => {
     await upsertMutation.mutateAsync({
-      name: name || null,
-      preferredStyle: preferredStyle || null,
-      favoriteColors:
-        selectedColors.length > 0 ? selectedColors.join(",") : null,
-      topSize: topSize || null,
-      bottomSize: bottomSize || null,
-      dressSize: dressSize || null,
-      shoeSize: shoeSize || null,
+      name: name ?? "",
+      preferredStyle: preferredStyle ?? "",
+      favoriteColors: selectedColors.join(","),
+      topSize: topSize ?? "",
+      bottomSize: bottomSize ?? "",
+      dressSize: dressSize ?? "",
+      shoeSize: shoeSize ?? "",
     });
+
     setShowSaved(true);
     setTimeout(() => setShowSaved(false), 2500);
   };
