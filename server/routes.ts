@@ -1435,7 +1435,24 @@ Respond ONLY with valid JSON (no markdown):
       res.status(500).json({ message: "Failed to save profile" });
     }
   });
+app.get("/api/user/profile", async (_req, res) => {
+        try {
+          const profile = await storage.getProfile();
+          res.json(profile || {});
+        } catch (err) {
+          res.status(500).json({ message: "Error al cargar perfil" });
+        }
+      });
 
+      app.patch("/api/user/profile", async (req, res) => {
+        try {
+          const updatedProfile = await storage.updateProfile(req.body);
+          res.json(updatedProfile);
+        } catch (err) {
+          res.status(500).json({ message: "No se pudo guardar el perfil" });
+        }
+      });
+  
   // Seed database on startup
   seedDatabase().catch(console.error);
 
