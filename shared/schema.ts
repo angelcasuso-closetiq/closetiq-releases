@@ -63,10 +63,12 @@ export const insertOutfitClothingSchema = createInsertSchema(
 export const insertCalendarEntrySchema = createInsertSchema(
   calendarEntries,
 ).omit({ id: true });
-export const upsertProfileSchema = createInsertSchema(userProfile).omit({
-  id: true,
-  updatedAt: true,
-});
+export const upsertProfileSchema = createInsertSchema(userProfile)
+  .omit({
+    id: true,
+    updatedAt: true,
+  })
+  .partial();
 
 export type Clothing = typeof clothes.$inferSelect;
 export type InsertClothing = z.infer<typeof insertClothingSchema>;

@@ -17,7 +17,7 @@ export function useUpsertProfile() {
   return useMutation({
     mutationFn: async (data: Partial<UserProfile>) => {
       const res = await fetch("/api/profile", {
-        method: "PUT",
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify(data),
