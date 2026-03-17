@@ -186,16 +186,15 @@ export class DatabaseStorage implements IStorage {
     await db.delete(calendarEntries).where(eq(calendarEntries.date, date));
   }
 
-  async getProfile(): Promise<UserProfile | undefined> {
-    const [profile] = await db.select().from(userProfile).limit(1);
+async getProfile(): Promise<UserProfile | undefined> {
+  const [profile] = await db.select().from(userProfile).limit(1);
     return profile;
   }
+
   async upsertProfile(data: UpsertProfile): Promise<UserProfile> {
-    // 1. Buscamos si existe CUALQUIER perfil
     const [existing] = await db.select().from(userProfile).limit(1);
 
     if (existing) {
-      // 2. Si existe, actualizamos ese registro específico usando su ID real
       const [updated] = await db
         .update(userProfile)
         .set({
@@ -204,72 +203,15 @@ export class DatabaseStorage implements IStorage {
         })
         .where(eq(userProfile.id, existing.id))
         .returning();
-
       return updated;
     }
 
-    // 3. Si no existe nada, lo creamos
     const [created] = await db
       .insert(userProfile)
-      .values({
-        ...data,
-      })
+      .values({ ...data })
       .returning();
-
     return created;
   }
-} //
+} // <--- ESTA LLAVE CIERRA LA CLASE DatabaseStorage
+
 export const storage = new DatabaseStorage();
-
-// Seed data function
-export async function seedDatabase() {
-  const existingClothes = await storage.getClothes();
-  if (existingClothes.length === 0) {
-    const c1 = await storage.createClothing({
-      imageUrl:
-        "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=600",
-      category: "shirt",
-      color: "white",
-      brand: "Zara",
-      season: "all",
-      style: "casual",
-    });
-
-    const c2 = await storage.createClothing({
-      imageUrl:
-        "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&q=80&w=600",
-      category: "pants",
-      color: "blue",
-      brand: "Levi's",
-      season: "all",
-      style: "casual",
-    });
-
-    const c3 = await storage.createClothing({
-      imageUrl:
-        "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=600",
-      category: "shoes",
-      color: "white",
-      brand: "Nike",
-      season: "all",
-      style: "sport",
-    });
-
-    const c4 = await storage.createClothing({
-      imageUrl:
-        "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&q=80&w=600",
-      category: "jacket",
-      color: "black",
-      brand: "AllSaints",
-      season: "winter",
-      style: "casual",
-    });
-
-    await storage.createOutfit(
-      {
-        name: "Classic Casual",
-      },
-      [c1.id, c2.id, c3.id],
-    );
-  }
-}
