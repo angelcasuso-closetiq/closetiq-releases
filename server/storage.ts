@@ -43,7 +43,7 @@ export interface IStorage {
   // Profile
   getProfile(): Promise<UserProfile | undefined>;
   upsertProfile(data: UpsertProfile): Promise<UserProfile>;
-}
+} // <--- ESTA LLAVE ES VITAL. Cierra la interfaz IStorage.
 
 export class DatabaseStorage implements IStorage {
   async getClothes(): Promise<Clothing[]> {
@@ -190,7 +190,6 @@ export class DatabaseStorage implements IStorage {
     const [profile] = await db.select().from(userProfile).limit(1);
     return profile;
   }
-
   async upsertProfile(data: UpsertProfile): Promise<UserProfile> {
     // 1. Buscamos si existe CUALQUIER perfil
     const [existing] = await db.select().from(userProfile).limit(1);

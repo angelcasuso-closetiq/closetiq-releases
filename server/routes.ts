@@ -148,22 +148,28 @@ export async function registerRoutes(
   });
 
   // --- Profile ---
-  app.get("/api/user/profile", async (_req, res) => {
-    try {
-      const profile = await storage.getProfile();
-      res.json(profile || {});
-    } catch (err) {
-      res.json({}); // Si hay error, enviamos un objeto vacío para que la web no explote
+ app.get("/api/user/profile", async (_req, res) => {
+  try {
+    const profile = await storage.getProfile();
+    // Si el perfil no existe, devolvemos un objeto vacío pero con formato correcto
+    if (!profile) {
+      return res.json({});
     }
-  });
+    return res.json(profile);
+  } catch (err) {
+    console.error("Error al obtener perfil:", err);
+    res.status(500).json({ message: "Error al cargar los datos" });
+  }
+});
 
-  app.post("/api/user/profile", async (req, res) => {
+  app.patch("/api/user/profile", async (req, res) => {
     try {
       const updated = await storage.upsertProfile(req.body);
-      res.json(updated);
+      // IMPORTANTE: Esto asegura que el servidor responda con datos, no con texto
+      return res.status(200).json(updated);
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ error: "No se pudo guardar" });
+      console.error("Error:", err);
+      return res.status(500).json({ message: "Error al guardar" });
     }
   });
 
