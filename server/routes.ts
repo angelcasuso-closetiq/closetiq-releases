@@ -290,9 +290,9 @@ export async function registerRoutes(
       const cutoff = new Date(today);
       cutoff.setDate(cutoff.getDate() - 30);
       const cutoffStr = cutoff.toISOString().slice(0, 10);
-
-      const recentEntries = calendarEntries.filter(e => e.date >= cutoffStr && e.outfitId);
-
+      const recentEntries = calendarEntries.filter(
+        (e) => e.date >= cutoffStr && e.outfitId,
+      );
       // ... (Aquí mantienes tu función normalizeCategory que ya tienes)
       function normalizeCategory(cat: string): string {
         const c = (cat || "").toLowerCase().trim();
@@ -342,7 +342,7 @@ export async function registerRoutes(
       console.error("Suggest outfits error:", err);
       res.status(500).json({ message: "Error generating suggestions" });
     }
-  });
+  }); //
 
   // --- AI: Mix & Match (COMPLETO) ---
   app.post("/api/ai/mix-match", async (req, res) => {
@@ -393,6 +393,5 @@ export async function registerRoutes(
     const updated = await storage.upsertProfile(req.body);
     res.json(updated);
   });
-
   return httpServer;
 }
