@@ -186,8 +186,9 @@ export class DatabaseStorage implements IStorage {
     await db.delete(calendarEntries).where(eq(calendarEntries.date, date));
   }
 
-async getProfile(): Promise<UserProfile | undefined> {
-  const [profile] = await db.select().from(userProfile).limit(1);
+  async getProfile(): Promise<UserProfile | undefined> {
+    // CAMBIO AQUÍ: Usamos 'userProfile' directamente como en las otras funciones
+    const [profile] = await db.select().from(userProfile).limit(1);
     return profile;
   }
 
