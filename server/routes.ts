@@ -150,15 +150,16 @@ export async function registerRoutes(
   // --- Profile ---
   app.get("/api/user/profile", async (_req, res) => {
     const profile = await storage.getProfile();
-    res.json(profile || {});
+    res.json(profile || {}); // Si no hay nada, devuelve un objeto vacío
   });
 
   app.patch("/api/user/profile", async (req, res) => {
     try {
       const updated = await storage.upsertProfile(req.body);
-      res.json(updated);
+      res.json(updated); // Enviamos los datos actualizados de vuelta
     } catch (err) {
-      res.status(500).json({ message: "Failed to update profile" });
+      console.error("Error al guardar perfil:", err);
+      res.status(500).json({ message: "Error interno al guardar" });
     }
   });
 
