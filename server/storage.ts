@@ -192,22 +192,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertProfile(data: UpsertProfile): Promise<UserProfile> {
-    const existing = await db
-      .select()
-      .from(userProfile)
-      .where(eq(userProfile.id, 1))
-      .limit(1);
+    // 1. Buscamos si existe CUALQUIER perfil
+    const [existing] = await db.select().from(userProfile).limit(1);
 
-    if (existing.length > 0) {
+    if (existing) {
+      // 2. Si existe, actualizamos ese registro específico usando su ID real
       const [updated] = await db
         .update(userProfile)
-        .set({ ...data, updatedAt: new Date() })
-        .where(eq(userProfile.id, 1))
+        .set({
+          ...data,
+          updatedAt: new Date(),
+        })
+        .where(eq(userProfile.id, existing.id))
         .returning();
 
       return updated;
     }
 
+    // 3. Si no existe nada, lo creamos
     const [created] = await db
       .insert(userProfile)
       .values({
