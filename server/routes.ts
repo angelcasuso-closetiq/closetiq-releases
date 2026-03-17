@@ -148,30 +148,26 @@ export async function registerRoutes(
   });
 
   // --- Profile ---
- app.get("/api/user/profile", async (_req, res) => {
-  try {
-    const profile = await storage.getProfile();
-    // Si el perfil no existe, devolvemos un objeto vacío pero con formato correcto
-    if (!profile) {
-      return res.json({});
-    }
-    return res.json(profile);
-  } catch (err) {
-    console.error("Error al obtener perfil:", err);
-    res.status(500).json({ message: "Error al cargar los datos" });
-  }
-});
-
-  app.patch("/api/user/profile", async (req, res) => {
+  app.get("/api/user/profile", async (_req, res) => {
     try {
-      const updated = await storage.upsertProfile(req.body);
-      // IMPORTANTE: Esto asegura que el servidor responda con datos, no con texto
-      return res.status(200).json(updated);
+      const profile = await storage.getProfile();
+      console.log("Servidor enviando perfil:", profile); // Esto saldrá en la consola negra
+      res.json(profile || {});
     } catch (err) {
-      console.error("Error:", err);
-      return res.status(500).json({ message: "Error al guardar" });
+      console.error("Error en GET profile:", err);
+      res.status(500).json({ message: "Error al obtener perfil" });
     }
   });
 
+  app.patch("/api/user/profile", async (req, res) => {
+    try {
+      console.log("Servidor recibiendo datos para guardar:", req.body);
+      const updated = await storage.upsertProfile(req.body);
+      res.json(updated);
+    } catch (err) {
+      console.error("Error en PATCH profile:", err);
+      res.status(500).json({ message: "Error al guardar perfil" });
+    }
+  });
   return httpServer;
 }
