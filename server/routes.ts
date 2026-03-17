@@ -291,9 +291,7 @@ export async function registerRoutes(
       cutoff.setDate(cutoff.getDate() - 30);
       const cutoffStr = cutoff.toISOString().slice(0, 10);
 
-      const recentEntries = calendarEntries.filter(
-        (e) => e.date >= cutoffStr && e.outfitId,
-      );
+      const recentEntries = calendarEntries.filter(e => e.date >= cutoffStr && e.outfitId);
 
       // ... (Aquí mantienes tu función normalizeCategory que ya tienes)
       function normalizeCategory(cat: string): string {
