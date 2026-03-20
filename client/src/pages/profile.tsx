@@ -142,7 +142,15 @@ export default function ProfilePage() {
     },
   ];
   const isSaving = upsertMutation.isPending;
-
+  if (!profile) {
+    return (
+      <Layout title={t.profile.title}>
+        <div className="p-6 text-center text-sm text-muted-foreground">
+          Loading profile...
+        </div>
+      </Layout>
+    );
+  }
   return (
     <Layout title={t.profile.title}>
       {isSaving && (

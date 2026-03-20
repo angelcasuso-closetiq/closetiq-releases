@@ -5,12 +5,11 @@ import type { UserProfile } from "@shared/schema";
 export function useProfile() {
   return useQuery<UserProfile | null>({
     queryKey: ["/api/profile"],
+    staleTime: 60000,
     queryFn: async () => {
       const res = await fetch("/api/profile", {
         credentials: "include",
       });
-
-      if (!res.ok) throw new Error("Failed to fetch profile");
       return res.json();
     },
   });
