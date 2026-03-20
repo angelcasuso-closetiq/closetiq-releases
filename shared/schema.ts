@@ -6,12 +6,12 @@ import { z } from "zod";
 export const userProfile = pgTable("user_profile", {
   id: serial("id").primaryKey(),
   name: text("name"),
-  preferredStyle: text("preferred_style"), // casual | elegant | sporty | minimal
-  favoriteColors: text("favorite_colors"), // comma-separated, e.g. "black,white,navy"
-  topSize: text("top_size"), // blusas, polos, chaquetas
-  bottomSize: text("bottom_size"), // pantalones, faldas
-  dressSize: text("dress_size"), // vestidos
-  shoeSize: text("shoe_size"), // zapatos,      // XS | S | M | L | XL | XXL
+  preferredStyle: text("preferred_style"),
+  favoriteColors: text("favorite_colors"),
+  topSize: text("top_size"),
+  bottomSize: text("bottom_size"),
+  dressSize: text("dress_size"),
+  shoeSize: text("shoe_size"),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
