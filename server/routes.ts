@@ -148,24 +148,27 @@ export async function registerRoutes(
   });
 
   // --- Profile ---
-  app.get("/api/user/profile", async (_req, res) => {
+  app.get("/api/profile", async (_req, res) => {
     try {
       const profile = await storage.getProfile();
-      console.log("Servidor enviando perfil:", profile); // Esto saldrá en la consola negra
       res.json(profile || {});
     } catch (err) {
-      console.error("Error en GET profile:", err);
       res.status(500).json({ message: "Error al obtener perfil" });
     }
   });
 
-  app.patch("/api/user/profile", async (req, res) => {
+  app.put("/api/profile", async (req, res) => {
     try {
-      console.log("Servidor recibiendo datos para guardar:", req.body);
-      const updated = await storage.upsertProfile(req.body);
+      console.log("Guardando perfil:", req.body);
+
+      const updated = await storage.upsertProfile({
+        id: 1,
+        ...req.body,
+      });
+
       res.json(updated);
     } catch (err) {
-      console.error("Error en PATCH profile:", err);
+      console.error("Error guardando perfil:", err);
       res.status(500).json({ message: "Error al guardar perfil" });
     }
   });
