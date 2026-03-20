@@ -47,7 +47,9 @@ export default function ProfilePage() {
   const { t } = useT();
   const { data: profile, isLoading } = useProfile();
   const upsertMutation = useUpsertProfile();
-
+  if (isLoading) {
+    return <div className="p-6">Loading...</div>;
+  }
   const [name, setName] = useState("");
   const [preferredStyle, setPreferredStyle] = useState("");
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
@@ -59,18 +61,16 @@ export default function ProfilePage() {
 
   // Populate form once profile loads - VERSIÓN BLINDADA
   useEffect(() => {
-    // Si no hay perfil o está cargando, no hacemos nada
-    if (!profile || Object.keys(profile).length === 0) return;
+    if (!profile) return;
 
-    // Usamos el operador ?? "" para asegurar que NUNCA sea undefined
     setName(profile.name ?? "");
     setPreferredStyle(profile.preferredStyle ?? "");
 
-    if (profile.favoriteColors && typeof profile.favoriteColors === "string") {
-      setSelectedColors(profile.favoriteColors.split(",").filter(Boolean));
-    } else {
-      setSelectedColors([]);
-    }
+    setSelectedColors(
+      typeof profile.favoriteColors === "string"
+        ? profile.favoriteColors.split(",").filter(Boolean)
+        : [],
+    );
 
     setTopSize(profile.topSize ?? "");
     setBottomSize(profile.bottomSize ?? "");
@@ -78,20 +78,13 @@ export default function ProfilePage() {
     setShoeSize(profile.shoeSize ?? "");
   }, [profile]);
 
-  const toggleColor = (colorName: string) => {
-    setSelectedColors((prev) =>
-      prev.includes(colorName)
-        ? prev.filter((c) => c !== colorName)
-        : [...prev, colorName],
-    );
-  };
-
   const handleSave = async () => {
     try {
       await upsertMutation.mutateAsync({
         name: name || null,
         preferredStyle: preferredStyle || null,
-        favoriteColors: selectedColors?.join(",") || null,
+        favoriteColors:
+          selectedColors.length > 0 ? selectedColors.join(",") : null,
         topSize: topSize || null,
         bottomSize: bottomSize || null,
         dressSize: dressSize || null,
