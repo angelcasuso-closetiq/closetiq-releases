@@ -6,7 +6,9 @@ export function useProfile() {
   return useQuery<UserProfile | null>({
     queryKey: ["/api/profile"],
     queryFn: async () => {
-      const res = await fetch("/api/profile", { credentials: "include" });
+      const res = await fetch("/api/user/profile", {
+        credentials: "include",
+      });
       if (!res.ok) throw new Error("Failed to fetch profile");
       return res.json();
     },
@@ -16,8 +18,8 @@ export function useProfile() {
 export function useUpsertProfile() {
   return useMutation({
     mutationFn: async (data: Partial<UserProfile>) => {
-      const res = await fetch("/api/profile", {
-        method: "POST",
+      const res = await fetch("/api/user/profile", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify(data),
