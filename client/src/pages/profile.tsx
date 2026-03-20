@@ -87,18 +87,22 @@ export default function ProfilePage() {
   };
 
   const handleSave = async () => {
-    await upsertMutation.mutateAsync({
-      name: name ?? "",
-      preferredStyle: preferredStyle ?? "",
-      favoriteColors: selectedColors.join(","),
-      topSize: topSize ?? "",
-      bottomSize: bottomSize ?? "",
-      dressSize: dressSize ?? "",
-      shoeSize: shoeSize ?? "",
-    });
+    try {
+      await upsertMutation.mutateAsync({
+        name: name || null,
+        preferredStyle: preferredStyle || null,
+        favoriteColors: selectedColors?.join(",") || null,
+        topSize: topSize || null,
+        bottomSize: bottomSize || null,
+        dressSize: dressSize || null,
+        shoeSize: shoeSize || null,
+      });
 
-    setShowSaved(true);
-    setTimeout(() => setShowSaved(false), 2500);
+      setShowSaved(true);
+      setTimeout(() => setShowSaved(false), 2500);
+    } catch (err) {
+      console.error("SAVE ERROR:", err);
+    }
   };
 
   const styleOptions: {
