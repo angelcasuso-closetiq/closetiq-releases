@@ -160,17 +160,26 @@ export async function registerRoutes(
 
   app.post("/api/profile", async (req, res) => {
     try {
-      console.log("Guardando perfil:", req.body);
+      console.log("BODY:", req.body);
 
       const updated = await storage.upsertProfile({
-        id: 1,
-        ...req.body,
+        name: req.body.name ?? null,
+        preferredStyle: req.body.preferredStyle ?? null,
+        favoriteColors: req.body.favoriteColors ?? null,
+        topSize: req.body.topSize ?? null,
+        bottomSize: req.body.bottomSize ?? null,
+        dressSize: req.body.dressSize ?? null,
+        shoeSize: req.body.shoeSize ?? null,
       });
 
       res.json(updated);
     } catch (err) {
-      console.error("Error guardando perfil:", err);
-      res.status(500).json({ message: "Error al guardar perfil" });
+      console.error("PROFILE ERROR:", err);
+
+      res.status(500).json({
+        message: "Error guardando perfil",
+        error: String(err),
+      });
     }
   });
   return httpServer;
