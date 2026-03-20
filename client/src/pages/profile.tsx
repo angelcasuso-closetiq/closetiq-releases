@@ -119,6 +119,13 @@ export default function ProfilePage() {
       const data = await res.json();
 
       await upsertMutation.mutateAsync({
+        name,
+        preferredStyle,
+        favoriteColors: selectedColors.join(","),
+        topSize,
+        bottomSize,
+        dressSize,
+        shoeSize,
         profileImageUrl: data.url,
       });
     } catch (err) {
