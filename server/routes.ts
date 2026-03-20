@@ -176,6 +176,7 @@ export async function registerRoutes(
     } catch (err) {
       console.error("PROFILE ERROR:", err);
 
+      // 🔥 ESTA LÍNEA FALTABA
       res.status(500).json({
         message: "Error guardando perfil",
         error: String(err),
