@@ -57,17 +57,25 @@ export default function ProfilePage() {
   const [shoeSize, setShoeSize] = useState("");
   const [showSaved, setShowSaved] = useState(false);
 
-  // Populate form once profile loads
+  // Populate form once profile loads - VERSIÓN BLINDADA
   useEffect(() => {
-    if (!profile) return;
-    if (profile.name) setName(profile.name);
-    if (profile.preferredStyle) setPreferredStyle(profile.preferredStyle);
-    if (profile.favoriteColors)
+    // Si no hay perfil o está cargando, no hacemos nada
+    if (!profile || Object.keys(profile).length === 0) return;
+
+    // Usamos el operador ?? "" para asegurar que NUNCA sea undefined
+    setName(profile.name ?? "");
+    setPreferredStyle(profile.preferredStyle ?? "");
+
+    if (profile.favoriteColors && typeof profile.favoriteColors === "string") {
       setSelectedColors(profile.favoriteColors.split(",").filter(Boolean));
-    if (profile.topSize) setTopSize(profile.topSize);
-    if (profile.bottomSize) setBottomSize(profile.bottomSize);
-    if (profile.dressSize) setDressSize(profile.dressSize);
-    if (profile.shoeSize) setShoeSize(profile.shoeSize);
+    } else {
+      setSelectedColors([]);
+    }
+
+    setTopSize(profile.topSize ?? "");
+    setBottomSize(profile.bottomSize ?? "");
+    setDressSize(profile.dressSize ?? "");
+    setShoeSize(profile.shoeSize ?? "");
   }, [profile]);
 
   const toggleColor = (colorName: string) => {
