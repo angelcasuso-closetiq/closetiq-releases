@@ -153,11 +153,12 @@ export async function registerRoutes(
       const profile = await storage.getProfile();
       res.json(profile || {});
     } catch (err) {
+      console.error(err);
       res.status(500).json({ message: "Error al obtener perfil" });
     }
   });
 
-  app.put("/api/profile", async (req, res) => {
+  app.post("/api/profile", async (req, res) => {
     try {
       console.log("Guardando perfil:", req.body);
 
