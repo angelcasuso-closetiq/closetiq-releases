@@ -103,6 +103,28 @@ export default function ProfilePage() {
       alert("Error guardando: " + (err.message || "revisa consola"));
     }
   };
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    try {
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      await upsertMutation.mutateAsync({
+        profileImageUrl: data.url,
+      });
+    } catch (err) {
+      console.error("Error subiendo imagen:", err);
+    }
+  };
 
   const styleOptions: {
     value: string;
@@ -168,7 +190,24 @@ export default function ProfilePage() {
         )}
         {/* Avatar + AI badge */}
         <div className="flex flex-col items-center gap-3 pt-2">
-          <InitialsAvatar name={name} />
+          <div className="flex flex-col items-center gap-2">
+            {profile?.profileImageUrl ? (
+              <img
+                src={profile.profileImageUrl}
+                className="w-20 h-20 rounded-full object-cover"
+              />
+            ) : (
+              <InitialsAvatar name={name} />
+            )}
+
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleImageUpload}
+              className="text-xs"
+            />
+          </div>
           <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
             <Sparkles className="w-3 h-3" />
             {t.profile.aiNote}
