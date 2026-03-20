@@ -98,8 +98,9 @@ export default function ProfilePage() {
 
       setShowSaved(true);
       setTimeout(() => setShowSaved(false), 2500);
-    } catch (err) {
+    } catch (err: any) {
       console.error("SAVE ERROR:", err);
+      alert("Error guardando: " + (err.message || "revisa consola"));
     }
   };
 
