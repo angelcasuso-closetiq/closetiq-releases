@@ -56,6 +56,13 @@ export default function ProfilePage() {
   const [dressSize, setDressSize] = useState("");
   const [shoeSize, setShoeSize] = useState("");
   const [showSaved, setShowSaved] = useState(false);
+  const toggleColor = (colorName: string) => {
+    setSelectedColors((prev) =>
+      prev.includes(colorName)
+        ? prev.filter((c) => c !== colorName)
+        : [...prev, colorName],
+    );
+  };
 
   // Populate form once profile loads - VERSIÓN BLINDADA
   useEffect(() => {
