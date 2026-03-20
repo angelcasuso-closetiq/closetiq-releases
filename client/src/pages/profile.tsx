@@ -47,9 +47,7 @@ export default function ProfilePage() {
   const { t } = useT();
   const { data: profile, isLoading } = useProfile();
   const upsertMutation = useUpsertProfile();
-  if (isLoading) {
-    return <div className="p-6">Loading...</div>;
-  }
+
   const [name, setName] = useState("");
   const [preferredStyle, setPreferredStyle] = useState("");
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
@@ -138,6 +136,12 @@ export default function ProfilePage() {
 
   return (
     <Layout title={t.profile.title}>
+      {isLoading && (
+        <div className="p-6 text-center text-sm text-muted-foreground">
+          Loading profile...
+        </div>
+      )}
+
       <div className="px-6 py-6 pb-36 space-y-7">
         {/* Avatar + AI badge */}
         <div className="flex flex-col items-center gap-3 pt-2">
