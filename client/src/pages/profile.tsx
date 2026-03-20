@@ -141,16 +141,23 @@ export default function ProfilePage() {
       desc: "Relaxed yet refined pieces",
     },
   ];
+  const isSaving = upsertMutation.isPending;
 
   return (
     <Layout title={t.profile.title}>
-      {isLoading && (
-        <div className="p-6 text-center text-sm text-muted-foreground">
-          Loading profile...
+      {isSaving && (
+        <div className="text-center text-sm text-muted-foreground">
+          Guardando cambios...
         </div>
       )}
 
       <div className="px-6 py-6 pb-36 space-y-7">
+        {/* Loading */}
+        {isLoading && (
+          <div className="p-6 text-center text-sm text-muted-foreground">
+            Loading profile...
+          </div>
+        )}
         {/* Avatar + AI badge */}
         <div className="flex flex-col items-center gap-3 pt-2">
           <InitialsAvatar name={name} />
@@ -159,7 +166,7 @@ export default function ProfilePage() {
             {t.profile.aiNote}
           </div>
         </div>
-
+        );
         {/* Name */}
         <div className="space-y-2">
           <Label>{t.profile.name}</Label>
@@ -170,7 +177,6 @@ export default function ProfilePage() {
             data-testid="input-profile-name"
           />
         </div>
-
         {/* Preferred Style */}
         <div className="space-y-3">
           <Label>{t.profile.style}</Label>
@@ -212,7 +218,6 @@ export default function ProfilePage() {
             })}
           </div>
         </div>
-
         {/* Favorite Colors */}
         <div className="space-y-3">
           <Label>
@@ -264,7 +269,6 @@ export default function ProfilePage() {
             </p>
           )}
         </div>
-
         {/* Clothing Sizes */}
         <div className="space-y-4">
           <Label>Top Size</Label>
@@ -328,7 +332,6 @@ export default function ProfilePage() {
             placeholder="36, 37, 38..."
           />
         </div>
-
         {/* Save */}
         <div className="pt-2">
           <Button
