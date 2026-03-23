@@ -126,7 +126,7 @@ export default function ProfilePage() {
         bottomSize,
         dressSize,
         shoeSize,
-        profileImageUrl: data.url,
+        profileImageUrl: data.url, // ✅ CORRECTO
       });
     } catch (err) {
       console.error("Error subiendo imagen:", err);
@@ -198,7 +198,7 @@ export default function ProfilePage() {
         {/* Avatar + AI badge */}
         <div className="flex flex-col items-center gap-3 pt-2">
           <div className="flex flex-col items-center gap-2">
-            {profile?.profileImageUrl ? (
+            {profile?.profile_image ? (
               <img
                 src={profile.profileImageUrl}
                 className="w-20 h-20 rounded-full object-cover"

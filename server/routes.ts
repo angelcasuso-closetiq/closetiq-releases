@@ -170,6 +170,7 @@ export async function registerRoutes(
         bottomSize: req.body.bottomSize ?? null,
         dressSize: req.body.dressSize ?? null,
         shoeSize: req.body.shoeSize ?? null,
+        profileImageUrl: req.body.profileImageUrl ?? null, // ✅ ESTA ES LA CLAVE
       });
 
       res.json(updated);
