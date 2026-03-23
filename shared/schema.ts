@@ -12,7 +12,7 @@ export const userProfile = pgTable("user_profile", {
   bottomSize: text("bottom_size"),
   dressSize: text("dress_size"),
   shoeSize: text("shoe_size"),
-  profileImageUrl: text("profile_image_url"),
+  profileImageUrl: text("profile_image"), // 👈 coma aquí
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 

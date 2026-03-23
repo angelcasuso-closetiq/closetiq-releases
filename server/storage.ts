@@ -23,8 +23,13 @@ export interface IStorage {
   createClothing(clothing: InsertClothing): Promise<Clothing>;
   deleteClothing(id: number): Promise<void>;
   getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]>;
-  getOutfit(id: number): Promise<(Outfit & { clothes: Clothing[] }) | undefined>;
-  createOutfit(outfit: InsertOutfit, clothingIds: number[]): Promise<Outfit & { clothes: Clothing[] }>;
+  getOutfit(
+    id: number,
+  ): Promise<(Outfit & { clothes: Clothing[] }) | undefined>;
+  createOutfit(
+    outfit: InsertOutfit,
+    clothingIds: number[],
+  ): Promise<Outfit & { clothes: Clothing[] }>;
   deleteOutfit(id: number): Promise<void>;
   getCalendarEntries(): Promise<CalendarEntry[]>;
   getCalendarEntry(date: string): Promise<CalendarEntry | undefined>;
@@ -41,7 +46,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getClothing(id: number): Promise<Clothing | undefined> {
-    const [clothing] = await db.select().from(clothes).where(eq(clothes.id, id));
+    const [clothing] = await db
+      .select()
+      .from(clothes)
+      .where(eq(clothes.id, id));
     return clothing;
   }
 
@@ -55,37 +63,72 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]> {
-    const allOutfits = await db.select().from(outfits).orderBy(desc(outfits.createdAt));
+    const allOutfits = await db
+      .select()
+      .from(outfits)
+      .orderBy(desc(outfits.createdAt));
     const result = [];
     for (const outfit of allOutfits) {
-      const oc = await db.select().from(outfitClothes).where(eq(outfitClothes.outfitId, outfit.id));
+      const oc = await db
+        .select()
+        .from(outfitClothes)
+        .where(eq(outfitClothes.outfitId, outfit.id));
       let outfitClothingItems: Clothing[] = [];
       if (oc.length > 0) {
-        outfitClothingItems = await db.select().from(clothes).where(inArray(clothes.id, oc.map((o) => o.clothingId)));
+        outfitClothingItems = await db
+          .select()
+          .from(clothes)
+          .where(
+            inArray(
+              clothes.id,
+              oc.map((o) => o.clothingId),
+            ),
+          );
       }
       result.push({ ...outfit, clothes: outfitClothingItems });
     }
     return result;
   }
 
-  async getOutfit(id: number): Promise<(Outfit & { clothes: Clothing[] }) | undefined> {
+  async getOutfit(
+    id: number,
+  ): Promise<(Outfit & { clothes: Clothing[] }) | undefined> {
     const [outfit] = await db.select().from(outfits).where(eq(outfits.id, id));
     if (!outfit) return undefined;
-    const oc = await db.select().from(outfitClothes).where(eq(outfitClothes.outfitId, outfit.id));
+    const oc = await db
+      .select()
+      .from(outfitClothes)
+      .where(eq(outfitClothes.outfitId, outfit.id));
     let outfitClothingItems: Clothing[] = [];
     if (oc.length > 0) {
-      outfitClothingItems = await db.select().from(clothes).where(inArray(clothes.id, oc.map((o) => o.clothingId)));
+      outfitClothingItems = await db
+        .select()
+        .from(clothes)
+        .where(
+          inArray(
+            clothes.id,
+            oc.map((o) => o.clothingId),
+          ),
+        );
     }
     return { ...outfit, clothes: outfitClothingItems };
   }
 
-  async createOutfit(outfit: InsertOutfit, clothingIds: number[]): Promise<Outfit & { clothes: Clothing[] }> {
+  async createOutfit(
+    outfit: InsertOutfit,
+    clothingIds: number[],
+  ): Promise<Outfit & { clothes: Clothing[] }> {
     const [newOutfit] = await db.insert(outfits).values(outfit).returning();
     if (clothingIds && clothingIds.length > 0) {
-      const outfitClothesToInsert = clothingIds.map((clothingId) => ({ outfitId: newOutfit.id, clothingId }));
+      const outfitClothesToInsert = clothingIds.map((clothingId) => ({
+        outfitId: newOutfit.id,
+        clothingId,
+      }));
       await db.insert(outfitClothes).values(outfitClothesToInsert);
     }
-    return this.getOutfit(newOutfit.id) as Promise<Outfit & { clothes: Clothing[] }>;
+    return this.getOutfit(newOutfit.id) as Promise<
+      Outfit & { clothes: Clothing[] }
+    >;
   }
 
   async deleteOutfit(id: number): Promise<void> {
@@ -94,21 +137,36 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCalendarEntries(): Promise<CalendarEntry[]> {
-    return await db.select().from(calendarEntries).orderBy(desc(calendarEntries.date));
+    return await db
+      .select()
+      .from(calendarEntries)
+      .orderBy(desc(calendarEntries.date));
   }
 
   async getCalendarEntry(date: string): Promise<CalendarEntry | undefined> {
-    const [entry] = await db.select().from(calendarEntries).where(eq(calendarEntries.date, date));
+    const [entry] = await db
+      .select()
+      .from(calendarEntries)
+      .where(eq(calendarEntries.date, date));
     return entry;
   }
 
-  async upsertCalendarEntry(entry: InsertCalendarEntry): Promise<CalendarEntry> {
+  async upsertCalendarEntry(
+    entry: InsertCalendarEntry,
+  ): Promise<CalendarEntry> {
     const existing = await this.getCalendarEntry(entry.date);
     if (existing) {
-      const [updated] = await db.update(calendarEntries).set({ outfitId: entry.outfitId, notes: entry.notes }).where(eq(calendarEntries.date, entry.date)).returning();
+      const [updated] = await db
+        .update(calendarEntries)
+        .set({ outfitId: entry.outfitId, notes: entry.notes })
+        .where(eq(calendarEntries.date, entry.date))
+        .returning();
       return updated;
     }
-    const [created] = await db.insert(calendarEntries).values(entry).returning();
+    const [created] = await db
+      .insert(calendarEntries)
+      .values(entry)
+      .returning();
     return created;
   }
 
@@ -124,10 +182,36 @@ export class DatabaseStorage implements IStorage {
   async upsertProfile(data: UpsertProfile): Promise<UserProfile> {
     const [existing] = await db.select().from(userProfile).limit(1);
     if (existing) {
-      const [updated] = await db.update(userProfile).set({ ...data, updatedAt: new Date() }).where(eq(userProfile.id, existing.id)).returning();
+      const [updated] = await db
+        .update(userProfile)
+        .set({
+          name: data.name,
+          preferredStyle: data.preferredStyle,
+          favoriteColors: data.favoriteColors,
+          topSize: data.topSize,
+          bottomSize: data.bottomSize,
+          dressSize: data.dressSize,
+          shoeSize: data.shoeSize,
+          profile_image: data.profileImageUrl,
+          updatedAt: new Date(),
+        })
+        .where(eq(userProfile.id, existing.id))
+        .returning();
       return updated;
     }
-    const [created] = await db.insert(userProfile).values({ ...data }).returning();
+    const [created] = await db
+      .insert(userProfile)
+      .values({
+        name: data.name,
+        preferredStyle: data.preferredStyle,
+        favoriteColors: data.favoriteColors,
+        topSize: data.topSize,
+        bottomSize: data.bottomSize,
+        dressSize: data.dressSize,
+        shoeSize: data.shoeSize,
+        profile_image: data.profileImageUrl,
+      })
+      .returning();
     return created;
   }
 }
