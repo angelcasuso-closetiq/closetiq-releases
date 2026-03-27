@@ -51,6 +51,7 @@ export default function ProfilePage() {
   const [name, setName] = useState("");
   const [preferredStyle, setPreferredStyle] = useState("");
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [topSize, setTopSize] = useState("");
   const [bottomSize, setBottomSize] = useState("");
   const [dressSize, setDressSize] = useState("");
@@ -68,6 +69,12 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!profile) return;
 
+    // Imagen
+    if (profile.profileImageUrl) {
+      setImageUrl(profile.profileImageUrl ?? null);
+    }
+
+    // Datos
     setName(profile.name ?? "");
     setPreferredStyle(profile.preferredStyle ?? "");
 
@@ -86,14 +93,15 @@ export default function ProfilePage() {
   const handleSave = async () => {
     try {
       await upsertMutation.mutateAsync({
-        name: name || null,
-        preferredStyle: preferredStyle || null,
+        name: name || undefined,
+        preferredStyle: preferredStyle || undefined,
         favoriteColors:
-          selectedColors.length > 0 ? selectedColors.join(",") : null,
-        topSize: topSize || null,
-        bottomSize: bottomSize || null,
-        dressSize: dressSize || null,
-        shoeSize: shoeSize || null,
+          selectedColors.length > 0 ? selectedColors.join(",") : undefined,
+        topSize: topSize || undefined,
+        bottomSize: bottomSize || undefined,
+        dressSize: dressSize || undefined,
+        shoeSize: shoeSize || undefined,
+        profileImageUrl: imageUrl ? imageUrl : undefined, // 🔥 MUY IMPORTANTE
       });
 
       setShowSaved(true);
@@ -117,7 +125,7 @@ export default function ProfilePage() {
       });
 
       const data = await res.json();
-
+      setImageUrl(data.url);
       await upsertMutation.mutateAsync({
         name,
         preferredStyle,
@@ -198,9 +206,9 @@ export default function ProfilePage() {
         {/* Avatar + AI badge */}
         <div className="flex flex-col items-center gap-3 pt-2">
           <div className="flex flex-col items-center gap-2">
-            {profile?.profile_image ? (
+            {imageUrl || profile?.profileImageUrl ? (
               <img
-                src={profile.profileImageUrl}
+                src={(imageUrl || profile?.profileImageUrl) ?? undefined}
                 className="w-20 h-20 rounded-full object-cover"
               />
             ) : (
@@ -220,7 +228,7 @@ export default function ProfilePage() {
             {t.profile.aiNote}
           </div>
         </div>
-        );
+
         {/* Name */}
         <div className="space-y-2">
           <Label>{t.profile.name}</Label>
