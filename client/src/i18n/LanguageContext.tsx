@@ -37,13 +37,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 export function useT() {
   const context = useContext(LanguageContext);
 
-  // Si no hay contexto, en lugar de explotar, devolvemos un objeto falso
+  // Si React se confunde y dice que es null, devolvemos un objeto de emergencia
   if (!context) {
-    console.warn("⚠️ Advertencia: useT se usó fuera de Provider");
     return {
       lang: "en",
       setLang: () => {},
-      t: {}, // Devuelve un objeto vacío para que no rompa
+      t: translations["en"], // Esto evita que 't' sea null
     };
   }
 

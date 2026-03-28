@@ -4,8 +4,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-
-// Pages
 import WardrobePage from "@/pages/wardrobe";
 import AddClothingPage from "@/pages/add-clothing";
 import OutfitsPage from "@/pages/outfits";
@@ -14,13 +12,11 @@ import AssistantPage from "@/pages/assistant";
 import CalendarPage from "@/pages/calendar";
 import ProfilePage from "@/pages/profile";
 
-// 💡 Movimos el Router aquí abajo para que esté "protegido"
-function App() {
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <div className="bg-muted min-h-screen">
-          {/* El Switch debe estar directamente aquí para asegurar el contexto */}
           <Switch>
             <Route path="/" component={WardrobePage} />
             <Route path="/add" component={AddClothingPage} />
@@ -37,5 +33,3 @@ function App() {
     </QueryClientProvider>
   );
 }
-
-export default App;
