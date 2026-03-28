@@ -217,7 +217,7 @@ export default function ProfilePage() {
 
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png"
               onChange={handleImageUpload}
               className="text-xs"
             />
