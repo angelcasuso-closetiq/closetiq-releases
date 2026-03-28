@@ -57,7 +57,8 @@ export default function ProfilePage() {
     input.type = "file";
 
     // 🔥 CLAVE FINAL (esto soluciona TODO)
-    input.accept = "*/*";
+    input.setAttribute("accept", "image/png,image/jpeg,image/jpg");
+    input.removeAttribute("capture");
 
     input.onchange = (event: any) => {
       const file = event.target.files?.[0];
@@ -239,12 +240,7 @@ export default function ProfilePage() {
 
             {/* BOTÓN GALERÍA */}
 
-            <button
-              onClick={openPicker}
-              className="bg-gray-200 px-3 py-2 rounded text-xs"
-            >
-              🖼️ Subir desde galería
-            </button>
+            <button onClick={openPicker}>Galería</button>
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
             <Sparkles className="w-3 h-3" />
