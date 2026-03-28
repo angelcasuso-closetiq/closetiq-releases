@@ -26,4 +26,3 @@ export type UploadResult = {
   detectedSeason?: string;
   detectedPattern?: string;
 };
-  
