@@ -218,7 +218,6 @@ export default function ProfilePage() {
             <input
               type="file"
               accept="image/*"
-              capture="environment"
               onChange={handleImageUpload}
               className="text-xs"
             />
