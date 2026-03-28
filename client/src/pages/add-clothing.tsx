@@ -11,7 +11,6 @@ import {
   Sparkles,
   Wand2,
   AlertCircle,
-  Tag,
   Palette,
   Shirt,
   Leaf,
@@ -41,101 +40,101 @@ const DEFAULT_FORM: FormState = {
 
 type AIDetectedFields = Set<keyof FormState>;
 
-  const [, setLocation] = useLocation();
-  const { t } = useT();
-  const createMutation = useCreateClothing();
-  const uploadMutation = useImageUpload();
+const [, setLocation] = useLocation();
+const { t } = useT();
+const createMutation = useCreateClothing();
+const uploadMutation = useImageUpload();
 
-  const [preview, setPreview] = useState<string | null>(null);
-  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>(DEFAULT_FORM);
-  const [aiDetected, setAiDetected] = useState<AIDetectedFields>(new Set());
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [detectedType, setDetectedType] = useState<string | null>(null);
-  const [showAiBanner, setShowAiBanner] = useState(false);
+const [preview, setPreview] = useState<string | null>(null);
+const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+const [uploadError, setUploadError] = useState<string | null>(null);
+const [form, setForm] = useState<FormState>(DEFAULT_FORM);
+const [aiDetected, setAiDetected] = useState<AIDetectedFields>(new Set());
+const [detectedType, setDetectedType] = useState<string | null>(null);
+const [showAiBanner, setShowAiBanner] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const setField = (key: keyof FormState, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    setAiDetected((prev) => {
-      const next = new Set(prev);
-      next.delete(key);
-      return next;
-    });
-  };
+const setField = (key: keyof FormState, value: string) => {
+  setForm((prev) => ({ ...prev, [key]: value }));
+  setAiDetected((prev) => {
+    const next = new Set(prev);
+    next.delete(key);
+    return next;
+  });
+};
 
-  const applyAIResults = (result: UploadResult) => {
-    const detected: AIDetectedFields = new Set();
-    const updates: Partial<FormState> = {};
+const applyAIResults = (result: UploadResult) => {
+  const detected: AIDetectedFields = new Set();
+  const updates: Partial<FormState> = {};
 
-    if (result.detectedType) {
-      setDetectedType(result.detectedType);
-    }
-    if (result.detectedCategory) {
-      updates.category = result.detectedCategory;
-      detected.add("category");
-    }
-    if (result.detectedColor) {
-      updates.color = result.detectedColor;
-      detected.add("color");
-    }
-    if (result.detectedStyle) {
-      updates.style = result.detectedStyle;
-      detected.add("style");
-    }
-    if (result.detectedSeason) {
-      updates.season = result.detectedSeason;
-      detected.add("season");
-    }
-    if (result.detectedPattern) {
-      updates.pattern = result.detectedPattern;
-      detected.add("pattern");
-    }
+  if (result.detectedType) {
+    setDetectedType(result.detectedType);
+  }
+  if (result.detectedCategory) {
+    updates.category = result.detectedCategory;
+    detected.add("category");
+  }
+  if (result.detectedColor) {
+    updates.color = result.detectedColor;
+    detected.add("color");
+  }
+  if (result.detectedStyle) {
+    updates.style = result.detectedStyle;
+    detected.add("style");
+  }
+  if (result.detectedSeason) {
+    updates.season = result.detectedSeason;
+    detected.add("season");
+  }
+  if (result.detectedPattern) {
+    updates.pattern = result.detectedPattern;
+    detected.add("pattern");
+  }
 
-    if (detected.size > 0) {
-      setForm((prev) => ({ ...prev, ...updates }));
-      setAiDetected(detected);
-      setShowAiBanner(true);
-      setTimeout(() => setShowAiBanner(false), 6000);
-    }
-  };
+  if (detected.size > 0) {
+    setForm((prev) => ({ ...prev, ...updates }));
+    setAiDetected(detected);
+    setShowAiBanner(true);
+    setTimeout(() => setShowAiBanner(false), 6000);
+  }
+};
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setUploadError(t.addClothing.imageOnly);
-      return;
-    }
+  if (!file.type.startsWith("image/")) {
+    setUploadError(t.addClothing.imageOnly);
+    return;
+  }
 
-    setUploadError(null);
-    setUploadedUrl(null);
-    setAiDetected(new Set());
-    setShowAiBanner(false);
+  setUploadError(null);
+  setUploadedUrl(null);
+  setAiDetected(new Set());
+  setShowAiBanner(false);
 
-    const localUrl = URL.createObjectURL(file);
-    setPreview(localUrl);
+  const localUrl = URL.createObjectURL(file);
+  setPreview(localUrl);
 
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
+  try {
+    const formData = new FormData();
+    formData.append("image", file);
 
-      const result = await uploadMutation.mutateAsync(formData);
+    const result = await uploadMutation.mutateAsync(formData);
 
-      const fullUrl = result.url.startsWith("http")
-        ? result.url
-        : `https://style-assistant.replit.app${result.url}`;
+    const fullUrl = result.url.startsWith("http")
+      ? result.url
+      : `https://style-assistant.replit.app${result.url}`;
 
-      setUploadedUrl(fullUrl);
-    } catch {
-      setUploadError(t.addClothing.uploadError);
-    }
+    setUploadedUrl(fullUrl);
+
+    applyAIResults(result); // 🔥 ESTA ES LA CLAVE
+  } catch (error) {
+    setUploadError(t.addClothing.uploadError);
     setPreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
+  }
+};
 const clearPhoto = () => {
   setPreview(null);
   setUploadedUrl(null);
