@@ -55,15 +55,27 @@ export default function ProfilePage() {
   const openPicker = () => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/jpeg,image/png";
 
-    input.onchange = (e: any) => {
-      const file = e.target.files?.[0];
-      if (file) {
-        handleImageUpload({ target: { files: [file] } } as any);
-      }
+    // 🔥 CLAVE: esto obliga selector completo
+    input.setAttribute("accept", "image/*");
+    input.removeAttribute("capture"); // 🔥 evita cámara
+
+    input.onchange = (event: any) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      console.log("Archivo elegido:", file.name);
+
+      // 👉 aquí llamas tu flujo normal
+      handleImageUpload({
+        target: { files: [file] },
+      } as any);
     };
+
+    // 🔥 FORZAR comportamiento
+    document.body.appendChild(input);
     input.click();
+    document.body.removeChild(input);
   };
   const [topSize, setTopSize] = useState("");
   const [bottomSize, setBottomSize] = useState("");
@@ -234,7 +246,7 @@ export default function ProfilePage() {
               onClick={openPicker}
               className="bg-gray-200 px-3 py-2 rounded text-xs"
             >
-              🖼️ Galería
+              🖼️ Subir desde galería
             </button>
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
