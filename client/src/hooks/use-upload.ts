@@ -1,4 +1,22 @@
 import { useMutation } from "@tanstack/react-query";
+
+export function useImageUpload() {
+  return useMutation({
+    mutationFn: async (formData: FormData) => {
+      const res = await fetch("/api/uploads", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        throw new Error("Upload failed");
+      }
+
+      const data = await res.json();
+      return data;
+    },
+  });
+}
 import { api } from "@shared/routes";
 
 export type UploadResult = {
@@ -11,30 +29,17 @@ export type UploadResult = {
   detectedPattern?: string;
 };
 
-export function useImageUpload() {
-  return useMutation({
-    mutationFn: async (file: File): Promise<UploadResult> => {
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const res = await fetch(api.uploads.uploadImage.path, {
-        method: api.uploads.uploadImage.method,
-        body: formData,
-        credentials: "include",
-      });
-
-      if (!res.ok) throw new Error("Failed to upload image");
-
-      const data = api.uploads.uploadImage.responses[200].parse(await res.json());
-      return {
-        url: data.url,
-        detectedType: data.detectedType,
-        detectedCategory: data.detectedCategory,
-        detectedColor: data.detectedColor,
-        detectedStyle: data.detectedStyle,
-        detectedSeason: data.detectedSeason,
-        detectedPattern: data.detectedPattern,
-      };
-    },
+mutationFn: async (formData: FormData) => {
+  const res = await fetch("/api/uploads", {
+    method: "POST",
+    body: formData,
   });
-}
+
+  if (!res.ok) {
+    throw new Error("Upload failed");
+  }
+
+  const data = await res.json();
+
+  return data; // 🔥 SOLO ESTO
+};
