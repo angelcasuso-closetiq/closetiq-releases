@@ -122,12 +122,23 @@ export default function AddClothingPage() {
 
     try {
       const result = await uploadMutation.mutateAsync(file);
+
       const fullUrl = result.url.startsWith("http")
         ? result.url
         : `https://style-assistant.replit.app${result.url}`;
 
       setUploadedUrl(fullUrl);
-      applyAIResults(result);
+
+      // 🔥 LLAMADA REAL A IA
+      const aiResult = await fetch("/api/ai/detect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ imageUrl: fullUrl }),
+      }).then((res) => res.json());
+
+      applyAIResults(aiResult);
     } catch {
       setUploadError(t.addClothing.uploadError);
       setPreview(null);
