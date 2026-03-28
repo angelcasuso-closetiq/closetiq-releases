@@ -1,11 +1,16 @@
+// 1. Definimos el tipo de idiomas permitidos
 export type Lang = "en" | "es" | "fr" | "pt" | "it";
 
+// 2. Definimos que las traducciones pueden ser cualquier texto
+export type Translations = Record<string, any>;
+
+// 3. Lista de idiomas para el selector
 export const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
-  { code: "en", label: "English",   flag: "🇬🇧" },
-  { code: "es", label: "Español",   flag: "🇪🇸" },
-  { code: "fr", label: "Français",  flag: "🇫🇷" },
-  { code: "pt", label: "Português", flag: "🇧🇷" },
-  { code: "it", label: "Italiano",  flag: "🇮🇹" },
+  { code: "en", label: "English", flag: "GB" },
+  { code: "es", label: "Español", flag: "ES" },
+  { code: "fr", label: "Français", flag: "FR" },
+  { code: "pt", label: "Português", flag: "BR" },
+  { code: "it", label: "Italiano", flag: "IT" },
 ];
 
 // ── Shared type derived from English (source of truth) ──────────────────────
@@ -103,7 +108,8 @@ const en = {
   outfits: {
     title: "Lookbook",
     ootdTitle: "Outfit of the Day",
-    ootdSubtitle: "Document your daily style and save your favorite combinations.",
+    ootdSubtitle:
+      "Document your daily style and save your favorite combinations.",
     logToday: "Log Today",
     savedLooks: "Saved Looks",
     empty: "No outfits saved yet.",
@@ -172,7 +178,8 @@ const en = {
     },
     fromPhoto: {
       title: "Style an Item From a Photo",
-      subtitle: "Upload or take a photo of any clothing item — the AI will detect what it is and suggest 3 ways to style it with your wardrobe.",
+      subtitle:
+        "Upload or take a photo of any clothing item — the AI will detect what it is and suggest 3 ways to style it with your wardrobe.",
       tapToAdd: "Tap to add a photo",
       photoHint: "Photo of a shirt, pants, dress, shoes…",
       suggestButton: "Suggest Outfits",
@@ -181,7 +188,8 @@ const en = {
       changePhoto: "Change Photo",
       tryAgain: "Try Again",
       aiDetected: "AI Detected",
-      outfitsSuggested: (n: number) => `${n} outfit${n > 1 ? "s" : ""} suggested`,
+      outfitsSuggested: (n: number) =>
+        `${n} outfit${n > 1 ? "s" : ""} suggested`,
       emptyWardrobe: "No matching wardrobe items found.",
       emptyWardrobeHint: "Add more clothes to your wardrobe first.",
       error: "Could not analyze the photo.",
@@ -196,7 +204,8 @@ const en = {
       colorLabel: "What color? (Optional)",
       colorPlaceholder: "e.g. Black, Floral, White",
       checkButton: "Check My Wardrobe",
-      similarItems: (n: number) => `You already own ${n} similar item${n > 1 ? "s" : ""}`,
+      similarItems: (n: number) =>
+        `You already own ${n} similar item${n > 1 ? "s" : ""}`,
       freshAddition: "This would be a fresh addition!",
       categories: {
         tops: "Top / Shirt",
@@ -209,7 +218,8 @@ const en = {
     },
     rate: {
       title: "Rate My Outfit",
-      subtitle: "Upload a photo of your outfit and the AI stylist will score it and give personalized tips to elevate your look.",
+      subtitle:
+        "Upload a photo of your outfit and the AI stylist will score it and give personalized tips to elevate your look.",
       tapToAdd: "Tap to add a photo",
       photoHint: "Take or upload a full outfit photo",
       rateButton: "Rate My Outfit",
@@ -227,7 +237,8 @@ const en = {
       sharing: "Creating image…",
       shareSuccess: "Shared!",
       downloadSuccess: "Saved to device!",
-      downloadHint: "Your score card was saved — share it from your photos app.",
+      downloadHint:
+        "Your score card was saved — share it from your photos app.",
       scoreLabels: {
         exceptional: "Exceptional",
         great: "Great Look",
@@ -239,7 +250,8 @@ const en = {
     },
     mixmatch: {
       title: "Mix & Match",
-      subtitle: "Pick any piece from your wardrobe — AI finds the best items to pair with it.",
+      subtitle:
+        "Pick any piece from your wardrobe — AI finds the best items to pair with it.",
       pickItem: "Pick a Piece",
       pickHint: "Tap any item to select it as your starting piece",
       matchButton: "Find Matches",
@@ -255,22 +267,26 @@ const en = {
     },
     tryon: {
       title: "Virtual Try-On",
-      subtitle: "Upload your photo and pick multiple items to generate a complete outfit preview.",
+      subtitle:
+        "Upload your photo and pick multiple items to generate a complete outfit preview.",
       step1: "1. Upload Your Photo",
       step2: "2. Build Your Outfit",
       uploadBtn: "Upload Photo",
       changeBtn: "Change Photo",
-      selectItem: "Tap items to select. Mix top + bottom + shoes for a full look.",
+      selectItem:
+        "Tap items to select. Mix top + bottom + shoes for a full look.",
       tryOnButton: "Generate Outfit Preview",
       generating: "Generating your outfit preview…",
       resultTitle: "Your Virtual Outfit",
-      generationNote: "AI-generated fashion preview — appearance may vary from the actual items.",
+      generationNote:
+        "AI-generated fashion preview — appearance may vary from the actual items.",
       tryAnother: "Try Another Combination",
       download: "Save Image",
       clearAll: "Clear All",
       noWardrobe: "Add clothing items to your wardrobe first.",
       error: "Could not generate try-on. Please try again.",
-      itemsSelected: (n: number) => n === 1 ? "1 item selected" : `${n} items selected`,
+      itemsSelected: (n: number) =>
+        n === 1 ? "1 item selected" : `${n} items selected`,
     },
   },
 
@@ -316,15 +332,15 @@ const en = {
     saved: "Profile saved!",
     aiNote: "AI uses your profile to personalize outfits",
     styles: {
-      casual:  "Casual",
+      casual: "Casual",
       elegant: "Elegant",
-      sporty:  "Sporty",
+      sporty: "Sporty",
       minimal: "Minimal",
     },
     styleDescs: {
-      casual:  "Everyday relaxed looks",
+      casual: "Everyday relaxed looks",
       elegant: "Polished & refined",
-      sporty:  "Athletic & energetic",
+      sporty: "Athletic & energetic",
       minimal: "Clean & understated",
     },
   },
@@ -341,8 +357,6 @@ const en = {
     backHome: "Back to Home",
   },
 } as const;
-
-export type Translations = typeof en;
 
 // ── Spanish ──────────────────────────────────────────────────────────────────
 const es: Translations = {
@@ -436,7 +450,8 @@ const es: Translations = {
   outfits: {
     title: "Lookbook",
     ootdTitle: "Outfit del día",
-    ootdSubtitle: "Documenta tu estilo diario y guarda tus combinaciones favoritas.",
+    ootdSubtitle:
+      "Documenta tu estilo diario y guarda tus combinaciones favoritas.",
     logToday: "Registrar hoy",
     savedLooks: "Looks guardados",
     empty: "No hay outfits guardados todavía.",
@@ -449,7 +464,8 @@ const es: Translations = {
     title: "Crear Look",
     namePlaceholder: "ej. Brunch con amigas, Viernes casual",
     nameLabel: "Nombra tu look",
-    selectedCount: (n: number) => `Selecciona prendas para combinar (${n} seleccionadas)`,
+    selectedCount: (n: number) =>
+      `Selecciona prendas para combinar (${n} seleccionadas)`,
     saveButton: "Guardar look",
     selectAtLeastOne: "Por favor selecciona al menos una prenda.",
     defaultName: "Mi look personalizado",
@@ -486,7 +502,10 @@ const es: Translations = {
       outfitsFor: (n: number) => `${n} outfit${n > 1 ? "s" : ""} para ti`,
       aiCurated: "Curado por IA",
       weatherAIPicked: "La IA eligió prendas adecuadas para el clima",
-      error: { title: "Algo salió mal.", subtitle: "Por favor inténtalo de nuevo." },
+      error: {
+        title: "Algo salió mal.",
+        subtitle: "Por favor inténtalo de nuevo.",
+      },
       empty: {
         title: "Tu estilista IA está lista",
         subtitle: "Elige una ocasión y toca Generar. La IA tendrá en cuenta:",
@@ -503,7 +522,8 @@ const es: Translations = {
     },
     fromPhoto: {
       title: "Estiliza una prenda desde foto",
-      subtitle: "Sube o toma una foto de cualquier prenda — la IA la detectará y sugerirá 3 formas de combinarla.",
+      subtitle:
+        "Sube o toma una foto de cualquier prenda — la IA la detectará y sugerirá 3 formas de combinarla.",
       tapToAdd: "Toca para añadir una foto",
       photoHint: "Foto de una camisa, pantalón, vestido, zapatos…",
       suggestButton: "Sugerir outfits",
@@ -512,7 +532,8 @@ const es: Translations = {
       changePhoto: "Cambiar foto",
       tryAgain: "Intentar de nuevo",
       aiDetected: "Detectado por IA",
-      outfitsSuggested: (n: number) => `${n} outfit${n > 1 ? "s" : ""} sugerido${n > 1 ? "s" : ""}`,
+      outfitsSuggested: (n: number) =>
+        `${n} outfit${n > 1 ? "s" : ""} sugerido${n > 1 ? "s" : ""}`,
       emptyWardrobe: "No se encontraron prendas compatibles.",
       emptyWardrobeHint: "Añade más ropa a tu armario primero.",
       error: "No se pudo analizar la foto.",
@@ -527,7 +548,8 @@ const es: Translations = {
       colorLabel: "¿De qué color? (Opcional)",
       colorPlaceholder: "ej. Negro, Floral, Blanco",
       checkButton: "Revisar mi armario",
-      similarItems: (n: number) => `Ya tienes ${n} prenda${n > 1 ? "s" : ""} similar${n > 1 ? "es" : ""}`,
+      similarItems: (n: number) =>
+        `Ya tienes ${n} prenda${n > 1 ? "s" : ""} similar${n > 1 ? "es" : ""}`,
       freshAddition: "¡Sería una adición novedosa!",
       categories: {
         tops: "Top / Camisa",
@@ -540,7 +562,8 @@ const es: Translations = {
     },
     rate: {
       title: "Puntúa mi outfit",
-      subtitle: "Sube una foto de tu outfit y la IA lo puntuará con consejos personalizados para mejorar tu look.",
+      subtitle:
+        "Sube una foto de tu outfit y la IA lo puntuará con consejos personalizados para mejorar tu look.",
       tapToAdd: "Toca para añadir una foto",
       photoHint: "Toma o sube una foto de tu outfit completo",
       rateButton: "Puntuar mi outfit",
@@ -558,7 +581,8 @@ const es: Translations = {
       sharing: "Creando imagen…",
       shareSuccess: "¡Compartido!",
       downloadSuccess: "¡Guardado en el dispositivo!",
-      downloadHint: "Tu tarjeta de puntuación fue guardada — compártela desde tu galería.",
+      downloadHint:
+        "Tu tarjeta de puntuación fue guardada — compártela desde tu galería.",
       scoreLabels: {
         exceptional: "Excepcional",
         great: "Gran look",
@@ -570,7 +594,8 @@ const es: Translations = {
     },
     mixmatch: {
       title: "Combinar",
-      subtitle: "Elige una prenda — la IA encuentra los mejores artículos para combinar.",
+      subtitle:
+        "Elige una prenda — la IA encuentra los mejores artículos para combinar.",
       pickItem: "Elige una Prenda",
       pickHint: "Toca cualquier prenda para seleccionarla",
       matchButton: "Buscar combinaciones",
@@ -586,22 +611,26 @@ const es: Translations = {
     },
     tryon: {
       title: "Prueba Virtual",
-      subtitle: "Sube tu foto y elige varias prendas para generar una vista previa de outfit completo.",
+      subtitle:
+        "Sube tu foto y elige varias prendas para generar una vista previa de outfit completo.",
       step1: "1. Sube tu Foto",
       step2: "2. Crea tu Outfit",
       uploadBtn: "Subir Foto",
       changeBtn: "Cambiar Foto",
-      selectItem: "Toca las prendas para seleccionarlas. Mezcla top + pantalón + zapatos.",
+      selectItem:
+        "Toca las prendas para seleccionarlas. Mezcla top + pantalón + zapatos.",
       tryOnButton: "Generar Vista de Outfit",
       generating: "Generando tu outfit…",
       resultTitle: "Tu Outfit Virtual",
-      generationNote: "Vista previa generada por IA — puede variar de los artículos reales.",
+      generationNote:
+        "Vista previa generada por IA — puede variar de los artículos reales.",
       tryAnother: "Probar Otra Combinación",
       download: "Guardar Imagen",
       clearAll: "Limpiar Todo",
       noWardrobe: "Primero añade prendas a tu armario.",
       error: "No se pudo generar la prueba. Inténtalo de nuevo.",
-      itemsSelected: (n: number) => n === 1 ? "1 prenda seleccionada" : `${n} prendas seleccionadas`,
+      itemsSelected: (n: number) =>
+        n === 1 ? "1 prenda seleccionada" : `${n} prendas seleccionadas`,
     },
   },
   calendar: {
@@ -645,15 +674,15 @@ const es: Translations = {
     saved: "¡Perfil guardado!",
     aiNote: "La IA usa tu perfil para personalizar outfits",
     styles: {
-      casual:  "Casual",
+      casual: "Casual",
       elegant: "Elegante",
-      sporty:  "Deportivo",
+      sporty: "Deportivo",
       minimal: "Minimalista",
     },
     styleDescs: {
-      casual:  "Looks relajados del día a día",
+      casual: "Looks relajados del día a día",
       elegant: "Sofisticado y refinado",
-      sporty:  "Atlético y dinámico",
+      sporty: "Atlético y dinámico",
       minimal: "Limpio y discreto",
     },
   },
@@ -762,7 +791,8 @@ const fr: Translations = {
   outfits: {
     title: "Lookbook",
     ootdTitle: "Tenue du jour",
-    ootdSubtitle: "Documentez votre style quotidien et sauvegardez vos combinaisons préférées.",
+    ootdSubtitle:
+      "Documentez votre style quotidien et sauvegardez vos combinaisons préférées.",
     logToday: "Enregistrer aujourd'hui",
     savedLooks: "Looks sauvegardés",
     empty: "Aucune tenue sauvegardée pour l'instant.",
@@ -775,7 +805,8 @@ const fr: Translations = {
     title: "Créer un look",
     namePlaceholder: "ex. Brunch entre amies, Vendredi décontracté",
     nameLabel: "Nommez votre look",
-    selectedCount: (n: number) => `Choisissez des pièces à combiner (${n} sélectionnée${n > 1 ? "s" : ""})`,
+    selectedCount: (n: number) =>
+      `Choisissez des pièces à combiner (${n} sélectionnée${n > 1 ? "s" : ""})`,
     saveButton: "Enregistrer le look",
     selectAtLeastOne: "Veuillez sélectionner au moins un article.",
     defaultName: "Mon look personnalisé",
@@ -812,10 +843,14 @@ const fr: Translations = {
       outfitsFor: (n: number) => `${n} tenue${n > 1 ? "s" : ""} pour vous`,
       aiCurated: "Sélectionné par l'IA",
       weatherAIPicked: "L'IA a choisi des articles adaptés à la météo",
-      error: { title: "Quelque chose s'est mal passé.", subtitle: "Veuillez réessayer." },
+      error: {
+        title: "Quelque chose s'est mal passé.",
+        subtitle: "Veuillez réessayer.",
+      },
       empty: {
         title: "Votre styliste IA est prête",
-        subtitle: "Choisissez une occasion et appuyez sur Générer. L'IA tiendra compte de :",
+        subtitle:
+          "Choisissez une occasion et appuyez sur Générer. L'IA tiendra compte de :",
         factors: [
           "La météo et la température du jour",
           "L'harmonie et la compatibilité des couleurs",
@@ -829,7 +864,8 @@ const fr: Translations = {
     },
     fromPhoto: {
       title: "Stylez un article depuis une photo",
-      subtitle: "Téléchargez ou prenez une photo de n'importe quel vêtement — l'IA le détecte et suggère 3 façons de le porter.",
+      subtitle:
+        "Téléchargez ou prenez une photo de n'importe quel vêtement — l'IA le détecte et suggère 3 façons de le porter.",
       tapToAdd: "Appuyez pour ajouter une photo",
       photoHint: "Photo d'une chemise, pantalon, robe, chaussures…",
       suggestButton: "Suggérer des tenues",
@@ -838,7 +874,8 @@ const fr: Translations = {
       changePhoto: "Changer de photo",
       tryAgain: "Réessayer",
       aiDetected: "Détecté par l'IA",
-      outfitsSuggested: (n: number) => `${n} tenue${n > 1 ? "s" : ""} suggérée${n > 1 ? "s" : ""}`,
+      outfitsSuggested: (n: number) =>
+        `${n} tenue${n > 1 ? "s" : ""} suggérée${n > 1 ? "s" : ""}`,
       emptyWardrobe: "Aucun article correspondant trouvé.",
       emptyWardrobeHint: "Ajoutez d'abord plus de vêtements à votre armoire.",
       error: "Impossible d'analyser la photo.",
@@ -853,7 +890,8 @@ const fr: Translations = {
       colorLabel: "Quelle couleur ? (Optionnel)",
       colorPlaceholder: "ex. Noir, Floral, Blanc",
       checkButton: "Vérifier mon armoire",
-      similarItems: (n: number) => `Vous possédez déjà ${n} article${n > 1 ? "s" : ""} similaire${n > 1 ? "s" : ""}`,
+      similarItems: (n: number) =>
+        `Vous possédez déjà ${n} article${n > 1 ? "s" : ""} similaire${n > 1 ? "s" : ""}`,
       freshAddition: "Ce serait un ajout original !",
       categories: {
         tops: "Haut / Chemise",
@@ -866,7 +904,8 @@ const fr: Translations = {
     },
     rate: {
       title: "Évaluez ma tenue",
-      subtitle: "Téléchargez une photo de votre tenue et l'IA la notera avec des conseils personnalisés.",
+      subtitle:
+        "Téléchargez une photo de votre tenue et l'IA la notera avec des conseils personnalisés.",
       tapToAdd: "Appuyez pour ajouter une photo",
       photoHint: "Prenez ou téléchargez une photo de votre tenue complète",
       rateButton: "Évaluer ma tenue",
@@ -884,7 +923,8 @@ const fr: Translations = {
       sharing: "Création de l'image…",
       shareSuccess: "Partagé !",
       downloadSuccess: "Enregistré sur l'appareil !",
-      downloadHint: "Votre carte de score a été enregistrée — partagez-la depuis votre galerie.",
+      downloadHint:
+        "Votre carte de score a été enregistrée — partagez-la depuis votre galerie.",
       scoreLabels: {
         exceptional: "Exceptionnel",
         great: "Super look",
@@ -896,11 +936,12 @@ const fr: Translations = {
     },
     mixmatch: {
       title: "Mixer & Assortir",
-      subtitle: "Choisissez une pièce — l'IA trouve les meilleurs articles à associer.",
+      subtitle:
+        "Choisissez une pièce — l'IA trouve les meilleurs articles à associer.",
       pickItem: "Choisir une pièce",
       pickHint: "Appuyez sur n'importe quelle pièce pour la sélectionner",
       matchButton: "Trouver des associations",
-      matching: "Recherche des meilleures associations…",
+      matching: "Recherche des meilleures associationsc��",
       resultTitle: "Meilleure combinaison",
       anchor: "Votre choix",
       saveToLookbook: "Enregistrer la combinaison",
@@ -912,22 +953,26 @@ const fr: Translations = {
     },
     tryon: {
       title: "Essayage Virtuel",
-      subtitle: "Téléchargez votre photo et sélectionnez plusieurs pièces pour un aperçu de tenue complète.",
+      subtitle:
+        "Téléchargez votre photo et sélectionnez plusieurs pièces pour un aperçu de tenue complète.",
       step1: "1. Téléchargez votre Photo",
       step2: "2. Composez votre Tenue",
       uploadBtn: "Télécharger Photo",
       changeBtn: "Changer Photo",
-      selectItem: "Appuyez pour sélectionner. Combinez haut + bas + chaussures.",
+      selectItem:
+        "Appuyez pour sélectionner. Combinez haut + bas + chaussures.",
       tryOnButton: "Générer l'aperçu tenue",
       generating: "Génération de votre tenue…",
       resultTitle: "Votre Tenue Virtuelle",
-      generationNote: "Aperçu généré par IA — l'apparence peut varier des articles réels.",
+      generationNote:
+        "Aperçu généré par IA — l'apparence peut varier des articles réels.",
       tryAnother: "Essayer une autre combinaison",
       download: "Sauvegarder",
       clearAll: "Tout effacer",
       noWardrobe: "Ajoutez d'abord des vêtements à votre garde-robe.",
       error: "Impossible de générer l'essayage. Réessayez.",
-      itemsSelected: (n: number) => n === 1 ? "1 pièce sélectionnée" : `${n} pièces sélectionnées`,
+      itemsSelected: (n: number) =>
+        n === 1 ? "1 pièce sélectionnée" : `${n} pièces sélectionnées`,
     },
   },
   calendar: {
@@ -942,13 +987,15 @@ const fr: Translations = {
     picker: {
       todayTitle: "Tenue du jour",
       futureDateTitle: "Date future",
-      futureDateMsg: "Les dates futures ne peuvent pas encore être enregistrées.",
+      futureDateMsg:
+        "Les dates futures ne peuvent pas encore être enregistrées.",
       removeLog: "Supprimer l'entrée de ce jour",
       noOutfits: "Aucune tenue sauvegardée.",
       noOutfitsHint: "Créez d'abord des tenues dans l'onglet Lookbook.",
       neverWorn: "Jamais porté",
       lastWorn: (n: number) => `Porté il y a ${n} jour${n !== 1 ? "s" : ""}`,
-      wornRecently: (n: number) => `Porté il y a ${n} jour${n !== 1 ? "s" : ""}`,
+      wornRecently: (n: number) =>
+        `Porté il y a ${n} jour${n !== 1 ? "s" : ""}`,
     },
     repeatRadar: "Radar de répétition",
     repeatRadarHint: "— porté au cours des 14 derniers jours",
@@ -971,15 +1018,15 @@ const fr: Translations = {
     saved: "Profil enregistré !",
     aiNote: "L'IA utilise votre profil pour personnaliser les tenues",
     styles: {
-      casual:  "Décontracté",
+      casual: "Décontracté",
       elegant: "Élégant",
-      sporty:  "Sportif",
+      sporty: "Sportif",
       minimal: "Minimaliste",
     },
     styleDescs: {
-      casual:  "Looks décontractés au quotidien",
+      casual: "Looks décontractés au quotidien",
       elegant: "Raffiné et soigné",
-      sporty:  "Athlétique et dynamique",
+      sporty: "Athlétique et dynamique",
       minimal: "Épuré et discret",
     },
   },
@@ -1088,7 +1135,8 @@ const pt: Translations = {
   outfits: {
     title: "Lookbook",
     ootdTitle: "Look do Dia",
-    ootdSubtitle: "Documente seu estilo diário e salve suas combinações favoritas.",
+    ootdSubtitle:
+      "Documente seu estilo diário e salve suas combinações favoritas.",
     logToday: "Registrar hoje",
     savedLooks: "Looks salvos",
     empty: "Nenhum look salvo ainda.",
@@ -1101,7 +1149,8 @@ const pt: Translations = {
     title: "Criar Look",
     namePlaceholder: "ex. Brunch com amigas, Sexta casual",
     nameLabel: "Nomeie seu look",
-    selectedCount: (n: number) => `Selecione peças para combinar (${n} selecionada${n !== 1 ? "s" : ""})`,
+    selectedCount: (n: number) =>
+      `Selecione peças para combinar (${n} selecionada${n !== 1 ? "s" : ""})`,
     saveButton: "Salvar look",
     selectAtLeastOne: "Selecione pelo menos uma peça.",
     defaultName: "Meu look personalizado",
@@ -1138,7 +1187,10 @@ const pt: Translations = {
       outfitsFor: (n: number) => `${n} look${n > 1 ? "s" : ""} para você`,
       aiCurated: "Curado por IA",
       weatherAIPicked: "A IA escolheu peças adequadas ao clima",
-      error: { title: "Algo deu errado.", subtitle: "Por favor tente novamente." },
+      error: {
+        title: "Algo deu errado.",
+        subtitle: "Por favor tente novamente.",
+      },
       empty: {
         title: "Sua estilista IA está pronta",
         subtitle: "Escolha uma ocasião e toque em Gerar. A IA vai considerar:",
@@ -1155,7 +1207,8 @@ const pt: Translations = {
     },
     fromPhoto: {
       title: "Estilize uma peça a partir de foto",
-      subtitle: "Envie ou tire uma foto de qualquer peça — a IA vai detectar e sugerir 3 formas de usar.",
+      subtitle:
+        "Envie ou tire uma foto de qualquer peça — a IA vai detectar e sugerir 3 formas de usar.",
       tapToAdd: "Toque para adicionar uma foto",
       photoHint: "Foto de uma camisa, calça, vestido, sapatos…",
       suggestButton: "Sugerir looks",
@@ -1164,7 +1217,8 @@ const pt: Translations = {
       changePhoto: "Mudar foto",
       tryAgain: "Tentar de novo",
       aiDetected: "Detectado pela IA",
-      outfitsSuggested: (n: number) => `${n} look${n > 1 ? "s" : ""} sugerido${n > 1 ? "s" : ""}`,
+      outfitsSuggested: (n: number) =>
+        `${n} look${n > 1 ? "s" : ""} sugerido${n > 1 ? "s" : ""}`,
       emptyWardrobe: "Nenhuma peça compatível encontrada.",
       emptyWardrobeHint: "Adicione mais roupas ao seu armário primeiro.",
       error: "Não foi possível analisar a foto.",
@@ -1179,7 +1233,8 @@ const pt: Translations = {
       colorLabel: "Qual cor? (Opcional)",
       colorPlaceholder: "ex. Preto, Floral, Branco",
       checkButton: "Verificar meu armário",
-      similarItems: (n: number) => `Você já tem ${n} peça${n > 1 ? "s" : ""} similar${n > 1 ? "es" : ""}`,
+      similarItems: (n: number) =>
+        `Você já tem ${n} peça${n > 1 ? "s" : ""} similar${n > 1 ? "es" : ""}`,
       freshAddition: "Essa seria uma adição nova!",
       categories: {
         tops: "Top / Camisa",
@@ -1192,7 +1247,8 @@ const pt: Translations = {
     },
     rate: {
       title: "Avaliar meu look",
-      subtitle: "Envie uma foto do seu look e a IA vai pontuar e dar dicas personalizadas para elevar seu estilo.",
+      subtitle:
+        "Envie uma foto do seu look e a IA vai pontuar e dar dicas personalizadas para elevar seu estilo.",
       tapToAdd: "Toque para adicionar uma foto",
       photoHint: "Tire ou envie uma foto do seu look completo",
       rateButton: "Avaliar meu look",
@@ -1210,7 +1266,8 @@ const pt: Translations = {
       sharing: "Criando imagem…",
       shareSuccess: "Compartilhado!",
       downloadSuccess: "Salvo no dispositivo!",
-      downloadHint: "Seu cartão de pontuação foi salvo — compartilhe-o pela galeria.",
+      downloadHint:
+        "Seu cartão de pontuação foi salvo — compartilhe-o pela galeria.",
       scoreLabels: {
         exceptional: "Excepcional",
         great: "Ótimo look",
@@ -1222,7 +1279,8 @@ const pt: Translations = {
     },
     mixmatch: {
       title: "Combinar",
-      subtitle: "Escolha uma peça — a IA encontra os melhores itens para combinar.",
+      subtitle:
+        "Escolha uma peça — a IA encontra os melhores itens para combinar.",
       pickItem: "Escolha uma Peça",
       pickHint: "Toque em qualquer item para selecioná-lo",
       matchButton: "Encontrar combinações",
@@ -1238,7 +1296,8 @@ const pt: Translations = {
     },
     tryon: {
       title: "Prova Virtual",
-      subtitle: "Envie sua foto e escolha várias peças para gerar uma prévia de look completo.",
+      subtitle:
+        "Envie sua foto e escolha várias peças para gerar uma prévia de look completo.",
       step1: "1. Envie sua Foto",
       step2: "2. Monte seu Look",
       uploadBtn: "Enviar Foto",
@@ -1247,13 +1306,15 @@ const pt: Translations = {
       tryOnButton: "Gerar Prévia do Look",
       generating: "Gerando sua prévia de look…",
       resultTitle: "Seu Look Virtual",
-      generationNote: "Prévia gerada por IA — a aparência pode variar dos itens reais.",
+      generationNote:
+        "Prévia gerada por IA — a aparência pode variar dos itens reais.",
       tryAnother: "Tentar Outra Combinação",
       download: "Salvar Imagem",
       clearAll: "Limpar Tudo",
       noWardrobe: "Adicione peças ao seu guarda-roupa primeiro.",
       error: "Não foi possível gerar a prova. Tente novamente.",
-      itemsSelected: (n: number) => n === 1 ? "1 peça selecionada" : `${n} peças selecionadas`,
+      itemsSelected: (n: number) =>
+        n === 1 ? "1 peça selecionada" : `${n} peças selecionadas`,
     },
   },
   calendar: {
@@ -1297,15 +1358,15 @@ const pt: Translations = {
     saved: "Perfil salvo!",
     aiNote: "A IA usa seu perfil para personalizar outfits",
     styles: {
-      casual:  "Casual",
+      casual: "Casual",
       elegant: "Elegante",
-      sporty:  "Esportivo",
+      sporty: "Esportivo",
       minimal: "Minimalista",
     },
     styleDescs: {
-      casual:  "Looks descontraídos do dia a dia",
+      casual: "Looks descontraídos do dia a dia",
       elegant: "Sofisticado e refinado",
-      sporty:  "Atlético e dinâmico",
+      sporty: "Atlético e dinâmico",
       minimal: "Limpo e discreto",
     },
   },
@@ -1414,7 +1475,8 @@ const it: Translations = {
   outfits: {
     title: "Lookbook",
     ootdTitle: "Outfit del giorno",
-    ootdSubtitle: "Documenta il tuo stile quotidiano e salva le combinazioni preferite.",
+    ootdSubtitle:
+      "Documenta il tuo stile quotidiano e salva le combinazioni preferite.",
     logToday: "Registra oggi",
     savedLooks: "Look salvati",
     empty: "Nessun outfit salvato.",
@@ -1427,7 +1489,8 @@ const it: Translations = {
     title: "Crea Look",
     namePlaceholder: "es. Brunch con amiche, Venerdì casual",
     nameLabel: "Dai un nome al look",
-    selectedCount: (n: number) => `Seleziona capi da combinare (${n} selezionat${n === 1 ? "o" : "i"})`,
+    selectedCount: (n: number) =>
+      `Seleziona capi da combinare (${n} selezionat${n === 1 ? "o" : "i"})`,
     saveButton: "Salva look",
     selectAtLeastOne: "Seleziona almeno un capo.",
     defaultName: "Il mio look personalizzato",
@@ -1481,7 +1544,8 @@ const it: Translations = {
     },
     fromPhoto: {
       title: "Stila un capo da una foto",
-      subtitle: "Carica o scatta una foto di qualsiasi capo — l'IA lo rileva e suggerisce 3 modi per abbinarlo.",
+      subtitle:
+        "Carica o scatta una foto di qualsiasi capo — l'IA lo rileva e suggerisce 3 modi per abbinarlo.",
       tapToAdd: "Tocca per aggiungere una foto",
       photoHint: "Foto di una camicia, pantaloni, abito, scarpe…",
       suggestButton: "Suggerisci outfit",
@@ -1490,7 +1554,8 @@ const it: Translations = {
       changePhoto: "Cambia foto",
       tryAgain: "Riprova",
       aiDetected: "Rilevato dall'IA",
-      outfitsSuggested: (n: number) => `${n} outfit suggerit${n === 1 ? "o" : "i"}`,
+      outfitsSuggested: (n: number) =>
+        `${n} outfit suggerit${n === 1 ? "o" : "i"}`,
       emptyWardrobe: "Nessun capo compatibile trovato.",
       emptyWardrobeHint: "Aggiungi prima altri capi al guardaroba.",
       error: "Impossibile analizzare la foto.",
@@ -1505,7 +1570,8 @@ const it: Translations = {
       colorLabel: "Che colore? (Opzionale)",
       colorPlaceholder: "es. Nero, Floreale, Bianco",
       checkButton: "Controlla il mio guardaroba",
-      similarItems: (n: number) => `Hai già ${n} capo${n > 1 ? "i" : ""} simile${n > 1 ? "i" : ""}`,
+      similarItems: (n: number) =>
+        `Hai già ${n} capo${n > 1 ? "i" : ""} simile${n > 1 ? "i" : ""}`,
       freshAddition: "Sarebbe un'aggiunta nuova!",
       categories: {
         tops: "Top / Camicia",
@@ -1518,7 +1584,8 @@ const it: Translations = {
     },
     rate: {
       title: "Valuta il mio outfit",
-      subtitle: "Carica una foto del tuo outfit e l'IA lo valuterà con consigli personalizzati per migliorare il tuo look.",
+      subtitle:
+        "Carica una foto del tuo outfit e l'IA lo valuterà con consigli personalizzati per migliorare il tuo look.",
       tapToAdd: "Tocca per aggiungere una foto",
       photoHint: "Scatta o carica una foto del tuo outfit completo",
       rateButton: "Valuta il mio outfit",
@@ -1536,7 +1603,8 @@ const it: Translations = {
       sharing: "Creazione immagine…",
       shareSuccess: "Condiviso!",
       downloadSuccess: "Salvato sul dispositivo!",
-      downloadHint: "La tua scheda punteggio è stata salvata — condividila dalla galleria.",
+      downloadHint:
+        "La tua scheda punteggio è stata salvata — condividila dalla galleria.",
       scoreLabels: {
         exceptional: "Eccezionale",
         great: "Gran look",
@@ -1564,7 +1632,8 @@ const it: Translations = {
     },
     tryon: {
       title: "Prova Virtuale",
-      subtitle: "Carica la tua foto e scegli più capi per generare un'anteprima outfit completa.",
+      subtitle:
+        "Carica la tua foto e scegli più capi per generare un'anteprima outfit completa.",
       step1: "1. Carica la tua Foto",
       step2: "2. Componi il tuo Outfit",
       uploadBtn: "Carica Foto",
@@ -1573,13 +1642,15 @@ const it: Translations = {
       tryOnButton: "Genera Anteprima Outfit",
       generating: "Generazione dell'anteprima outfit…",
       resultTitle: "Il Tuo Outfit Virtuale",
-      generationNote: "Anteprima generata dall'IA — l'aspetto può variare dagli articoli reali.",
+      generationNote:
+        "Anteprima generata dall'IA — l'aspetto può variare dagli articoli reali.",
       tryAnother: "Prova un'Altra Combinazione",
       download: "Salva Immagine",
       clearAll: "Cancella Tutto",
       noWardrobe: "Aggiungi prima dei capi al tuo guardaroba.",
       error: "Impossibile generare la prova. Riprova.",
-      itemsSelected: (n: number) => n === 1 ? "1 capo selezionato" : `${n} capi selezionati`,
+      itemsSelected: (n: number) =>
+        n === 1 ? "1 capo selezionato" : `${n} capi selezionati`,
     },
   },
   calendar: {
@@ -1600,7 +1671,8 @@ const it: Translations = {
       noOutfitsHint: "Crea prima gli outfit nella scheda Lookbook.",
       neverWorn: "Mai indossato",
       lastWorn: (n: number) => `Indossato ${n} giorn${n === 1 ? "o" : "i"} fa`,
-      wornRecently: (n: number) => `Indossato ${n} giorn${n === 1 ? "o" : "i"} fa`,
+      wornRecently: (n: number) =>
+        `Indossato ${n} giorn${n === 1 ? "o" : "i"} fa`,
     },
     repeatRadar: "Radar Ripetizioni",
     repeatRadarHint: "— indossato negli ultimi 14 giorni",
@@ -1623,15 +1695,15 @@ const it: Translations = {
     saved: "Profilo salvato!",
     aiNote: "L'IA usa il tuo profilo per personalizzare i look",
     styles: {
-      casual:  "Casual",
+      casual: "Casual",
       elegant: "Elegante",
-      sporty:  "Sportivo",
+      sporty: "Sportivo",
       minimal: "Minimalista",
     },
     styleDescs: {
-      casual:  "Look rilassati di tutti i giorni",
+      casual: "Look rilassati di tutti i giorni",
       elegant: "Raffinato e curato",
-      sporty:  "Atletico e dinamico",
+      sporty: "Atletico e dinamico",
       minimal: "Pulito e discreto",
     },
   },

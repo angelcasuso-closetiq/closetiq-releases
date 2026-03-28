@@ -34,17 +34,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useT() {
+// Cambiamos el nombre de la función para "despertar" a la app
+export function useTranslation() {
   const context = useContext(LanguageContext);
-
-  // Si React se confunde y dice que es null, devolvemos un objeto de emergencia
   if (!context) {
-    return {
-      lang: "en",
-      setLang: () => {},
-      t: translations["en"], // Esto evita que 't' sea null
-    };
+    // Si sigue fallando, devolvemos esto para que la pantalla NO sea blanca
+    return { lang: "en", setLang: () => {}, t: translations["en"] };
   }
-
   return context;
 }
+
+// Mantenemos useT solo para que no explote el resto, pero que use la lógica nueva
+export const useT = useTranslation;
