@@ -215,11 +215,38 @@ export default function ProfilePage() {
               <InitialsAvatar name={name} />
             )}
 
-            <input 
-              type="file" 
-              accept="*/*" 
-              onChange={handleImageUpload} 
-              />
+            {/* BOTÓN GALERÍA */}
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              onChange={handleImageUpload}
+              id="gallery"
+              className="hidden"
+            />
+
+            <label
+              htmlFor="gallery"
+              className="bg-gray-200 px-3 py-2 rounded cursor-pointer text-xs"
+            >
+              🖼️ Galería
+            </label>
+
+            {/* BOTÓN CÁMARA */}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleImageUpload}
+              id="camera"
+              className="hidden"
+            />
+
+            <label
+              htmlFor="camera"
+              className="bg-blue-500 text-white px-3 py-2 rounded cursor-pointer text-xs ml-2"
+            >
+              📸 Cámara
+            </label>
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
             <Sparkles className="w-3 h-3" />
