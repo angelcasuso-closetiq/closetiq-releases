@@ -4,7 +4,20 @@ import { Button, Input, Select, Label } from "@/components/ui-elements";
 import { useCreateClothing } from "@/hooks/use-clothes";
 import { useImageUpload, type UploadResult } from "@/hooks/use-upload";
 import { useLocation } from "wouter";
-import { X, Camera, CheckCircle2, Sparkles, Wand2, AlertCircle, Tag, Palette, Shirt, Leaf, Layers, Grid3X3 } from "lucide-react";
+import {
+  X,
+  Camera,
+  CheckCircle2,
+  Sparkles,
+  Wand2,
+  AlertCircle,
+  Tag,
+  Palette,
+  Shirt,
+  Leaf,
+  Layers,
+  Grid3X3,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
 
@@ -144,7 +157,7 @@ export default function AddClothingPage() {
         style: form.style || null,
         pattern: form.pattern || null,
       },
-      { onSuccess: () => setLocation("/") }
+      { onSuccess: () => setLocation("/") },
     );
   };
 
@@ -154,46 +167,45 @@ export default function AddClothingPage() {
   const canSubmit = isUploadDone && !createMutation.isPending;
 
   const CATEGORIES = [
-    { value: "tops",        label: t.addClothing.categories.tops },
-    { value: "bottoms",     label: t.addClothing.categories.bottoms },
-    { value: "dresses",     label: t.addClothing.categories.dresses },
-    { value: "outerwear",   label: t.addClothing.categories.outerwear },
-    { value: "shoes",       label: t.addClothing.categories.shoes },
+    { value: "tops", label: t.addClothing.categories.tops },
+    { value: "bottoms", label: t.addClothing.categories.bottoms },
+    { value: "dresses", label: t.addClothing.categories.dresses },
+    { value: "outerwear", label: t.addClothing.categories.outerwear },
+    { value: "shoes", label: t.addClothing.categories.shoes },
     { value: "accessories", label: t.addClothing.categories.accessories },
   ];
 
   const SEASONS = [
-    { value: "all",    label: t.addClothing.seasons.all },
+    { value: "all", label: t.addClothing.seasons.all },
     { value: "spring", label: t.addClothing.seasons.spring },
     { value: "summer", label: t.addClothing.seasons.summer },
-    { value: "fall",   label: t.addClothing.seasons.fall },
+    { value: "fall", label: t.addClothing.seasons.fall },
     { value: "winter", label: t.addClothing.seasons.winter },
   ];
 
   const STYLES = [
-    { value: "casual",  label: t.addClothing.styles.casual },
-    { value: "formal",  label: t.addClothing.styles.formal },
-    { value: "sport",   label: t.addClothing.styles.sport },
+    { value: "casual", label: t.addClothing.styles.casual },
+    { value: "formal", label: t.addClothing.styles.formal },
+    { value: "sport", label: t.addClothing.styles.sport },
     { value: "evening", label: t.addClothing.styles.evening },
-    { value: "work",    label: t.addClothing.styles.work },
+    { value: "work", label: t.addClothing.styles.work },
   ];
 
   const PATTERNS = [
-    { value: "solid",     label: t.addClothing.patterns.solid },
-    { value: "stripes",   label: t.addClothing.patterns.stripes },
-    { value: "floral",    label: t.addClothing.patterns.floral },
-    { value: "denim",     label: t.addClothing.patterns.denim },
-    { value: "plaid",     label: t.addClothing.patterns.plaid },
+    { value: "solid", label: t.addClothing.patterns.solid },
+    { value: "stripes", label: t.addClothing.patterns.stripes },
+    { value: "floral", label: t.addClothing.patterns.floral },
+    { value: "denim", label: t.addClothing.patterns.denim },
+    { value: "plaid", label: t.addClothing.patterns.plaid },
     { value: "checkered", label: t.addClothing.patterns.checkered },
-    { value: "graphic",   label: t.addClothing.patterns.graphic },
-    { value: "animal",    label: t.addClothing.patterns.animal },
+    { value: "graphic", label: t.addClothing.patterns.graphic },
+    { value: "animal", label: t.addClothing.patterns.animal },
   ];
 
   return (
     <Layout title={t.addClothing.title}>
       <div className="px-6 py-4 overflow-y-auto">
         <form onSubmit={handleSubmit} className="space-y-5 pb-8">
-
           {/* ── Photo Upload ── */}
           <div className="space-y-2">
             <Label>{t.addClothing.photo}</Label>
@@ -232,13 +244,19 @@ export default function AddClothingPage() {
                           <div className="relative w-20 h-20 flex items-center justify-center">
                             <motion.div
                               animate={{ rotate: 360 }}
-                              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                              transition={{
+                                duration: 2,
+                                repeat: Infinity,
+                                ease: "linear",
+                              }}
                               className="absolute inset-0 rounded-full border-2 border-transparent border-t-white/60 border-r-white/30"
                             />
                             <Wand2 className="w-8 h-8 text-white" />
                           </div>
                           <div className="text-center">
-                            <p className="text-white font-semibold text-sm">{t.addClothing.scanning}</p>
+                            <p className="text-white font-semibold text-sm">
+                              {t.addClothing.scanning}
+                            </p>
                           </div>
                         </motion.div>
                       )}
@@ -261,7 +279,10 @@ export default function AddClothingPage() {
 
                     <button
                       type="button"
-                      onClick={(e) => { e.stopPropagation(); clearPhoto(); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        clearPhoto();
+                      }}
                       data-testid="button-clear-photo"
                       className="absolute top-3 right-3 p-2 bg-black/60 text-white rounded-full backdrop-blur-md"
                     >
@@ -275,18 +296,27 @@ export default function AddClothingPage() {
                     animate={{ opacity: 1 }}
                     className="flex flex-col items-center gap-3 p-8 text-center"
                   >
-                    <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${uploadError ? "bg-destructive/10" : "bg-secondary"}`}>
-                      {uploadError
-                        ? <AlertCircle className="w-8 h-8 text-destructive" />
-                        : <Camera className="w-8 h-8 text-muted-foreground" />
-                      }
+                    <div
+                      className={`w-16 h-16 rounded-2xl flex items-center justify-center ${uploadError ? "bg-destructive/10" : "bg-secondary"}`}
+                    >
+                      {uploadError ? (
+                        <AlertCircle className="w-8 h-8 text-destructive" />
+                      ) : (
+                        <Camera className="w-8 h-8 text-muted-foreground" />
+                      )}
                     </div>
                     {uploadError ? (
                       <>
-                        <p className="text-sm font-medium text-destructive">{uploadError}</p>
+                        <p className="text-sm font-medium text-destructive">
+                          {uploadError}
+                        </p>
                         <button
                           type="button"
-                          onClick={(e) => { e.stopPropagation(); clearPhoto(); fileInputRef.current?.click(); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            clearPhoto();
+                            fileInputRef.current?.click();
+                          }}
                           className="text-sm font-medium text-primary underline"
                         >
                           {t.common.close}
@@ -295,8 +325,12 @@ export default function AddClothingPage() {
                     ) : (
                       <>
                         <div>
-                          <p className="font-semibold text-foreground">{t.addClothing.tapToAdd}</p>
-                          <p className="text-sm text-muted-foreground mt-1">{t.addClothing.aiAutoDetect}</p>
+                          <p className="font-semibold text-foreground">
+                            {t.addClothing.tapToAdd}
+                          </p>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {t.addClothing.aiAutoDetect}
+                          </p>
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/70 px-3 py-1.5 rounded-full">
                           <Sparkles className="w-3.5 h-3.5 text-primary" />
@@ -311,8 +345,7 @@ export default function AddClothingPage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
-                capture="environment"
+                accept="image/png,image/jpeg"
                 onChange={handleFileChange}
                 className="hidden"
                 data-testid="input-file-upload"
@@ -336,8 +369,12 @@ export default function AddClothingPage() {
                         <Sparkles className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-foreground">{t.addClothing.aiBanner.title}</p>
-                        <p className="text-xs text-muted-foreground">{t.addClothing.aiBanner.subtitle}</p>
+                        <p className="text-sm font-bold text-foreground">
+                          {t.addClothing.aiBanner.title}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {t.addClothing.aiBanner.subtitle}
+                        </p>
                       </div>
                     </div>
                     <button
@@ -389,8 +426,14 @@ export default function AddClothingPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">{t.addClothing.category} *</label>
-                {aiDetected.has("category") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
+                <label className="block text-sm font-medium text-foreground">
+                  {t.addClothing.category} *
+                </label>
+                {aiDetected.has("category") && (
+                  <span className="text-primary text-xs font-bold">
+                    {t.addClothing.aiLabel}
+                  </span>
+                )}
               </div>
               <Select
                 name="category"
@@ -398,18 +441,30 @@ export default function AddClothingPage() {
                 value={form.category}
                 onChange={(e) => setField("category", e.target.value)}
                 data-testid="select-category"
-                className={aiDetected.has("category") ? "border-primary/40 bg-primary/5" : ""}
+                className={
+                  aiDetected.has("category")
+                    ? "border-primary/40 bg-primary/5"
+                    : ""
+                }
               >
                 {CATEGORIES.map((cat) => (
-                  <option key={cat.value} value={cat.value}>{cat.label}</option>
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </option>
                 ))}
               </Select>
             </div>
 
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">{t.addClothing.color}</label>
-                {aiDetected.has("color") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
+                <label className="block text-sm font-medium text-foreground">
+                  {t.addClothing.color}
+                </label>
+                {aiDetected.has("color") && (
+                  <span className="text-primary text-xs font-bold">
+                    {t.addClothing.aiLabel}
+                  </span>
+                )}
               </div>
               <Input
                 name="color"
@@ -417,13 +472,19 @@ export default function AddClothingPage() {
                 value={form.color}
                 onChange={(e) => setField("color", e.target.value)}
                 data-testid="input-color"
-                className={aiDetected.has("color") ? "border-primary/40 bg-primary/5" : ""}
+                className={
+                  aiDetected.has("color")
+                    ? "border-primary/40 bg-primary/5"
+                    : ""
+                }
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">{t.addClothing.brand}</label>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              {t.addClothing.brand}
+            </label>
             <Input
               name="brand"
               placeholder={t.addClothing.brandPlaceholder}
@@ -435,18 +496,30 @@ export default function AddClothingPage() {
 
           <div>
             <div className="flex items-center gap-1.5 mb-2">
-              <label className="block text-sm font-medium text-foreground">{t.addClothing.pattern}</label>
-              {aiDetected.has("pattern") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
+              <label className="block text-sm font-medium text-foreground">
+                {t.addClothing.pattern}
+              </label>
+              {aiDetected.has("pattern") && (
+                <span className="text-primary text-xs font-bold">
+                  {t.addClothing.aiLabel}
+                </span>
+              )}
             </div>
             <Select
               name="pattern"
               value={form.pattern}
               onChange={(e) => setField("pattern", e.target.value)}
               data-testid="select-pattern"
-              className={aiDetected.has("pattern") ? "border-primary/40 bg-primary/5" : ""}
+              className={
+                aiDetected.has("pattern")
+                  ? "border-primary/40 bg-primary/5"
+                  : ""
+              }
             >
               {PATTERNS.map((p) => (
-                <option key={p.value} value={p.value}>{p.label}</option>
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
               ))}
             </Select>
           </div>
@@ -454,36 +527,60 @@ export default function AddClothingPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">{t.addClothing.season}</label>
-                {aiDetected.has("season") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
+                <label className="block text-sm font-medium text-foreground">
+                  {t.addClothing.season}
+                </label>
+                {aiDetected.has("season") && (
+                  <span className="text-primary text-xs font-bold">
+                    {t.addClothing.aiLabel}
+                  </span>
+                )}
               </div>
               <Select
                 name="season"
                 value={form.season}
                 onChange={(e) => setField("season", e.target.value)}
                 data-testid="select-season"
-                className={aiDetected.has("season") ? "border-primary/40 bg-primary/5" : ""}
+                className={
+                  aiDetected.has("season")
+                    ? "border-primary/40 bg-primary/5"
+                    : ""
+                }
               >
                 {SEASONS.map((s) => (
-                  <option key={s.value} value={s.value}>{s.label}</option>
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
                 ))}
               </Select>
             </div>
 
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <label className="block text-sm font-medium text-foreground">{t.addClothing.style}</label>
-                {aiDetected.has("style") && <span className="text-primary text-xs font-bold">{t.addClothing.aiLabel}</span>}
+                <label className="block text-sm font-medium text-foreground">
+                  {t.addClothing.style}
+                </label>
+                {aiDetected.has("style") && (
+                  <span className="text-primary text-xs font-bold">
+                    {t.addClothing.aiLabel}
+                  </span>
+                )}
               </div>
               <Select
                 name="style"
                 value={form.style}
                 onChange={(e) => setField("style", e.target.value)}
                 data-testid="select-style"
-                className={aiDetected.has("style") ? "border-primary/40 bg-primary/5" : ""}
+                className={
+                  aiDetected.has("style")
+                    ? "border-primary/40 bg-primary/5"
+                    : ""
+                }
               >
                 {STYLES.map((s) => (
-                  <option key={s.value} value={s.value}>{s.label}</option>
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
                 ))}
               </Select>
             </div>
