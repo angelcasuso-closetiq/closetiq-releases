@@ -72,8 +72,16 @@ export async function registerRoutes(
     upload.single("image"),
     async (req, res) => {
       if (!req.file) return res.status(400).json({ message: "No file" });
+      // 🔥 Simulación de IA (temporal pero funcional)
+      const fakeAI = {
+        color: "white",
+        category: "tops",
+        type: "blusa",
+      };
+
       res.json({
         url: `/uploads/${req.file.filename}`,
+        ...fakeAI,
       });
     },
   );
