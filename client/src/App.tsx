@@ -30,20 +30,16 @@ function Router() {
   );
 }
 
-import { LanguageProvider } from "@/i18n/LanguageContext";
-
 function App() {
   return (
-    <LanguageProvider>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <div className="bg-muted min-h-screen">
-            <Router />
-          </div>
-          <Toaster />
-        </TooltipProvider>
-      </QueryClientProvider>
-    </LanguageProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <div className="bg-muted min-h-screen">
+          <Router />
+        </div>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
 
