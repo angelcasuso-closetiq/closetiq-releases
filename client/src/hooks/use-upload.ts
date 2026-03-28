@@ -17,8 +17,6 @@ export function useImageUpload() {
     },
   });
 }
-import { api } from "@shared/routes";
-
 export type UploadResult = {
   url: string;
   detectedType?: string;
@@ -28,18 +26,4 @@ export type UploadResult = {
   detectedSeason?: string;
   detectedPattern?: string;
 };
-
-mutationFn: async (formData: FormData) => {
-  const res = await fetch("/api/uploads", {
-    method: "POST",
-    body: formData,
-  });
-
-  if (!res.ok) {
-    throw new Error("Upload failed");
-  }
-
-  const data = await res.json();
-
-  return data; // 🔥 SOLO ESTO
-};
+  
