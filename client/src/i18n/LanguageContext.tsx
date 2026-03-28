@@ -35,5 +35,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 }
 
 export function useT() {
-  return useContext(LanguageContext);
+  const context = useContext(LanguageContext);
+
+  if (!context) {
+    throw new Error("useT must be used within LanguageProvider");
+  }
+
+  return context;
 }
