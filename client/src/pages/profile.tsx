@@ -57,7 +57,7 @@ export default function ProfilePage() {
     input.type = "file";
 
     // 🔥 CLAVE: esto obliga selector completo
-    input.setAttribute("accept", "image/*");
+    input.setAttribute("accept", "*/*");
     input.removeAttribute("capture"); // 🔥 evita cámara
 
     input.onchange = (event: any) => {
