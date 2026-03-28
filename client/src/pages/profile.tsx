@@ -52,6 +52,19 @@ export default function ProfilePage() {
   const [preferredStyle, setPreferredStyle] = useState("");
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const openPicker = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/jpeg,image/png";
+
+    input.onchange = (e: any) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        handleImageUpload({ target: { files: [file] } } as any);
+      }
+    };
+    input.click();
+  };
   const [topSize, setTopSize] = useState("");
   const [bottomSize, setBottomSize] = useState("");
   const [dressSize, setDressSize] = useState("");
@@ -216,37 +229,13 @@ export default function ProfilePage() {
             )}
 
             {/* BOTÓN GALERÍA */}
-            <input
-              type="file"
-              accept="image/jpeg,image/png"
-              onChange={handleImageUpload}
-              id="gallery"
-              className="hidden"
-            />
 
-            <label
-              htmlFor="gallery"
-              className="bg-gray-200 px-3 py-2 rounded cursor-pointer text-xs"
+            <button
+              onClick={openPicker}
+              className="bg-gray-200 px-3 py-2 rounded text-xs"
             >
               🖼️ Galería
-            </label>
-
-            {/* BOTÓN CÁMARA */}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleImageUpload}
-              id="camera"
-              className="hidden"
-            />
-
-            <label
-              htmlFor="camera"
-              className="bg-blue-500 text-white px-3 py-2 rounded cursor-pointer text-xs ml-2"
-            >
-              📸 Cámara
-            </label>
+            </button>
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
             <Sparkles className="w-3 h-3" />
