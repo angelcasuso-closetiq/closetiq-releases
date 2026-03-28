@@ -62,15 +62,21 @@ export function ClothingCard({
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-white/5 p-3 rounded-xl">
                     <p className="text-xs text-white/40 mb-1">Talla Top</p>
-                    <p className="font-medium">{item.topSize || "—"}</p>
+                    <p className="font-medium">
+                      {(item as any).topSize || "-"}
+                    </p>
                   </div>
                   <div className="bg-white/5 p-3 rounded-xl">
                     <p className="text-xs text-white/40 mb-1">Talla Bottom</p>
-                    <p className="font-medium">{item.bottomSize || "—"}</p>
+                    <p className="font-medium">
+                      {(item as any).bottomSize || "-"}
+                    </p>
                   </div>
                   <div className="bg-white/5 p-3 rounded-xl">
                     <p className="text-xs text-white/40 mb-1">Calzado</p>
-                    <p className="font-medium">{item.shoeSize || "—"}</p>
+                    <p className="font-medium">
+                      {(item as any).shoeSize || "-"}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -92,7 +98,9 @@ export function ClothingCard({
         <img
           src={
             item.imageUrl
-              ? `https://style-assistant.replit.app${item.imageUrl}`
+              ? item.imageUrl.startsWith("http")
+                ? item.imageUrl
+                : `https://style-assistant.replit.app${item.imageUrl}`
               : ""
           }
           alt={`${item.color} ${item.category}`}
