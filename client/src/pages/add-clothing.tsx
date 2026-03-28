@@ -122,7 +122,11 @@ export default function AddClothingPage() {
 
     try {
       const result = await uploadMutation.mutateAsync(file);
-      setUploadedUrl(result.url);
+      const fullUrl = result.url.startsWith("http")
+        ? result.url
+        : `https://style-assistant.replit.app${result.url}`;
+
+      setUploadedUrl(fullUrl);
       applyAIResults(result);
     } catch {
       setUploadError(t.addClothing.uploadError);
