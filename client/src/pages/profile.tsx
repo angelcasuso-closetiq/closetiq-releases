@@ -56,9 +56,8 @@ export default function ProfilePage() {
     const input = document.createElement("input");
     input.type = "file";
 
-    // 🔥 CLAVE: esto obliga selector completo
-    input.setAttribute("accept", "*/*");
-    input.removeAttribute("capture"); // 🔥 evita cámara
+    // 🔥 CLAVE FINAL (esto soluciona TODO)
+    input.accept = "*/*";
 
     input.onchange = (event: any) => {
       const file = event.target.files?.[0];
@@ -66,13 +65,11 @@ export default function ProfilePage() {
 
       console.log("Archivo elegido:", file.name);
 
-      // 👉 aquí llamas tu flujo normal
       handleImageUpload({
         target: { files: [file] },
       } as any);
     };
 
-    // 🔥 FORZAR comportamiento
     document.body.appendChild(input);
     input.click();
     document.body.removeChild(input);
