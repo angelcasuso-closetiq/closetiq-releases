@@ -215,12 +215,11 @@ export default function ProfilePage() {
               <InitialsAvatar name={name} />
             )}
 
-            <input
-              type="file"
-              accept="image/jpeg,image/png"
-              onChange={handleImageUpload}
-              className="text-xs"
-            />
+            <input 
+              type="file" 
+              accept="*/*" 
+              onChange={handleImageUpload} 
+              />
           </div>
           <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
             <Sparkles className="w-3 h-3" />
