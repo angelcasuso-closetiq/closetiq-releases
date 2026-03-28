@@ -52,6 +52,7 @@ export default function AddClothingPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [aiDetected, setAiDetected] = useState<AIDetectedFields>(new Set());
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [detectedType, setDetectedType] = useState<string | null>(null);
   const [showAiBanner, setShowAiBanner] = useState(false);
 
@@ -116,9 +117,8 @@ export default function AddClothingPage() {
     setAiDetected(new Set());
     setShowAiBanner(false);
 
-    const reader = new FileReader();
-    reader.onload = (evt) => setPreview(evt.target?.result as string);
-    reader.readAsDataURL(file);
+    const localUrl = URL.createObjectURL(file);
+    setPreview(localUrl);
 
     try {
       const result = await uploadMutation.mutateAsync(file);
@@ -227,7 +227,7 @@ export default function AddClothingPage() {
                     className="absolute inset-0 rounded-2xl overflow-hidden"
                   >
                     <img
-                      src={preview}
+                      src={preview || ""}
                       alt="Clothing preview"
                       className="w-full h-full object-cover"
                     />
