@@ -4,7 +4,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import { LanguageProvider } from "@/i18n/LanguageContext";
 
 // Pages
 import WardrobePage from "@/pages/wardrobe";
@@ -30,6 +29,8 @@ function Router() {
     </Switch>
   );
 }
+
+import { LanguageProvider } from "@/i18n/LanguageContext";
 
 function App() {
   return (
