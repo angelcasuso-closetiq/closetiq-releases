@@ -9,11 +9,7 @@ type LanguageContextType = {
   t: Translations;
 };
 
-const LanguageContext = createContext<LanguageContextType>({
-  lang: "en",
-  setLang: () => {},
-  t: translations.en,
-});
+const LanguageContext = createContext<LanguageContextType | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
@@ -26,7 +22,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLang = (l: Lang) => {
     setLangState(l);
-    try { localStorage.setItem(STORAGE_KEY, l); } catch {}
+    try {
+      localStorage.setItem(STORAGE_KEY, l);
+    } catch {}
   };
 
   return (
