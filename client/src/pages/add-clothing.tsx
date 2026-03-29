@@ -165,7 +165,7 @@ export default function AddClothingPage() {
       },
       {
         onSuccess: () => {
-          setTimeout(() => setLocation("/"), 100);
+          window.location.href = "/";
         },
       },
     );
