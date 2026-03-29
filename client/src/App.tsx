@@ -12,7 +12,7 @@ import AssistantPage from "@/pages/assistant";
 import CalendarPage from "@/pages/calendar";
 import ProfilePage from "@/pages/profile";
 
-export default function App() {
+function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -33,3 +33,5 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+
+export default App;

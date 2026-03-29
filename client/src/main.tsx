@@ -4,10 +4,12 @@ import "./index.css";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 
 const rootElement = document.getElementById("root");
-if (!rootElement) throw new Error("Failed to find the root element");
 
-createRoot(rootElement).render(
-  <LanguageProvider>
-    <App />
-  </LanguageProvider>,
-);
+if (rootElement) {
+  const root = createRoot(rootElement);
+  root.render(
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>,
+  );
+}
