@@ -41,6 +41,7 @@ const DEFAULT_FORM: FormState = {
 type AIDetectedFields = Set<keyof FormState>;
 
 export default function AddClothingPage() {
+  console.log("AddClothingPage renderizado");
   const [, setLocation] = useLocation();
   const { t } = useT();
   const createMutation = useCreateClothing();
@@ -151,7 +152,10 @@ export default function AddClothingPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!uploadedUrl) { alert("No hay URL: " + uploadedUrl); return; }
+    if (!uploadedUrl) {
+      alert("No hay URL: " + uploadedUrl);
+      return;
+    }
 
     createMutation.mutate(
       {
@@ -164,7 +168,9 @@ export default function AddClothingPage() {
         pattern: form.pattern || null,
       },
       {
-        onError: (err) => { alert("Error: " + err.message); },
+        onError: (err) => {
+          alert("Error: " + err.message);
+        },
         onSuccess: () => {
           window.location.href = "/";
         },
@@ -365,7 +371,7 @@ export default function AddClothingPage() {
           </div>
 
           {/* ── AI Detection Results Banner ── */}
-          <AnimatePresence>
+          <AnimatePresence mode="wait">
             {showAiBanner && (
               <motion.div
                 initial={{ opacity: 0, y: -8, height: 0 }}
