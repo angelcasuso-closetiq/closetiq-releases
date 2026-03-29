@@ -151,7 +151,7 @@ export default function AddClothingPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!uploadedUrl) return;
+    if (!uploadedUrl) { alert("No hay URL: " + uploadedUrl); return; }
 
     createMutation.mutate(
       {
