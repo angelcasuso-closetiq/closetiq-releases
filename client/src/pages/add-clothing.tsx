@@ -164,6 +164,7 @@ export default function AddClothingPage() {
         pattern: form.pattern || null,
       },
       {
+        onError: (err) => { alert("Error: " + err.message); },
         onSuccess: () => {
           window.location.href = "/";
         },
