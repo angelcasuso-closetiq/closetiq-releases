@@ -72,17 +72,48 @@ export async function registerRoutes(
     upload.single("image"),
     async (req, res) => {
       if (!req.file) return res.status(400).json({ message: "No file" });
-      // 🔥 Simulación de IA (temporal pero funcional)
-      const fakeAI = {
-        color: "white",
-        category: "tops",
-        type: "blusa",
-      };
 
-      res.json({
-        url: `/uploads/${req.file.filename}`,
-        ...fakeAI,
-      });
+      const cloudinaryUrl = (req.file as any).path;
+
+      try {
+        const aiResponse = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "image_url",
+                  image_url: { url: cloudinaryUrl },
+                },
+                {
+                  type: "text",
+                  text: `Analyze this clothing item and respond ONLY with a JSON object with these exact keys:
+{
+  "detectedType": "short description of the item (e.g. white lace blouse)",
+  "detectedCategory": one of: "tops"|"bottoms"|"dresses"|"outerwear"|"shoes"|"accessories",
+  "detectedColor": "main color in English (e.g. white, navy blue, black)",
+  "detectedStyle": one of: "casual"|"formal"|"sport"|"evening"|"work",
+  "detectedSeason": one of: "all"|"spring"|"summer"|"fall"|"winter",
+  "detectedPattern": one of: "solid"|"stripes"|"floral"|"denim"|"plaid"|"checkered"|"graphic"|"animal"
+}
+Respond with JSON only, no markdown, no explanation.`,
+                },
+              ],
+            },
+          ],
+          max_tokens: 200,
+        });
+
+        const raw = aiResponse.choices[0].message.content ?? "{}";
+        const clean = raw.replace(/```json|```/g, "").trim();
+        const detected = JSON.parse(clean);
+
+        res.json({ url: cloudinaryUrl, ...detected });
+      } catch (err) {
+        // Si la IA falla, devuelve la URL igual
+        res.json({ url: cloudinaryUrl });
+      }
     },
   );
 
