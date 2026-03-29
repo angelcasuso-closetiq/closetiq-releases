@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 export function useImageUpload() {
   return useMutation({
     mutationFn: async (formData: FormData) => {
-      const res = await fetch("/api/uploads", {
+      const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,
       });
