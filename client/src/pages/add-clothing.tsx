@@ -158,7 +158,9 @@ export default function AddClothingPage() {
       },
       {
         onSuccess: () => {
-          window.location.href = "/";
+          requestAnimationFrame(() => {
+            window.location.href = "/";
+          });
         },
         onError: (err) => {
           console.error("Error guardando:", err);
