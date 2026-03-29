@@ -163,7 +163,11 @@ export default function AddClothingPage() {
         style: form.style || null,
         pattern: form.pattern || null,
       },
-      { onSuccess: () => setLocation("/") },
+      {
+        onSuccess: () => {
+          setTimeout(() => setLocation("/"), 100);
+        },
+      },
     );
   };
 
