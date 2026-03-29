@@ -40,172 +40,174 @@ const DEFAULT_FORM: FormState = {
 
 type AIDetectedFields = Set<keyof FormState>;
 
-const [, setLocation] = useLocation();
-const { t } = useT();
-const createMutation = useCreateClothing();
-const uploadMutation = useImageUpload();
-
-const [preview, setPreview] = useState<string | null>(null);
-const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
-const [uploadError, setUploadError] = useState<string | null>(null);
-const [form, setForm] = useState<FormState>(DEFAULT_FORM);
-const [aiDetected, setAiDetected] = useState<AIDetectedFields>(new Set());
-const [detectedType, setDetectedType] = useState<string | null>(null);
-const [showAiBanner, setShowAiBanner] = useState(false);
-
-const fileInputRef = useRef<HTMLInputElement>(null);
-
-const setField = (key: keyof FormState, value: string) => {
-  setForm((prev) => ({ ...prev, [key]: value }));
-  setAiDetected((prev) => {
-    const next = new Set(prev);
-    next.delete(key);
-    return next;
-  });
-};
-
-const applyAIResults = (result: UploadResult) => {
-  const detected: AIDetectedFields = new Set();
-  const updates: Partial<FormState> = {};
-
-  if (result.detectedType) {
-    setDetectedType(result.detectedType);
-  }
-  if (result.detectedCategory) {
-    updates.category = result.detectedCategory;
-    detected.add("category");
-  }
-  if (result.detectedColor) {
-    updates.color = result.detectedColor;
-    detected.add("color");
-  }
-  if (result.detectedStyle) {
-    updates.style = result.detectedStyle;
-    detected.add("style");
-  }
-  if (result.detectedSeason) {
-    updates.season = result.detectedSeason;
-    detected.add("season");
-  }
-  if (result.detectedPattern) {
-    updates.pattern = result.detectedPattern;
-    detected.add("pattern");
-  }
-
-  if (detected.size > 0) {
-    setForm((prev) => ({ ...prev, ...updates }));
-    setAiDetected(detected);
-    setShowAiBanner(true);
-    setTimeout(() => setShowAiBanner(false), 6000);
-  }
-};
-
-const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    setUploadError(t.addClothing.imageOnly);
-    return;
-  }
-
-  setUploadError(null);
-  setUploadedUrl(null);
-  setAiDetected(new Set());
-  setShowAiBanner(false);
-
-  const localUrl = URL.createObjectURL(file);
-  setPreview(localUrl);
-
-  try {
-    const formData = new FormData();
-    formData.append("image", file);
-
-    const result = await uploadMutation.mutateAsync(formData);
-
-    const fullUrl = result.url.startsWith("http")
-      ? result.url
-      : `https://style-assistant.replit.app${result.url}`;
-
-    setUploadedUrl(fullUrl);
-
-    applyAIResults(result); // 🔥 ESTA ES LA CLAVE
-  } catch (error) {
-    setUploadError(t.addClothing.uploadError);
-    setPreview(null);
-  }
-};
-const clearPhoto = () => {
-  setPreview(null);
-  setUploadedUrl(null);
-  setUploadError(null);
-  setAiDetected(new Set());
-  setDetectedType(null);
-  setShowAiBanner(false);
-  uploadMutation.reset();
-  setForm(DEFAULT_FORM);
-  if (fileInputRef.current) fileInputRef.current.value = "";
-};
-
-const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-  if (!uploadedUrl) return;
-
-  createMutation.mutate(
-    {
-      imageUrl: uploadedUrl,
-      category: form.category,
-      color: form.color || null,
-      brand: form.brand || null,
-      season: form.season || null,
-      style: form.style || null,
-      pattern: form.pattern || null,
-    },
-    { onSuccess: () => setLocation("/") },
-  );
-};
-
-const isUploading = uploadMutation.isPending;
-const isAnalyzing = isUploading;
-const isUploadDone = !!uploadedUrl;
-const canSubmit = isUploadDone && !createMutation.isPending;
-
-const CATEGORIES = [
-  { value: "tops", label: t.addClothing.categories.tops },
-  { value: "bottoms", label: t.addClothing.categories.bottoms },
-  { value: "dresses", label: t.addClothing.categories.dresses },
-  { value: "outerwear", label: t.addClothing.categories.outerwear },
-  { value: "shoes", label: t.addClothing.categories.shoes },
-  { value: "accessories", label: t.addClothing.categories.accessories },
-];
-
-const SEASONS = [
-  { value: "all", label: t.addClothing.seasons.all },
-  { value: "spring", label: t.addClothing.seasons.spring },
-  { value: "summer", label: t.addClothing.seasons.summer },
-  { value: "fall", label: t.addClothing.seasons.fall },
-  { value: "winter", label: t.addClothing.seasons.winter },
-];
-
-const STYLES = [
-  { value: "casual", label: t.addClothing.styles.casual },
-  { value: "formal", label: t.addClothing.styles.formal },
-  { value: "sport", label: t.addClothing.styles.sport },
-  { value: "evening", label: t.addClothing.styles.evening },
-  { value: "work", label: t.addClothing.styles.work },
-];
-
-const PATTERNS = [
-  { value: "solid", label: t.addClothing.patterns.solid },
-  { value: "stripes", label: t.addClothing.patterns.stripes },
-  { value: "floral", label: t.addClothing.patterns.floral },
-  { value: "denim", label: t.addClothing.patterns.denim },
-  { value: "plaid", label: t.addClothing.patterns.plaid },
-  { value: "checkered", label: t.addClothing.patterns.checkered },
-  { value: "graphic", label: t.addClothing.patterns.graphic },
-  { value: "animal", label: t.addClothing.patterns.animal },
-];
 export default function AddClothingPage() {
+  const [, setLocation] = useLocation();
+  const { t } = useT();
+  const createMutation = useCreateClothing();
+  const uploadMutation = useImageUpload();
+
+  const [preview, setPreview] = useState<string | null>(null);
+  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [form, setForm] = useState<FormState>(DEFAULT_FORM);
+  const [aiDetected, setAiDetected] = useState<AIDetectedFields>(new Set());
+  const [detectedType, setDetectedType] = useState<string | null>(null);
+  const [showAiBanner, setShowAiBanner] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const setField = (key: keyof FormState, value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setAiDetected((prev) => {
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+  };
+
+  const applyAIResults = (result: UploadResult) => {
+    const detected: AIDetectedFields = new Set();
+    const updates: Partial<FormState> = {};
+
+    if (result.detectedType) {
+      setDetectedType(result.detectedType);
+    }
+    if (result.detectedCategory) {
+      updates.category = result.detectedCategory;
+      detected.add("category");
+    }
+    if (result.detectedColor) {
+      updates.color = result.detectedColor;
+      detected.add("color");
+    }
+    if (result.detectedStyle) {
+      updates.style = result.detectedStyle;
+      detected.add("style");
+    }
+    if (result.detectedSeason) {
+      updates.season = result.detectedSeason;
+      detected.add("season");
+    }
+    if (result.detectedPattern) {
+      updates.pattern = result.detectedPattern;
+      detected.add("pattern");
+    }
+
+    if (detected.size > 0) {
+      setForm((prev) => ({ ...prev, ...updates }));
+      setAiDetected(detected);
+      setShowAiBanner(true);
+      setTimeout(() => setShowAiBanner(false), 6000);
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setUploadError(t.addClothing.imageOnly);
+      return;
+    }
+
+    setUploadError(null);
+    setUploadedUrl(null);
+    setAiDetected(new Set());
+    setShowAiBanner(false);
+
+    const localUrl = URL.createObjectURL(file);
+    setPreview(localUrl);
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const result = await uploadMutation.mutateAsync(formData);
+
+      const fullUrl = result.url.startsWith("http")
+        ? result.url
+        : `https://style-assistant.replit.app${result.url}`;
+
+      setUploadedUrl(fullUrl);
+
+      applyAIResults(result);
+    } catch (error) {
+      setUploadError(t.addClothing.uploadError);
+      setPreview(null);
+    }
+  };
+
+  const clearPhoto = () => {
+    setPreview(null);
+    setUploadedUrl(null);
+    setUploadError(null);
+    setAiDetected(new Set());
+    setDetectedType(null);
+    setShowAiBanner(false);
+    uploadMutation.reset();
+    setForm(DEFAULT_FORM);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!uploadedUrl) return;
+
+    createMutation.mutate(
+      {
+        imageUrl: uploadedUrl,
+        category: form.category,
+        color: form.color || null,
+        brand: form.brand || null,
+        season: form.season || null,
+        style: form.style || null,
+        pattern: form.pattern || null,
+      },
+      { onSuccess: () => setLocation("/") },
+    );
+  };
+
+  const isUploading = uploadMutation.isPending;
+  const isAnalyzing = isUploading;
+  const isUploadDone = !!uploadedUrl;
+  const canSubmit = isUploadDone && !createMutation.isPending;
+
+  const CATEGORIES = [
+    { value: "tops", label: t.addClothing.categories.tops },
+    { value: "bottoms", label: t.addClothing.categories.bottoms },
+    { value: "dresses", label: t.addClothing.categories.dresses },
+    { value: "outerwear", label: t.addClothing.categories.outerwear },
+    { value: "shoes", label: t.addClothing.categories.shoes },
+    { value: "accessories", label: t.addClothing.categories.accessories },
+  ];
+
+  const SEASONS = [
+    { value: "all", label: t.addClothing.seasons.all },
+    { value: "spring", label: t.addClothing.seasons.spring },
+    { value: "summer", label: t.addClothing.seasons.summer },
+    { value: "fall", label: t.addClothing.seasons.fall },
+    { value: "winter", label: t.addClothing.seasons.winter },
+  ];
+
+  const STYLES = [
+    { value: "casual", label: t.addClothing.styles.casual },
+    { value: "formal", label: t.addClothing.styles.formal },
+    { value: "sport", label: t.addClothing.styles.sport },
+    { value: "evening", label: t.addClothing.styles.evening },
+    { value: "work", label: t.addClothing.styles.work },
+  ];
+
+  const PATTERNS = [
+    { value: "solid", label: t.addClothing.patterns.solid },
+    { value: "stripes", label: t.addClothing.patterns.stripes },
+    { value: "floral", label: t.addClothing.patterns.floral },
+    { value: "denim", label: t.addClothing.patterns.denim },
+    { value: "plaid", label: t.addClothing.patterns.plaid },
+    { value: "checkered", label: t.addClothing.patterns.checkered },
+    { value: "graphic", label: t.addClothing.patterns.graphic },
+    { value: "animal", label: t.addClothing.patterns.animal },
+  ];
+
   return (
     <Layout>
       <div className="px-6 py-4 overflow-y-auto">
