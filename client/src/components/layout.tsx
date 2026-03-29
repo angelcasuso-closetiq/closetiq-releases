@@ -1,7 +1,14 @@
 import { useState, useRef, useEffect, ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Shirt, Layers, Sparkles, Plus, CalendarDays, ChevronDown, UserCircle } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  Shirt,
+  Layers,
+  Sparkles,
+  Plus,
+  CalendarDays,
+  ChevronDown,
+  UserCircle,
+} from "lucide-react";
 import { useT } from "@/i18n/LanguageContext";
 import { LANGUAGES, type Lang } from "@/i18n/translations";
 
@@ -21,7 +28,8 @@ function LanguageSelector() {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node))
+        setOpen(false);
     };
     if (open) document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -43,42 +51,38 @@ function LanguageSelector() {
       >
         <span>{current.flag}</span>
         <span className="text-foreground">{current.code.toUpperCase()}</span>
-        <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.97 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-2 w-40 bg-background border border-border rounded-2xl shadow-xl overflow-hidden z-50"
-            role="listbox"
-          >
-            {LANGUAGES.map((l) => (
-              <button
-                key={l.code}
-                role="option"
-                aria-selected={lang === l.code}
-                data-testid={`lang-option-${l.code}`}
-                onClick={() => handleSelect(l.code)}
-                className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm transition-colors text-left ${
-                  lang === l.code
-                    ? "bg-primary/8 text-primary font-semibold"
-                    : "text-foreground hover:bg-secondary"
-                }`}
-              >
-                <span className="text-base">{l.flag}</span>
-                <span>{l.label}</span>
-                {lang === l.code && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" />
-                )}
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div
+          className="absolute right-0 top-full mt-2 w-40 bg-background border border-border rounded-2xl shadow-xl overflow-hidden z-50"
+          role="listbox"
+        >
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              role="option"
+              aria-selected={lang === l.code}
+              data-testid={`lang-option-${l.code}`}
+              onClick={() => handleSelect(l.code)}
+              className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm transition-colors text-left ${
+                lang === l.code
+                  ? "bg-primary/8 text-primary font-semibold"
+                  : "text-foreground hover:bg-secondary"
+              }`}
+            >
+              <span className="text-base">{l.flag}</span>
+              <span>{l.label}</span>
+              {lang === l.code && (
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -105,7 +109,10 @@ export function Layout({ children, title, showAdd, addHref }: LayoutProps) {
         <div className="flex items-center gap-2">
           <LanguageSelector />
           {showAdd && addHref && (
-            <Link href={addHref} className="p-2 rounded-full bg-primary text-primary-foreground hover:scale-105 active:scale-95 transition-transform">
+            <Link
+              href={addHref}
+              className="p-2 rounded-full bg-primary text-primary-foreground hover:scale-105 active:scale-95 transition-transform"
+            >
               <Plus className="w-5 h-5" />
             </Link>
           )}
@@ -114,42 +121,38 @@ export function Layout({ children, title, showAdd, addHref }: LayoutProps) {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col relative">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="flex-1 flex flex-col"
-          >
-            {children}
-          </motion.div>
-        </AnimatePresence>
+        <div key={location} className="flex-1 flex flex-col">
+          {children}
+        </div>
       </main>
 
       {/* Bottom Navigation */}
       <nav className="fixed bottom-0 w-full max-w-md mx-auto bg-background/90 backdrop-blur-xl border-t border-border/50 px-6 py-4 z-50">
         <div className="flex items-center justify-between">
           {navItems.map((item) => {
-            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+            const isActive =
+              location === item.href ||
+              (item.href !== "/" && location.startsWith(item.href));
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className="relative flex flex-col items-center justify-center w-16 group"
               >
-                <div className={`p-2 rounded-xl transition-colors duration-300 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}>
-                  <item.icon className={`w-6 h-6 ${isActive ? 'fill-primary/10' : ''}`} />
+                <div
+                  className={`p-2 rounded-xl transition-colors duration-300 ${isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`}
+                >
+                  <item.icon
+                    className={`w-6 h-6 ${isActive ? "fill-primary/10" : ""}`}
+                  />
                 </div>
-                <span className={`text-[10px] font-medium mt-1 transition-colors duration-300 leading-tight text-center ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
+                <span
+                  className={`text-[10px] font-medium mt-1 transition-colors duration-300 leading-tight text-center ${isActive ? "text-primary" : "text-muted-foreground"}`}
+                >
                   {item.label}
                 </span>
                 {isActive && (
-                  <motion.div
-                    layoutId="bottom-nav-indicator"
-                    className="absolute -top-4 w-8 h-1 bg-primary rounded-b-full"
-                  />
+                  <div className="absolute -top-4 w-8 h-1 bg-primary rounded-b-full" />
                 )}
               </Link>
             );
