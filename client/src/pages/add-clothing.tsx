@@ -158,7 +158,8 @@ export default function AddClothingPage() {
       },
       {
         onSuccess: () => {
-          requestAnimationFrame(() => {
+          import("react-dom").then(({ flushSync }) => {
+            flushSync(() => {});
             window.location.href = "/";
           });
         },
