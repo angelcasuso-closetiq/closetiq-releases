@@ -12,6 +12,7 @@ import AssistantPage from "@/pages/assistant";
 import CalendarPage from "@/pages/calendar";
 import ProfilePage from "@/pages/profile";
 
+// Definimos la función App
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -34,4 +35,5 @@ function App() {
   );
 }
 
+// ESTA LÍNEA ES VITAL:
 export default App;

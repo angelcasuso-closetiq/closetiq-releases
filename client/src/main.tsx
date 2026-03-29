@@ -3,13 +3,14 @@ import App from "./App";
 import "./index.css";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 
-const rootElement = document.getElementById("root");
+const container = document.getElementById("root");
 
-if (rootElement) {
-  const root = createRoot(rootElement);
+if (container) {
+  const root = createRoot(container);
   root.render(
     <LanguageProvider>
       <App />
     </LanguageProvider>,
   );
 }
+// AQUÍ NO DEBE HABER NADA MÁS. NI EXPORTS NI COMAS.
