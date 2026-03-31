@@ -52,7 +52,7 @@ export default function WardrobePage() {
         </div>
 
         {/* Categories */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 -mx-6 px-6">
+        <div className="flex flex-wrap gap-2 pb-2">
           {CATEGORY_KEYS.map((cat) => (
             <button
               key={cat}
