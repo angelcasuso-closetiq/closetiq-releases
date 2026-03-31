@@ -31,7 +31,7 @@ export function ClothingCard({
             className="bg-zinc-900 border border-white/10 rounded-3xl overflow-hidden max-w-5xl w-full flex flex-col md:flex-row shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="md:w-2/3 bg-black flex items-center justify-center p-2">
+            <div className="w-full md:w-2/3 bg-black flex items-center justify-center p-2 max-h-64 md:max-h-full">
               <img
                 src={item.imageUrl}
                 className="max-h-[70vh] object-contain"
@@ -47,7 +47,7 @@ export function ClothingCard({
               </button>
 
               <div>
-                <h2 className="text-3xl font-bold capitalize mb-1">
+                <h2 className="text-xl md:text-3xl font-bold capitalize mb-1">
                   {item.category}
                 </h2>
                 <p className="text-primary font-medium text-lg capitalize">
