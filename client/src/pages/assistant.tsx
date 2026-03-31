@@ -38,7 +38,6 @@ import {
   Download,
   Shuffle,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import type { Clothing } from "@shared/schema";
 import { useT } from "@/i18n/LanguageContext";
 
@@ -107,9 +106,9 @@ function normalizeCat(cat: string): string {
       "jumper",
       "pullover",
       "long sleeve",
-"long sleeve shirt",
-"blusa",
-"polo manga larga"
+      "long sleeve shirt",
+      "blusa",
+      "polo manga larga",
     ].some((k) => c.includes(k))
   )
     return "tops";
@@ -234,6 +233,7 @@ function OutfitCard({
   isSaved: boolean;
 }) {
   const { t } = useT();
+  const [zoomImage, setZoomImage] = useState<string | null>(null);
   const items = outfit.clothingIds
     .map((id) => clothes.find((c) => c.id === id))
     .filter(Boolean) as Clothing[];
@@ -253,10 +253,7 @@ function OutfitCard({
     : null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1 }}
+    <div
       className="bg-card border border-border/60 rounded-3xl overflow-hidden shadow-sm"
       data-testid={`outfit-card-${index}`}
     >
@@ -427,7 +424,7 @@ function OutfitCard({
           )}
         </Button>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -588,7 +585,14 @@ async function generateShareImage(
 }
 
 // ── Main page ─────────────────────────────────────────────────────────────────
-type Tab = "stylist" | "photo" | "shopping" | "rate" | "mixmatch" | "tryon";
+type Tab =
+  | "stylist"
+  | "photo"
+  | "shopping"
+  | "rate"
+  | "mixmatch"
+  | "tryon"
+  | "recrear";
 
 export default function AssistantPage() {
   const { t } = useT();
@@ -616,19 +620,6 @@ export default function AssistantPage() {
   const [photoSavingIndex, setPhotoSavingIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [zoomImage, setZoomImage] = useState<string | null>(null);
-  {
-    selectedImage && (
-      <div
-        className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
-        onClick={() => setSelectedImage(null)}
-      >
-        <img
-          src={selectedImage}
-          className="max-h-[90%] max-w-[90%] rounded-xl"
-        />
-      </div>
-    );
-  }
 
   // ── Rate My Outfit tab state ──────────────────────────────────────────────
   const [ratePreview, setRatePreview] = useState<string | null>(null);
@@ -651,7 +642,12 @@ export default function AssistantPage() {
     new Set(),
   );
   const tryonFileInputRef = useRef<HTMLInputElement>(null);
-
+  // ── Recrear Look tab state ─────────────────────────────────────────────────
+  const [recrearPreview, setRecrearPreview] = useState<string | null>(null);
+  const [recrearFile, setRecrearFile] = useState<File | null>(null);
+  const [recrearResult, setRecrearResult] = useState<any>(null);
+  const [recrearLoading, setRecrearLoading] = useState(false);
+  const recrearFileInputRef = useRef<HTMLInputElement>(null);
   const { data: clothes = [] } = useClothes();
   const suggestMutation = useSuggestOutfit();
   const photoMutation = useOutfitFromPhoto();
@@ -848,6 +844,7 @@ export default function AssistantPage() {
     { id: "rate", label: t.assistant.tabs.rate },
     { id: "mixmatch", label: t.assistant.tabs.mixmatch },
     { id: "tryon", label: t.assistant.tabs.tryon },
+    { id: "recrear", label: "✨ Recrea Look" },
   ];
 
   return (
@@ -876,16 +873,10 @@ export default function AssistantPage() {
       </div>
 
       <div className="px-6 py-4 pb-32 overflow-y-auto">
-        <AnimatePresence mode="wait">
+        <div>
           {/* ── Outfit Generator ─────────────────────────────────────── */}
           {activeTab === "stylist" && (
-            <motion.div
-              key="stylist"
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 16 }}
-              className="space-y-5"
-            >
+            <div className="space-y-5">
               <div>
                 <p className="text-sm font-semibold text-foreground mb-3">
                   {t.assistant.generator.occasion}
@@ -1077,18 +1068,12 @@ export default function AssistantPage() {
                     </div>
                   </div>
                 )}
-            </motion.div>
+            </div>
           )}
 
           {/* ── From Photo ───────────────────────────────────────────── */}
           {activeTab === "photo" && (
-            <motion.div
-              key="photo"
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 16 }}
-              className="space-y-5"
-            >
+            <div className="space-y-5">
               {/* Explainer */}
               <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
                 <div className="flex items-start gap-3">
@@ -1299,18 +1284,12 @@ export default function AssistantPage() {
                   )}
                 </div>
               )}
-            </motion.div>
+            </div>
           )}
 
           {/* ── Smart Shopper ────────────────────────────────────────── */}
           {activeTab === "shopping" && (
-            <motion.div
-              key="shopping"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              className="space-y-5"
-            >
+            <div className="space-y-5">
               <div className="bg-card shadow-sm border border-border/50 rounded-3xl p-6">
                 <div className="flex items-center mb-5">
                   <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center mr-4 shrink-0">
@@ -1377,9 +1356,7 @@ export default function AssistantPage() {
               </div>
 
               {shoppingMutation.data && (
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <div
                   className="bg-secondary/40 rounded-3xl p-5 border border-border"
                   data-testid="shopping-result"
                 >
@@ -1400,20 +1377,14 @@ export default function AssistantPage() {
                       </p>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
-            </motion.div>
+            </div>
           )}
 
           {/* ── Rate My Outfit ───────────────────────────────────────── */}
           {activeTab === "rate" && (
-            <motion.div
-              key="rate"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              className="space-y-5"
-            >
+            <div className="space-y-5">
               {/* Explainer */}
               <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
                 <div className="flex items-start gap-3">
@@ -1580,9 +1551,7 @@ export default function AssistantPage() {
                               ? t.assistant.rate.scoreLabels.needsWork
                               : t.assistant.rate.scoreLabels.majorIssues;
                   return (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
+                    <div
                       className="bg-card border border-border/60 rounded-3xl overflow-hidden shadow-sm"
                       data-testid="rate-result-card"
                     >
@@ -1720,21 +1689,15 @@ export default function AssistantPage() {
                           )}
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })()}
-            </motion.div>
+            </div>
           )}
 
           {/* ── Mix & Match Tab ── */}
           {activeTab === "mixmatch" && (
-            <motion.div
-              key="mixmatch"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              className="space-y-5"
-            >
+            <div className="space-y-5">
               {/* Explainer */}
               <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
                 <div className="flex items-start gap-3">
@@ -1893,11 +1856,7 @@ export default function AssistantPage() {
                   };
 
                   return (
-                    <motion.div
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="space-y-4"
-                    >
+                    <div className="space-y-4">
                       {/* Result header */}
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <h3 className="text-base font-bold">
@@ -2046,22 +2005,16 @@ export default function AssistantPage() {
                           {t.assistant.mixmatch.tryAnother}
                         </Button>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })()
               )}
-            </motion.div>
+            </div>
           )}
 
           {/* ── Virtual Try-On Tab ── */}
           {activeTab === "tryon" && (
-            <motion.div
-              key="tryon"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              className="space-y-5"
-            >
+            <div className="space-y-5">
               {/* Explainer */}
               <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
                 <div className="flex items-start gap-3">
@@ -2081,11 +2034,7 @@ export default function AssistantPage() {
 
               {/* Result view */}
               {tryonMutation.data ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
-                >
+                <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-bold">
                       {t.assistant.tryon.resultTitle}
@@ -2143,7 +2092,7 @@ export default function AssistantPage() {
                       {t.assistant.tryon.tryAnother}
                     </Button>
                   </div>
-                </motion.div>
+                </div>
               ) : (
                 <>
                   {/* Step 1: Upload photo */}
@@ -2371,9 +2320,237 @@ export default function AssistantPage() {
                   )}
                 </>
               )}
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+          {activeTab === "recrear" && (
+            <div className="px-6 py-6 space-y-6">
+              {/* Upload foto de revista */}
+              <div>
+                <h2 className="text-lg font-bold mb-1">✨ Recrea este Look</h2>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Sube una foto de revista o internet y la IA buscará
+                  combinaciones similares en tu armario.
+                </p>
+
+                <div
+                  onClick={() =>
+                    !recrearPreview && recrearFileInputRef.current?.click()
+                  }
+                  className={`relative w-full aspect-[3/4] max-h-80 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${
+                    recrearPreview
+                      ? "border-transparent"
+                      : "border-border bg-secondary/30"
+                  }`}
+                >
+                  {recrearPreview ? (
+                    <div className="absolute inset-0 rounded-2xl overflow-hidden">
+                      <img
+                        src={recrearPreview}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setRecrearPreview(null);
+                          setRecrearFile(null);
+                          setRecrearResult(null);
+                        }}
+                        className="absolute top-3 right-3 p-2 bg-black/60 text-white rounded-full"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 p-8 text-center">
+                      <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center">
+                        <Camera className="w-8 h-8 text-muted-foreground" />
+                      </div>
+                      <p className="font-semibold">Sube foto del look</p>
+                      <p className="text-sm text-muted-foreground">
+                        De revista, Instagram o Pinterest
+                      </p>
+                    </div>
+                  )}
+                  <input
+                    ref={recrearFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setRecrearFile(file);
+                      setRecrearPreview(URL.createObjectURL(file));
+                      setRecrearResult(null);
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Botón analizar */}
+              {recrearPreview && !recrearResult && (
+                <Button
+                  className="w-full"
+                  isLoading={recrearLoading}
+                  onClick={async () => {
+                    if (!recrearFile) return;
+                    setRecrearLoading(true);
+                    try {
+                      const formData = new FormData();
+                      formData.append("photo", recrearFile);
+                      const res = await fetch("/api/ai/recreate-look", {
+                        method: "POST",
+                        body: formData,
+                      });
+                      const data = await res.json();
+                      setRecrearResult(data);
+                    } catch (err) {
+                      console.error(err);
+                    } finally {
+                      setRecrearLoading(false);
+                    }
+                  }}
+                >
+                  {recrearLoading ? (
+                    <>
+                      <Sparkles className="w-4 h-4 mr-2 animate-spin" />{" "}
+                      Analizando look...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-4 h-4 mr-2" /> Recrear este Look
+                    </>
+                  )}
+                </Button>
+              )}
+
+              {/* Resultados */}
+              {recrearResult && (
+                <div className="space-y-4">
+                  {/* Descripción del look */}
+                  <div className="bg-secondary/50 rounded-2xl p-4">
+                    <p className="text-xs text-muted-foreground uppercase font-semibold mb-1">
+                      Look detectado
+                    </p>
+                    <p className="font-semibold">
+                      {recrearResult.outfitDescription}
+                    </p>
+                    <p className="text-sm text-muted-foreground capitalize">
+                      {recrearResult.outfitStyle}
+                    </p>
+                  </div>
+
+                  {/* Combinaciones de tu armario */}
+                  {recrearResult.matches?.map((match: any, i: number) => (
+                    <div
+                      key={i}
+                      className="border border-border rounded-2xl p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <p className="font-semibold text-sm">
+                          Combinación {i + 1}
+                        </p>
+                        <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-full">
+                          {match.matchScore}% similar
+                        </span>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {match.reasoning}
+                      </p>
+
+                      {/* Prendas del armario */}
+                      <div className="flex gap-2 overflow-x-auto pb-1">
+                        {match.clothingIds?.map((id: number) => {
+                          const item = recrearResult.clothes?.find(
+                            (c: any) => c.id === id,
+                          );
+                          if (!item) return null;
+                          return (
+                            <div
+                              key={id}
+                              className="shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-secondary"
+                            >
+                              <img
+                                src={item.imageUrl}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Prendas faltantes */}
+                      {match.missingPieces?.length > 0 && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                          <p className="text-xs font-semibold text-amber-700 mb-1">
+                            Te falta:
+                          </p>
+                          {match.missingPieces.map(
+                            (piece: string, j: number) => (
+                              <p key={j} className="text-sm text-amber-600">
+                                • {piece}
+                              </p>
+                            ),
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+
+                  {/* Recomendaciones de compra */}
+                  {recrearResult.shoppingRecommendations?.length > 0 && (
+                    <div className="space-y-3">
+                      <p className="font-semibold text-sm flex items-center gap-2">
+                        <ShoppingBag className="w-4 h-4" /> ¿Dónde comprarlo?
+                      </p>
+                      {recrearResult.shoppingRecommendations.map(
+                        (rec: any, i: number) => (
+                          <div
+                            key={i}
+                            className="border border-border rounded-xl p-4"
+                          >
+                            <p className="font-semibold text-sm">{rec.item}</p>
+                            <p className="text-sm text-muted-foreground mb-3">
+                              {rec.description}
+                            </p>
+                            <div className="flex gap-2 flex-wrap">
+                              {["Zara", "H&M", "Shein", "Google"].map(
+                                (store) => (
+                                  <a
+                                    key={store}
+                                    href={`https://www.google.com/search?q=${encodeURIComponent(rec.searchQuery + " " + store)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-full font-medium"
+                                  >
+                                    {store} →
+                                  </a>
+                                ),
+                              )}
+                            </div>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  )}
+
+                  {/* Botón reiniciar */}
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setRecrearPreview(null);
+                      setRecrearFile(null);
+                      setRecrearResult(null);
+                    }}
+                  >
+                    Probar otro look
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       {zoomImage && (
         <div
