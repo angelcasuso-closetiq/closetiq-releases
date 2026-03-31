@@ -6,11 +6,11 @@ export type Translations = Record<string, any>;
 
 // 3. Lista de idiomas para el selector
 export const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
-  { code: "en", label: "English", flag: "GB" },
-  { code: "es", label: "Español", flag: "ES" },
-  { code: "fr", label: "Français", flag: "FR" },
-  { code: "pt", label: "Português", flag: "BR" },
-  { code: "it", label: "Italiano", flag: "IT" },
+  { code: "en", label: "English", flag: "🇬🇧" },
+  { code: "es", label: "Español", flag: "🇪🇸" },
+  { code: "fr", label: "Français", flag: "🇫🇷" },
+  { code: "pt", label: "Português", flag: "🇧🇷" },
+  { code: "it", label: "Italiano", flag: "🇮🇹" },
 ];
 
 // ── Shared type derived from English (source of truth) ──────────────────────
