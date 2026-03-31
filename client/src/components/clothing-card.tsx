@@ -28,11 +28,11 @@ export function ClothingCard({
           onClick={() => setExpanded(false)}
         >
           <div
-            className="bg-zinc-900 border border-white/10 rounded-t-3xl md:rounded-3xl w-full md:max-w-2xl shadow-2xl overflow-hidden"
+            className="bg-zinc-900 border border-white/10 rounded-t-3xl md:rounded-3xl w-full md:max-w-2xl shadow-2xl overflow-y-auto max-h-screen"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Imagen */}
-            <div className="relative w-full h-56 bg-black flex items-center justify-center">
+            <div className="relative w-full h-44 bg-black flex items-center justify-center">
               <img
                 src={item.imageUrl}
                 alt={item.category}
