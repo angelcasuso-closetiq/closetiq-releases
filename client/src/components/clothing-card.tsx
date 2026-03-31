@@ -30,6 +30,7 @@ export function ClothingCard({
     style: item.style || "",
     pattern: item.pattern || "",
     quantity: String((item as any).quantity || 1),
+    fabric: (item as any).fabric || "",
   });
   const detectedType = (item as any).detectedType;
 
@@ -345,7 +346,7 @@ export function ClothingCard({
             <div>
               <label className="block text-sm font-medium mb-1">Temporada</label>
               <select value={editForm.season} onChange={e => setEditForm(p => ({...p, season: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
-                {["all","spring","summer","fall","winter"].map(o => <option key={o} value={o}>{o}</option>)}
+                {[["all","Todas las estaciones"],["spring","Primavera"],["summer","Verano"],["fall","Otoño"],["winter","Invierno"]].map(([v,l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </div>
             <div>
@@ -360,6 +361,16 @@ export function ClothingCard({
                 {["solid","stripes","floral","denim","plaid","checkered","graphic","animal"].map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Cantidad</label>
+              <input type="number" min="1" max="99" value={editForm.quantity} onChange={e => setEditForm(p => ({...p, quantity: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Tipo de tela</label>
+              <select value={editForm.fabric} onChange={e => setEditForm(p => ({...p, fabric: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
+                {["","algodon","poliester","seda","lino","lana","denim","cuero","encaje","terciopelo","modal","viscosa"].map(o => <option key={o} value={o}>{o || "-- Sin especificar --"}</option>)}
+              </select>
+            </div>
             <button
               type="button"
               disabled={editSaving}
@@ -369,7 +380,7 @@ export function ClothingCard({
                   await fetch("/api/clothes/" + item.id, {
                     method: "PUT",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({...editForm, quantity: parseInt(editForm.quantity) || 1}),
+                    body: JSON.stringify({...editForm, quantity: parseInt(editForm.quantity) || 1, fabric: editForm.fabric || null}),
                   });
                   setEditing(false);
                   window.location.reload();

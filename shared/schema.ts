@@ -27,6 +27,7 @@ export const clothes = pgTable("clothes", {
   pattern: text("pattern"),
   detectedType: text("detected_type"), // solid, stripes, floral, denim, plaid, checkered, graphic, animal
   quantity: integer("quantity").default(1),
+  fabric: text("fabric"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
