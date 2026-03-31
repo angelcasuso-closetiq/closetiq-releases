@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Layout } from "@/components/layout";
 import { useProfile, useUpsertProfile } from "@/hooks/use-profile";
 import { Button, Input, Label } from "@/components/ui-elements";
@@ -52,29 +52,8 @@ export default function ProfilePage() {
   const [preferredStyle, setPreferredStyle] = useState("");
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const openPicker = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-
-    // 🔥 CLAVE FINAL (esto soluciona TODO)
-    input.setAttribute("accept", "image/png,image/jpeg,image/jpg");
-    input.removeAttribute("capture");
-
-    input.onchange = (event: any) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      console.log("Archivo elegido:", file.name);
-
-      handleImageUpload({
-        target: { files: [file] },
-      } as any);
-    };
-
-    document.body.appendChild(input);
-    input.click();
-    document.body.removeChild(input);
-  };
+  const profileImageInputRef = useRef<HTMLInputElement>(null);
+  const openPicker = () => profileImageInputRef.current?.click();
   const [topSize, setTopSize] = useState("");
   const [bottomSize, setBottomSize] = useState("");
   const [dressSize, setDressSize] = useState("");
@@ -268,6 +247,7 @@ export default function ProfilePage() {
       </button>
     </div>
     <p className="text-xs text-muted-foreground">Toca para cambiar tu foto</p>
+    <input ref={profileImageInputRef} type="file" accept="image/png,image/jpeg,image/jpg" className="hidden" onChange={handleImageUpload} />
   </div>
   <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
     <Sparkles className="w-3 h-3" />
