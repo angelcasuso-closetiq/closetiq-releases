@@ -182,8 +182,7 @@ export default function WardrobePage() {
               </div>
             </div>
 
-
-          <div className="px-4 py-4 border-t border-border shrink-0">
+            <div className="px-4 py-4 border-t border-border shrink-0">
               <button type="button" onClick={applyFilters}
                 className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-bold text-sm">
                 Aplicar filtros
