@@ -33,18 +33,46 @@ export default function WardrobePage() {
   const [filterSeason, setFilterSeason] = useState("");
   const [filterStyle, setFilterStyle] = useState("");
   const [filterFabric, setFilterFabric] = useState("");
+  const [filterCategory, setFilterCategory] = useState("");
+  const [pendingColors, setPendingColors] = useState<string[]>([]);
+  const [pendingSeason, setPendingSeason] = useState("");
+  const [pendingStyle, setPendingStyle] = useState("");
+  const [pendingFabric, setPendingFabric] = useState("");
+  const [pendingCategory, setPendingCategory] = useState("");
 
-  const toggleColor = (c: string) => setFilterColors(prev =>
+  const toggleColor = (c: string) => setPendingColors(prev =>
     prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]
   );
+  const openFilters = () => {
+    setPendingColors(filterColors);
+    setPendingSeason(filterSeason);
+    setPendingStyle(filterStyle);
+    setPendingFabric(filterFabric);
+    setPendingCategory(filterCategory);
+    setShowFilters(true);
+  };
+  const applyFilters = () => {
+    setFilterColors(pendingColors);
+    setFilterSeason(pendingSeason);
+    setFilterStyle(pendingStyle);
+    setFilterFabric(pendingFabric);
+    setFilterCategory(pendingCategory);
+    setShowFilters(false);
+  };
 
-  const activeFilterCount = filterColors.length + (filterSeason ? 1 : 0) + (filterStyle ? 1 : 0) + (filterFabric ? 1 : 0);
+  const activeFilterCount = filterColors.length + (filterSeason ? 1 : 0) + (filterStyle ? 1 : 0) + (filterFabric ? 1 : 0) + (filterCategory ? 1 : 0);
 
   const clearFilters = () => {
     setFilterColors([]);
     setFilterSeason("");
     setFilterStyle("");
     setFilterFabric("");
+    setFilterCategory("");
+    setPendingColors([]);
+    setPendingSeason("");
+    setPendingStyle("");
+    setPendingFabric("");
+    setPendingCategory("");
   };
 
   const filteredClothes = clothes?.filter((item) => {
@@ -57,7 +85,8 @@ export default function WardrobePage() {
     const matchesSeason = !filterSeason || item.season === filterSeason;
     const matchesStyle = !filterStyle || item.style === filterStyle;
     const matchesFabric = !filterFabric || (item as any).fabric === filterFabric;
-    return matchesCategory && matchesSearch && matchesColor && matchesSeason && matchesStyle && matchesFabric;
+    const matchesCategoryFilter = !filterCategory || item.category.toLowerCase() === filterCategory;
+    return matchesCategory && matchesSearch && matchesColor && matchesSeason && matchesStyle && matchesFabric && matchesCategoryFilter;
   });
 
   return (
@@ -82,12 +111,25 @@ export default function WardrobePage() {
             </div>
 
             <div className="px-6 py-5 space-y-6">
+              {/* Tipo de prenda */}
+              <div>
+                <p className="text-sm font-bold mb-3">Tipo de prenda</p>
+                <div className="flex flex-wrap gap-2">
+                  {[["","Todas"],["polos","Polos"],["blusas","Blusas"],["casacas","Casacas"],["abrigos","Abrigos"],["pantalones","Pantalones"],["shorts","Shorts"],["faldas","Faldas"],["vestidos","Vestidos"],["deportivo","Deportivo"],["lenceria","Lencería"],["zapatos","Zapatos"],["accesorios","Accesorios"]].map(([val, label]) => (
+                    <button key={val} type="button" onClick={() => setPendingCategory(pendingCategory === val ? "" : val)}
+                      className={"px-4 py-2 rounded-full text-xs font-medium border transition-all " + (pendingCategory === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border")}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Colors */}
               <div>
                 <p className="text-sm font-bold mb-3">Color</p>
                 <div className="flex flex-wrap gap-2">
                   {COLORS.map(color => {
-                    const active = filterColors.includes(color);
+                    const active = pendingColors.includes(color);
                     return (
                       <button key={color} type="button" onClick={() => toggleColor(color)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${active ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary"}`}>
@@ -105,8 +147,8 @@ export default function WardrobePage() {
                 <p className="text-sm font-bold mb-3">Temporada</p>
                 <div className="flex flex-wrap gap-2">
                   {SEASONS.map(([val, label]) => (
-                    <button key={val} type="button" onClick={() => setFilterSeason(filterSeason === val ? "" : val)}
-                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all ${filterSeason === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
+                    <button key={val} type="button" onClick={() => setPendingSeason(pendingSeason === val ? "" : val)}
+                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all ${pendingSeason === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
                       {label}
                     </button>
                   ))}
@@ -118,8 +160,8 @@ export default function WardrobePage() {
                 <p className="text-sm font-bold mb-3">Estilo</p>
                 <div className="flex flex-wrap gap-2">
                   {STYLES.map(([val, label]) => (
-                    <button key={val} type="button" onClick={() => setFilterStyle(filterStyle === val ? "" : val)}
-                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all ${filterStyle === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
+                    <button key={val} type="button" onClick={() => setPendingStyle(pendingStyle === val ? "" : val)}
+                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all ${pendingStyle === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
                       {label}
                     </button>
                   ))}
@@ -131,8 +173,8 @@ export default function WardrobePage() {
                 <p className="text-sm font-bold mb-3">Tipo de tela</p>
                 <div className="flex flex-wrap gap-2">
                   {FABRICS.map(f => (
-                    <button key={f} type="button" onClick={() => setFilterFabric(filterFabric === f ? "" : f)}
-                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all capitalize ${filterFabric === f ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
+                    <button key={f} type="button" onClick={() => setPendingFabric(pendingFabric === f ? "" : f)}
+                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all capitalize ${pendingFabric === f ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
                       {f || "Todas"}
                     </button>
                   ))}
@@ -141,9 +183,9 @@ export default function WardrobePage() {
             </div>
 
             <div className="px-6 pb-8">
-              <button type="button" onClick={() => setShowFilters(false)}
+              <button type="button" onClick={applyFilters}
                 className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold">
-                Ver {filteredClothes?.length ?? 0} prendas
+                Aplicar filtros
               </button>
             </div>
           </div>
@@ -165,7 +207,7 @@ export default function WardrobePage() {
           </div>
           <button
             type="button"
-            onClick={() => setShowFilters(true)}
+            onClick={openFilters}
             className={`relative w-12 h-12 flex items-center justify-center rounded-xl transition-colors ${activeFilterCount > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}
             data-testid="button-filter"
           >
@@ -204,6 +246,12 @@ export default function WardrobePage() {
               <span className="flex items-center gap-1 px-2.5 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium capitalize">
                 {filterFabric}
                 <button onClick={() => setFilterFabric("")}><X className="w-3 h-3" /></button>
+              </span>
+            )}
+            {filterCategory && (
+              <span className="flex items-center gap-1 px-2.5 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium capitalize">
+                {filterCategory}
+                <button onClick={() => setFilterCategory("")}><X className="w-3 h-3" /></button>
               </span>
             )}
           </div>
