@@ -227,26 +227,53 @@ export default function ProfilePage() {
           </div>
         )}
         {/* Avatar + AI badge */}
-        <div className="flex flex-col items-center gap-3 pt-2">
-          <div className="flex flex-col items-center gap-2">
-            {imageUrl || profile?.profileImageUrl ? (
-              <img
-                src={(imageUrl || profile?.profileImageUrl) ?? undefined}
-                className="w-20 h-20 rounded-full object-cover"
-              />
+<div className="flex flex-col items-center gap-3 pt-2">
+  <div className="flex flex-col items-center gap-2">
+    <div className="relative">
+      <button
+        type="button"
+        onClick={openPicker}
+        className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary shadow-lg active:scale-95 transition-transform"
+      >
+        {imageUrl || profile?.profileImageUrl ? (
+          <img
+            src={(imageUrl || profile?.profileImageUrl) ?? undefined}
+            className="w-full h-full object-cover"
+            alt="Foto de perfil"
+          />
+        ) : (
+          <div className="w-full h-full bg-primary/10 flex items-center justify-center">
+            {name ? (
+              <span className="text-3xl font-bold text-primary">
+                {name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join("")}
+              </span>
             ) : (
-              <InitialsAvatar name={name} />
+              <User className="w-10 h-10 text-primary/60" />
             )}
-
-            {/* BOTÓN GALERÍA */}
-
-            <button onClick={openPicker}>Galería</button>
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
-            <Sparkles className="w-3 h-3" />
-            {t.profile.aiNote}
-          </div>
+        )}
+        {/* Overlay cámara */}
+        <div className="absolute inset-0 bg-black/30 flex flex-col items-center justify-center opacity-0 hover:opacity-100 active:opacity-100 transition-opacity">
+          <span className="text-white text-2xl">📷</span>
+          <span className="text-white text-[10px] font-semibold mt-1">Cambiar</span>
         </div>
+      </button>
+      {/* Ícono cámara siempre visible abajo */}
+      <button
+        type="button"
+        onClick={openPicker}
+        className="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-md border-2 border-background"
+      >
+        <span className="text-base">📷</span>
+      </button>
+    </div>
+    <p className="text-xs text-muted-foreground">Toca para cambiar tu foto</p>
+  </div>
+  <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
+    <Sparkles className="w-3 h-3" />
+    {t.profile.aiNote}
+  </div>
+</div>
 
         {/* Name */}
         <div className="space-y-2">
