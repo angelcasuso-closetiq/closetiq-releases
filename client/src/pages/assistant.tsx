@@ -2405,7 +2405,7 @@ export default function AssistantPage() {
                   className="w-full"
                   isLoading={recrearLoading}
                   disabled={recrearLoading}
-                  onClick={async () => {
+                  onClick={async (e) => { e.stopPropagation();
                     if (!recrearFile) return;
                     setRecrearLoading(true);
                     try {
@@ -2542,7 +2542,7 @@ export default function AssistantPage() {
                               type="button"
                               variant="secondary"
                               className="w-full"
-                              onClick={async () => {
+                              onClick={async (e) => { e.stopPropagation();
                                 try {
                                   await createOutfitMutation.mutateAsync({
                                     name: `Look recreado: ${recrearResult.outfitStyle}`,
