@@ -2347,7 +2347,7 @@ export default function AssistantPage() {
                 }
                 className={`relative w-full aspect-[3/4] max-h-80 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition-all ${
                   recrearPreview
-                    ? "border-transparent"
+                    ? "border-transparent pointer-events-none"
                     : "border-border bg-secondary/30 cursor-pointer"
                 }`}
               >
