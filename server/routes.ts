@@ -225,5 +225,79 @@ Respond with JSON only, no markdown, no explanation.`,
       });
     }
   });
+  // --- Recreate Look ---
+  app.post(
+    "/api/ai/recreate-look",
+    upload.single("photo"),
+    async (req, res) => {
+      if (!req.file) return res.status(400).json({ message: "No photo" });
+
+      const cloudinaryUrl = (req.file as any).path;
+      const clothes = await storage.getClothes();
+
+      const wardrobeDesc = clothes
+        .map(
+          (c) =>
+            `ID:${c.id} | ${c.detectedType || c.category} | Color: ${c.color || "?"} | Estilo: ${c.style || "?"} | Patrón: ${c.pattern || "?"}`,
+        )
+        .join("\n");
+
+      try {
+        const aiResponse = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "image_url",
+                  image_url: { url: cloudinaryUrl },
+                },
+                {
+                  type: "text",
+                  text: `Eres un estilista experto. Analiza el outfit de esta imagen y encuentra las mejores combinaciones usando el armario de la usuaria.
+
+ARMARIO DISPONIBLE:
+${wardrobeDesc}
+
+Responde SOLO con este JSON:
+{
+  "outfitDescription": "descripción del outfit de la imagen en español",
+  "outfitStyle": "estilo del outfit (casual/formal/sport/evening)",
+  "matches": [
+    {
+      "clothingIds": [1, 2, 3],
+      "matchScore": 85,
+      "reasoning": "Por qué esta combinación recrea el look",
+      "missingPieces": ["prenda que falta 1", "prenda que falta 2"]
+    }
+  ],
+  "shoppingRecommendations": [
+    {
+      "item": "nombre de la prenda que falta",
+      "description": "descripción detallada",
+      "searchQuery": "términos para buscar en Google/Zara/H&M"
+    }
+  ]
+}
+Responde con JSON solamente, sin markdown.`,
+                },
+              ],
+            },
+          ],
+          max_tokens: 1000,
+        });
+
+        const raw = aiResponse.choices[0].message.content ?? "{}";
+        const clean = raw.replace(/```json|```/g, "").trim();
+        const result = JSON.parse(clean);
+        res.json({ photoUrl: cloudinaryUrl, clothes, ...result });
+      } catch (err) {
+        console.error("Recreate look error:", err);
+        res.status(500).json({ message: "Error analyzing look" });
+      }
+    },
+  );
+
   return httpServer;
 }
