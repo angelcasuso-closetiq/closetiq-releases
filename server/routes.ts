@@ -91,7 +91,7 @@ export async function registerRoutes(
                   text: `Analyze this clothing item and respond ONLY with a JSON object with these exact keys:
 {
   "detectedType": "short description of the item (e.g. white lace blouse)",
-  "detectedCategory": one of: "tops"|"bottoms"|"dresses"|"outerwear"|"shoes"|"accessories",
+  "detectedCategory": one of: "polos"|"blusas"|"casacas"|"abrigos"|"pantalones"|"shorts"|"faldas"|"vestidos"|"deportivo"|"lenceria"|"zapatos"|"accesorios"
   "detectedColor": "main color in English (e.g. white, navy blue, black)",
   "detectedStyle": one of: "casual"|"formal"|"sport"|"evening"|"work",
   "detectedSeason": one of: "all"|"spring"|"summer"|"fall"|"winter",

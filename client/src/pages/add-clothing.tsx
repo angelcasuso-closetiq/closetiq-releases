@@ -29,7 +29,7 @@ type FormState = {
 };
 
 const DEFAULT_FORM: FormState = {
-  category: "tops",
+  category: "polos",
   color: "",
   brand: "",
   season: "all",
@@ -176,12 +176,18 @@ export default function AddClothingPage() {
   const canSubmit = isUploadDone && !createMutation.isPending;
 
   const CATEGORIES = [
-    { value: "tops", label: t.addClothing.categories.tops },
-    { value: "bottoms", label: t.addClothing.categories.bottoms },
-    { value: "dresses", label: t.addClothing.categories.dresses },
-    { value: "outerwear", label: t.addClothing.categories.outerwear },
-    { value: "shoes", label: t.addClothing.categories.shoes },
-    { value: "accessories", label: t.addClothing.categories.accessories },
+    { value: "polos", label: t.addClothing.categories.polos },
+    { value: "blusas", label: t.addClothing.categories.blusas },
+    { value: "casacas", label: t.addClothing.categories.casacas },
+    { value: "abrigos", label: t.addClothing.categories.abrigos },
+    { value: "pantalones", label: t.addClothing.categories.pantalones },
+    { value: "shorts", label: t.addClothing.categories.shorts },
+    { value: "faldas", label: t.addClothing.categories.faldas },
+    { value: "vestidos", label: t.addClothing.categories.vestidos },
+    { value: "deportivo", label: t.addClothing.categories.deportivo },
+    { value: "lenceria", label: t.addClothing.categories.lenceria },
+    { value: "zapatos", label: t.addClothing.categories.zapatos },
+    { value: "accesorios", label: t.addClothing.categories.accesorios },
   ];
 
   const SEASONS = [
