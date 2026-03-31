@@ -52,14 +52,14 @@ export default function WardrobePage() {
         </div>
 
         {/* Categories */}
-        <div className="flex flex-wrap gap-2 pb-2">
+        <div className="flex gap-2 overflow-x-scroll pb-2 -mx-6 px-6 scrollbar-hide">
           {CATEGORY_KEYS.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
               data-testid={`filter-${cat}`}
               className={`
-                whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300
+                whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-300
                 ${activeCategory === cat
                   ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
                   : 'bg-secondary text-secondary-foreground'}
