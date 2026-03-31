@@ -21,59 +21,75 @@ export function ClothingCard({
 
   return (
     <>
-      {/* MODAL DE ZOOM Y DETALLES */}
+      {/* MODAL */}
       {expanded && (
         <div
-          className="fixed inset-0 bg-black/95 flex items-end md:items-center justify-center z-[100]"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6"
           onClick={() => setExpanded(false)}
         >
           <div
-            className="bg-zinc-900 border border-white/10 rounded-t-3xl md:rounded-3xl w-full md:max-w-2xl shadow-2xl overflow-y-auto max-h-screen"
+            className="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Imagen */}
-            <div className="relative w-full h-44 bg-black flex items-center justify-center">
+            <div className="relative w-full h-64 bg-gray-100">
               <img
                 src={item.imageUrl}
                 alt={item.category}
-                className="h-full w-full object-contain"
+                className="w-full h-full object-cover"
               />
               <button
                 onClick={() => setExpanded(false)}
-                className="absolute top-3 right-3 p-2 bg-black/60 text-white rounded-full"
+                className="absolute top-3 right-3 p-2 bg-white/90 rounded-full shadow"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 text-gray-700" />
               </button>
             </div>
 
             {/* Detalles */}
-            <div className="p-6 text-white">
-              <h2 className="text-2xl font-bold capitalize mb-1">
+            <div className="p-5">
+              <h2 className="text-xl font-bold capitalize text-gray-900 mb-1">
                 {item.category}
               </h2>
-              <p className="text-primary font-medium text-base capitalize mb-4">
-                {item.color} • {item.style || "Estilo libre"}
-              </p>
+              {item.color && (
+                <p className="text-sm text-gray-500 capitalize mb-4">
+                  {item.color} · {item.style || ""}
+                </p>
+              )}
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="bg-white/5 p-3 rounded-xl">
-                  <p className="text-xs text-white/40 mb-1">Temporada</p>
-                  <p className="font-medium text-sm capitalize">
-                    {item.season || "-"}
-                  </p>
-                </div>
-                <div className="bg-white/5 p-3 rounded-xl">
-                  <p className="text-xs text-white/40 mb-1">Patrón</p>
-                  <p className="font-medium text-sm capitalize">
-                    {item.pattern || "-"}
-                  </p>
-                </div>
-                <div className="bg-white/5 p-3 rounded-xl">
-                  <p className="text-xs text-white/40 mb-1">Marca</p>
-                  <p className="font-medium text-sm capitalize">
-                    {item.brand || "-"}
-                  </p>
-                </div>
+              <div className="grid grid-cols-2 gap-3">
+                {item.brand && (
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-xs text-gray-400 mb-0.5">Marca</p>
+                    <p className="text-sm font-semibold capitalize text-gray-800">
+                      {item.brand}
+                    </p>
+                  </div>
+                )}
+                {item.season && (
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-xs text-gray-400 mb-0.5">Temporada</p>
+                    <p className="text-sm font-semibold capitalize text-gray-800">
+                      {item.season}
+                    </p>
+                  </div>
+                )}
+                {item.pattern && (
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-xs text-gray-400 mb-0.5">Patrón</p>
+                    <p className="text-sm font-semibold capitalize text-gray-800">
+                      {item.pattern}
+                    </p>
+                  </div>
+                )}
+                {item.style && (
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-xs text-gray-400 mb-0.5">Estilo</p>
+                    <p className="text-sm font-semibold capitalize text-gray-800">
+                      {item.style}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -103,15 +119,15 @@ export function ClothingCard({
           loading="lazy"
         />
 
-        {/* Info badge en la parte inferior */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <p className="text-white text-xs font-semibold capitalize">
+        {/* Info badge */}
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
+          <p className="text-white text-xs font-semibold capitalize opacity-0 group-hover:opacity-100 transition-opacity">
             {item.color} · {item.category}
           </p>
         </div>
 
         {/* Botón zoom */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -119,11 +135,11 @@ export function ClothingCard({
             }}
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-4 bg-white/20 backdrop-blur-md rounded-full border border-white/30 hover:bg-white/40 transition-all"
           >
-            <Maximize2 className="w-8 h-8 text-white" />
+            <Maximize2 className="w-7 h-7 text-white" />
           </button>
         </div>
 
-        {/* Checkmark selección */}
+        {/* Checkmark */}
         {selected && (
           <div className="absolute top-3 left-3 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center shadow-lg z-10">
             <svg
@@ -142,7 +158,7 @@ export function ClothingCard({
           </div>
         )}
 
-        {/* Botón borrar */}
+        {/* Borrar */}
         {onDelete && !selectable && (
           <button
             onClick={(e) => {
