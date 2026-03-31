@@ -110,7 +110,7 @@ export default function WardrobePage() {
               </div>
             </div>
 
-            <div className="px-6 py-5 space-y-6 overflow-y-auto flex-1">
+            <div className="px-6 py-5 space-y-6 overflow-y-auto flex-1 pb-2">
               {/* Tipo de prenda */}
               <div>
                 <p className="text-sm font-bold mb-3">Tipo de prenda</p>
@@ -182,9 +182,10 @@ export default function WardrobePage() {
               </div>
             </div>
 
-            <div className="px-6 pb-8 pt-3 border-t border-border bg-background sticky bottom-0">
+
+          <div className="px-4 py-4 border-t border-border shrink-0">
               <button type="button" onClick={applyFilters}
-                className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold">
+                className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-bold text-sm">
                 Aplicar filtros
               </button>
             </div>
