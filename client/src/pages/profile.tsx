@@ -116,30 +116,30 @@ export default function ProfilePage() {
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const formData = new FormData();
     formData.append("image", file);
-
     try {
       const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,
       });
-
+      if (!res.ok) throw new Error("Upload failed " + res.status);
       const data = await res.json();
+      if (!data.url) throw new Error("No URL returned");
       setImageUrl(data.url);
       await upsertMutation.mutateAsync({
-        name,
-        preferredStyle,
-        favoriteColors: selectedColors.join(","),
-        topSize,
-        bottomSize,
-        dressSize,
-        shoeSize,
-        profileImageUrl: data.url, // ✅ CORRECTO
+        name: name || undefined,
+        preferredStyle: preferredStyle || undefined,
+        favoriteColors: selectedColors.length > 0 ? selectedColors.join(",") : undefined,
+        topSize: topSize || undefined,
+        bottomSize: bottomSize || undefined,
+        dressSize: dressSize || undefined,
+        shoeSize: shoeSize || undefined,
+        profileImageUrl: data.url,
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error subiendo imagen:", err);
+      alert("Error: " + err.message);
     }
   };
 
