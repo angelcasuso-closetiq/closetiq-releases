@@ -121,7 +121,7 @@ export function Layout({ children, title, showAdd, addHref }: LayoutProps) {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col relative">
-        <div key={location} className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col">
           {children}
         </div>
       </main>
