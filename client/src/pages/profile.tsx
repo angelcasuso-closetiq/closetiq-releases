@@ -53,7 +53,7 @@ export default function ProfilePage() {
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const profileImageInputRef = useRef<HTMLInputElement>(null);
-  const openPicker = () => profileImageInputRef.current?.click();
+  const openPicker = () => document.getElementById("profile-image-input")?.click();
   const [topSize, setTopSize] = useState("");
   const [bottomSize, setBottomSize] = useState("");
   const [dressSize, setDressSize] = useState("");
@@ -247,7 +247,9 @@ export default function ProfilePage() {
       </button>
     </div>
     <p className="text-xs text-muted-foreground">Toca para cambiar tu foto</p>
-    <input ref={profileImageInputRef} type="file" accept="image/png,image/jpeg,image/jpg" className="hidden" onChange={handleImageUpload} />
+    <label className="cursor-pointer">
+      <input id="profile-image-input" type="file" accept="image/png,image/jpeg,image/jpg" className="hidden" onChange={handleImageUpload} />
+    </label>
   </div>
   <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/8 border border-primary/20 rounded-full text-primary font-medium">
     <Sparkles className="w-3 h-3" />
