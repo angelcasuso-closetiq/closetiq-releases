@@ -26,6 +26,7 @@ type FormState = {
   season: string;
   style: string;
   pattern: string;
+  quantity: string;
 };
 
 const DEFAULT_FORM: FormState = {
@@ -35,6 +36,7 @@ const DEFAULT_FORM: FormState = {
   season: "all",
   style: "casual",
   pattern: "solid",
+  quantity: "1",
 };
 
 type AIDetectedFields = Set<keyof FormState>;

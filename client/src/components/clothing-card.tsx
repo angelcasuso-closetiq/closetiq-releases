@@ -29,6 +29,7 @@ export function ClothingCard({
     season: item.season || "",
     style: item.style || "",
     pattern: item.pattern || "",
+    quantity: String((item as any).quantity || 1),
   });
   const detectedType = (item as any).detectedType;
 
@@ -279,6 +280,26 @@ export function ClothingCard({
             <Pencil className="w-4 h-4" />
           </button>
         )}
+        {/* Editar */}
+        {onDelete && !selectable && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setEditForm({
+                category: item.category || "",
+                color: item.color || "",
+                brand: item.brand || "",
+                season: item.season || "",
+                style: item.style || "",
+                pattern: item.pattern || "",
+              });
+              setEditing(true);
+            }}
+            className="absolute top-3 left-3 p-2 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 hover:bg-primary transition-all"
+          >
+            <Pencil className="w-4 h-4" />
+          </button>
+        )}
         {/* Borrar */}
         {onDelete && !selectable && (
           <button
@@ -348,7 +369,7 @@ export function ClothingCard({
                   await fetch("/api/clothes/" + item.id, {
                     method: "PUT",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify(editForm),
+                    body: JSON.stringify({...editForm, quantity: parseInt(editForm.quantity) || 1}),
                   });
                   setEditing(false);
                   window.location.reload();
