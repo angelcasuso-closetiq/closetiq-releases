@@ -35,7 +35,7 @@ export function ClothingCard({
             <div className="relative w-full h-64 bg-gray-100">
               <img
                 src={item.imageUrl}
-                alt={item.category}
+                alt={item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}
                 className="w-full h-full object-cover"
               />
               <button
@@ -49,7 +49,7 @@ export function ClothingCard({
             {/* Detalles */}
             <div className="p-5">
               <h2 className="text-xl font-bold capitalize text-gray-900 mb-1">
-                {item.category}
+                {item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}
               </h2>
               {item.color && (
                 <p className="text-sm text-gray-500 capitalize mb-4">
@@ -114,7 +114,7 @@ export function ClothingCard({
                 : `https://style-assistant.replit.app${item.imageUrl}`
               : ""
           }
-          alt={`${item.color} ${item.category}`}
+          alt={`${item.color} ${item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}`}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           loading="lazy"
         />
@@ -122,7 +122,7 @@ export function ClothingCard({
         {/* Info badge */}
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
           <p className="text-white text-xs font-semibold capitalize opacity-0 group-hover:opacity-100 transition-opacity">
-            {item.color} · {item.category}
+            {item.color} · {item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}
           </p>
         </div>
 
