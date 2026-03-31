@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation } from "wouter";
 import { Layout } from "@/components/layout";
 import { useProfile, useUpsertProfile } from "@/hooks/use-profile";
 import { Button, Input, Label } from "@/components/ui-elements";
@@ -53,7 +54,12 @@ export default function ProfilePage() {
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const profileImageInputRef = useRef<HTMLInputElement>(null);
-  const openPicker = () => document.getElementById("profile-image-input")?.click();
+  const [, navigate] = useLocation();
+  const openPicker = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    document.getElementById("profile-image-input")?.click();
+  };
   const [topSize, setTopSize] = useState("");
   const [bottomSize, setBottomSize] = useState("");
   const [dressSize, setDressSize] = useState("");
