@@ -177,6 +177,17 @@ Respond with JSON only, no markdown, no explanation.`,
     }
   });
 
+  // --- Update Clothing ---
+  app.put("/api/clothes/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updated = await storage.updateClothing(id, req.body);
+      res.json(updated);
+    } catch (err) {
+      res.status(500).json({ message: "Error updating clothing" });
+    }
+  });
+
   // --- Calendar ---
   app.get("/api/calendar", async (_req, res) => {
     const entries = await storage.getCalendarEntries();

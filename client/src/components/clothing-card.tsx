@@ -1,4 +1,4 @@
-import { Trash2, X, Maximize2, ZoomIn } from "lucide-react";
+import { Trash2, X, Maximize2, ZoomIn, Pencil, Check } from "lucide-react";
 import { type Clothing } from "@shared/schema";
 import { useState } from "react";
 
@@ -20,6 +20,16 @@ export function ClothingCard({
   const [expanded, setExpanded] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [scale, setScale] = useState(1);
+  const [editing, setEditing] = useState(false);
+  const [editSaving, setEditSaving] = useState(false);
+  const [editForm, setEditForm] = useState({
+    category: item.category || "",
+    color: item.color || "",
+    brand: item.brand || "",
+    season: item.season || "",
+    style: item.style || "",
+    pattern: item.pattern || "",
+  });
   const detectedType = (item as any).detectedType;
 
   const categoryLabel =
@@ -249,6 +259,26 @@ export function ClothingCard({
           </div>
         )}
 
+        {/* Editar */}
+        {onDelete && !selectable && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setEditForm({
+                category: item.category || "",
+                color: item.color || "",
+                brand: item.brand || "",
+                season: item.season || "",
+                style: item.style || "",
+                pattern: item.pattern || "",
+              });
+              setEditing(true);
+            }}
+            className="absolute top-3 left-3 p-2 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 hover:bg-primary transition-all"
+          >
+            <Pencil className="w-4 h-4" />
+          </button>
+        )}
         {/* Borrar */}
         {onDelete && !selectable && (
           <button
@@ -262,6 +292,80 @@ export function ClothingCard({
           </button>
         )}
       </div>
+      {editing && (
+        <div
+          className="fixed inset-0 z-[150] flex items-end justify-center bg-black/70"
+          onClick={() => setEditing(false)}
+        >
+          <div
+            className="bg-background rounded-t-3xl w-full max-w-md p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-lg font-bold">Editar prenda</h3>
+              <button type="button" onClick={() => setEditing(false)} className="p-2 rounded-full bg-secondary">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Categoria</label>
+              <select value={editForm.category} onChange={e => setEditForm(p => ({...p, category: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
+                {["polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios"].map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Color</label>
+              <input value={editForm.color} onChange={e => setEditForm(p => ({...p, color: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm" placeholder="Color" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Marca</label>
+              <input value={editForm.brand} onChange={e => setEditForm(p => ({...p, brand: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm" placeholder="Marca" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Temporada</label>
+              <select value={editForm.season} onChange={e => setEditForm(p => ({...p, season: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
+                {["all","spring","summer","fall","winter"].map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Estilo</label>
+              <select value={editForm.style} onChange={e => setEditForm(p => ({...p, style: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
+                {["casual","formal","sport","evening","work"].map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Patron</label>
+              <select value={editForm.pattern} onChange={e => setEditForm(p => ({...p, pattern: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
+                {["solid","stripes","floral","denim","plaid","checkered","graphic","animal"].map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <button
+              type="button"
+              disabled={editSaving}
+              onClick={async () => {
+                setEditSaving(true);
+                try {
+                  await fetch("/api/clothes/" + item.id, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(editForm),
+                  });
+                  setEditing(false);
+                  window.location.reload();
+                } catch (err) {
+                  alert("Error guardando");
+                } finally {
+                  setEditSaving(false);
+                }
+              }}
+              className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold flex items-center justify-center gap-2"
+            >
+              {editSaving ? "Guardando..." : "Guardar cambios"}
+            </button>
+          </div>
+        </div>
+      )}
     </>
+
   );
 }

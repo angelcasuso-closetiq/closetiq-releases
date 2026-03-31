@@ -22,6 +22,7 @@ export interface IStorage {
   getClothing(id: number): Promise<Clothing | undefined>;
   createClothing(clothing: InsertClothing): Promise<Clothing>;
   deleteClothing(id: number): Promise<void>;
+  updateClothing(id: number, data: Partial<InsertClothing>): Promise<Clothing>;
   getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]>;
   getOutfit(
     id: number,
@@ -60,6 +61,10 @@ export class DatabaseStorage implements IStorage {
 
   async deleteClothing(id: number): Promise<void> {
     await db.delete(clothes).where(eq(clothes.id, id));
+  }
+  async updateClothing(id: number, data: Partial<InsertClothing>): Promise<Clothing> {
+    const [updated] = await db.update(clothes).set(data).where(eq(clothes.id, id)).returning();
+    return updated;
   }
 
   async getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]> {
