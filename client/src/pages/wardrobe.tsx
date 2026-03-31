@@ -95,7 +95,7 @@ export default function WardrobePage() {
       {/* Filter Drawer */}
       {showFilters && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60" onClick={() => setShowFilters(false)}>
-          <div className="bg-background rounded-t-3xl w-full max-w-md max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-background rounded-t-3xl w-full max-w-md max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="sticky top-0 bg-background px-6 pt-5 pb-3 flex items-center justify-between border-b border-border">
               <h3 className="text-lg font-bold">Filtros</h3>
               <div className="flex items-center gap-3">
@@ -110,7 +110,7 @@ export default function WardrobePage() {
               </div>
             </div>
 
-            <div className="px-6 py-5 space-y-6">
+            <div className="px-6 py-5 space-y-6 overflow-y-auto flex-1">
               {/* Tipo de prenda */}
               <div>
                 <p className="text-sm font-bold mb-3">Tipo de prenda</p>
@@ -182,7 +182,7 @@ export default function WardrobePage() {
               </div>
             </div>
 
-            <div className="px-6 pb-8">
+            <div className="px-6 pb-8 pt-3 border-t border-border bg-background sticky bottom-0">
               <button type="button" onClick={applyFilters}
                 className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold">
                 Aplicar filtros
