@@ -95,7 +95,7 @@ export default function WardrobePage() {
       {/* Filter Drawer */}
       {showFilters && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60" onClick={() => setShowFilters(false)}>
-          <div className="bg-background rounded-t-3xl w-full max-w-md max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="bg-background rounded-t-3xl w-full max-w-md h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="sticky top-0 bg-background px-6 pt-5 pb-3 flex items-center justify-between border-b border-border">
               <h3 className="text-lg font-bold">Filtros</h3>
               <div className="flex items-center gap-3">
