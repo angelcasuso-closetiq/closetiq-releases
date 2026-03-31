@@ -8,7 +8,7 @@ import { Input } from "@/components/ui-elements";
 import { Link } from "wouter";
 import { useT } from "@/i18n/LanguageContext";
 
-const CATEGORY_KEYS = ["all", "tops", "bottoms", "dresses", "shoes", "outerwear", "accessories"] as const;
+const CATEGORY_KEYS = ["all", "polos", "blusas", "casacas", "abrigos", "pantalones", "shorts", "faldas", "vestidos", "deportivo", "lenceria", "zapatos", "accesorios"] as const;
 type CategoryKey = typeof CATEGORY_KEYS[number];
 
 export default function WardrobePage() {
