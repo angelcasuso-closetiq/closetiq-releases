@@ -2323,75 +2323,88 @@ export default function AssistantPage() {
             </div>
           )}
           {activeTab === "recrear" && (
-            <div className="px-6 py-6 space-y-6">
-              {/* Upload foto de revista */}
-              <div>
-                <h2 className="text-lg font-bold mb-1">✨ Recrea este Look</h2>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Sube una foto de revista o internet y la IA buscará
-                  combinaciones similares en tu armario.
-                </p>
-
-                <div
-                  onClick={() =>
-                    !recrearPreview && recrearFileInputRef.current?.click()
-                  }
-                  className={`relative w-full aspect-[3/4] max-h-80 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${
-                    recrearPreview
-                      ? "border-transparent"
-                      : "border-border bg-secondary/30"
-                  }`}
-                >
-                  {recrearPreview ? (
-                    <div className="absolute inset-0 rounded-2xl overflow-hidden">
-                      <img
-                        src={recrearPreview}
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setRecrearPreview(null);
-                          setRecrearFile(null);
-                          setRecrearResult(null);
-                        }}
-                        className="absolute top-3 right-3 p-2 bg-black/60 text-white rounded-full"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-3 p-8 text-center">
-                      <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center">
-                        <Camera className="w-8 h-8 text-muted-foreground" />
-                      </div>
-                      <p className="font-semibold">Sube foto del look</p>
-                      <p className="text-sm text-muted-foreground">
-                        De revista, Instagram o Pinterest
-                      </p>
-                    </div>
-                  )}
-                  <input
-                    ref={recrearFileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      setRecrearFile(file);
-                      setRecrearPreview(URL.createObjectURL(file));
-                      setRecrearResult(null);
-                    }}
-                  />
+            <div className="space-y-6">
+              <div className="bg-gradient-to-br from-primary/5 to-transparent rounded-3xl border border-primary/10 p-5">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center shrink-0">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-base mb-1">
+                      ✨ Recrea este Look
+                    </h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Sube una foto de revista o Instagram y la IA buscará
+                      combinaciones similares en tu armario.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Botón analizar */}
+              <div
+                onClick={() =>
+                  !recrearPreview && recrearFileInputRef.current?.click()
+                }
+                className={`relative w-full aspect-[3/4] max-h-80 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition-all ${
+                  recrearPreview
+                    ? "border-transparent"
+                    : "border-border bg-secondary/30 cursor-pointer"
+                }`}
+              >
+                {recrearPreview ? (
+                  <div className="absolute inset-0 rounded-2xl overflow-hidden">
+                    <img
+                      src={recrearPreview}
+                      className="w-full h-full object-cover"
+                      alt="Look a recrear"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setRecrearPreview(null);
+                        setRecrearFile(null);
+                        setRecrearResult(null);
+                        if (recrearFileInputRef.current)
+                          recrearFileInputRef.current.value = "";
+                      }}
+                      className="absolute top-3 right-3 p-2 bg-black/60 text-white rounded-full"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-3 p-8 text-center">
+                    <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center">
+                      <Camera className="w-8 h-8 text-muted-foreground" />
+                    </div>
+                    <p className="font-semibold">Sube foto del look</p>
+                    <p className="text-sm text-muted-foreground">
+                      De revista, Instagram o Pinterest
+                    </p>
+                  </div>
+                )}
+                <input
+                  ref={recrearFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setRecrearFile(file);
+                    setRecrearPreview(URL.createObjectURL(file));
+                    setRecrearResult(null);
+                  }}
+                />
+              </div>
+
               {recrearPreview && !recrearResult && (
                 <Button
+                  type="button"
                   className="w-full"
                   isLoading={recrearLoading}
+                  disabled={recrearLoading}
                   onClick={async () => {
                     if (!recrearFile) return;
                     setRecrearLoading(true);
@@ -2402,10 +2415,19 @@ export default function AssistantPage() {
                         method: "POST",
                         body: formData,
                       });
+                      if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(
+                          errData.message || `Error ${res.status}`,
+                        );
+                      }
                       const data = await res.json();
                       setRecrearResult(data);
-                    } catch (err) {
-                      console.error(err);
+                    } catch (err: any) {
+                      console.error("Recrear look error:", err);
+                      alert(
+                        "No se pudo analizar el look. Intenta con otra foto.",
+                      );
                     } finally {
                       setRecrearLoading(false);
                     }
@@ -2424,92 +2446,135 @@ export default function AssistantPage() {
                 </Button>
               )}
 
-              {/* Resultados */}
               {recrearResult && (
                 <div className="space-y-4">
-                  {/* Descripción del look */}
-                  <div className="bg-secondary/50 rounded-2xl p-4">
-                    <p className="text-xs text-muted-foreground uppercase font-semibold mb-1">
+                  <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1">
                       Look detectado
                     </p>
-                    <p className="font-semibold">
+                    <p className="font-bold text-foreground">
                       {recrearResult.outfitDescription}
                     </p>
-                    <p className="text-sm text-muted-foreground capitalize">
+                    <span className="inline-flex items-center mt-1.5 text-xs font-semibold bg-background border border-border px-2.5 py-1 rounded-full capitalize">
                       {recrearResult.outfitStyle}
-                    </p>
+                    </span>
                   </div>
 
-                  {/* Combinaciones de tu armario */}
-                  {recrearResult.matches?.map((match: any, i: number) => (
-                    <div
-                      key={i}
-                      className="border border-border rounded-2xl p-4 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <p className="font-semibold text-sm">
-                          Combinación {i + 1}
-                        </p>
-                        <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-full">
-                          {match.matchScore}% similar
-                        </span>
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {match.reasoning}
+                  {recrearResult.matches?.length > 0 && (
+                    <div className="space-y-4">
+                      <p className="text-sm font-bold">
+                        Combinaciones de tu armario
                       </p>
-
-                      {/* Prendas del armario */}
-                      <div className="flex gap-2 overflow-x-auto pb-1">
-                        {match.clothingIds?.map((id: number) => {
-                          const item = recrearResult.clothes?.find(
-                            (c: any) => c.id === id,
-                          );
-                          if (!item) return null;
-                          return (
+                      {recrearResult.matches.map((match: any, i: number) => (
+                        <div
+                          key={i}
+                          className="bg-card border border-border/60 rounded-2xl overflow-hidden shadow-sm"
+                        >
+                          <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+                            <p className="font-bold text-sm">
+                              Combinación {i + 1}
+                            </p>
+                            <span className="bg-primary/10 text-primary text-xs font-bold px-2.5 py-1 rounded-full">
+                              {match.matchScore}% similar
+                            </span>
+                          </div>
+                          <div className="px-4 pb-3">
                             <div
-                              key={id}
-                              className="shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-secondary"
+                              className="flex gap-2 overflow-x-auto pb-1"
+                              style={{ scrollbarWidth: "none" }}
                             >
-                              <img
-                                src={item.imageUrl}
-                                className="w-full h-full object-cover"
-                              />
+                              {match.clothingIds?.map((id: number) => {
+                                const item = recrearResult.clothes?.find(
+                                  (c: any) => c.id === id,
+                                );
+                                if (!item) return null;
+                                const cat = normalizeCat(item.category);
+                                const catLabel = CATEGORY_LABELS[cat];
+                                return (
+                                  <div
+                                    key={id}
+                                    className="relative shrink-0 w-20 h-24 rounded-xl overflow-hidden bg-secondary"
+                                  >
+                                    <img
+                                      src={item.imageUrl}
+                                      className="w-full h-full object-cover"
+                                      alt=""
+                                    />
+                                    {catLabel && (
+                                      <span
+                                        className={`absolute bottom-1 left-1 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none ${catLabel.color}`}
+                                      >
+                                        {catLabel.short}
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })}
                             </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Prendas faltantes */}
-                      {match.missingPieces?.length > 0 && (
-                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                          <p className="text-xs font-semibold text-amber-700 mb-1">
-                            Te falta:
-                          </p>
-                          {match.missingPieces.map(
-                            (piece: string, j: number) => (
-                              <p key={j} className="text-sm text-amber-600">
-                                • {piece}
+                          </div>
+                          <div className="px-4 pb-3">
+                            <p className="text-sm text-muted-foreground italic">
+                              "{match.reasoning}"
+                            </p>
+                          </div>
+                          {match.missingPieces?.length > 0 && (
+                            <div className="mx-4 mb-4 bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-700/40 rounded-xl p-3">
+                              <p className="text-xs font-bold text-amber-700 dark:text-amber-300 mb-1.5">
+                                Te falta:
                               </p>
-                            ),
+                              {match.missingPieces.map(
+                                (piece: string, j: number) => (
+                                  <div
+                                    key={j}
+                                    className="flex items-center gap-1.5"
+                                  >
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                                    <p className="text-sm text-amber-700 dark:text-amber-300">
+                                      {piece}
+                                    </p>
+                                  </div>
+                                ),
+                              )}
+                            </div>
                           )}
+                          <div className="px-4 pb-4">
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              className="w-full"
+                              onClick={async () => {
+                                try {
+                                  await createOutfitMutation.mutateAsync({
+                                    name: `Look recreado: ${recrearResult.outfitStyle}`,
+                                    clothingIds: match.clothingIds,
+                                  });
+                                  alert("¡Outfit guardado en tu lookbook!");
+                                } catch {
+                                  alert("Error guardando outfit");
+                                }
+                              }}
+                            >
+                              <BookMarked className="w-4 h-4 mr-2" /> Guardar en
+                              Lookbook
+                            </Button>
+                          </div>
                         </div>
-                      )}
+                      ))}
                     </div>
-                  ))}
+                  )}
 
-                  {/* Recomendaciones de compra */}
                   {recrearResult.shoppingRecommendations?.length > 0 && (
                     <div className="space-y-3">
-                      <p className="font-semibold text-sm flex items-center gap-2">
+                      <p className="font-bold text-sm flex items-center gap-2">
                         <ShoppingBag className="w-4 h-4" /> ¿Dónde comprarlo?
                       </p>
                       {recrearResult.shoppingRecommendations.map(
                         (rec: any, i: number) => (
                           <div
                             key={i}
-                            className="border border-border rounded-xl p-4"
+                            className="bg-card border border-border/60 rounded-2xl p-4"
                           >
-                            <p className="font-semibold text-sm">{rec.item}</p>
+                            <p className="font-bold text-sm">{rec.item}</p>
                             <p className="text-sm text-muted-foreground mb-3">
                               {rec.description}
                             </p>
@@ -2534,32 +2599,37 @@ export default function AssistantPage() {
                     </div>
                   )}
 
-                  {/* Botón reiniciar */}
                   <Button
-                    variant="outline"
+                    type="button"
+                    variant="secondary"
                     className="w-full"
                     onClick={() => {
                       setRecrearPreview(null);
                       setRecrearFile(null);
                       setRecrearResult(null);
+                      if (recrearFileInputRef.current)
+                        recrearFileInputRef.current.value = "";
                     }}
                   >
-                    Probar otro look
+                    <RefreshCw className="w-4 h-4 mr-2" /> Probar otro look
                   </Button>
                 </div>
               )}
             </div>
           )}
+          {zoomImage && (
+            <div
+              className="fixed inset-0 bg-black/90 flex items-center justify-center z-50"
+              onClick={() => setZoomImage(null)}
+            >
+              <img
+                src={zoomImage}
+                className="max-h-[90%] max-w-[90%] rounded-xl"
+              />
+            </div>
+          )}
         </div>
       </div>
-      {zoomImage && (
-        <div
-          className="fixed inset-0 bg-black/90 flex items-center justify-center z-50"
-          onClick={() => setZoomImage(null)}
-        >
-          <img src={zoomImage} className="max-h-[90%] max-w-[90%] rounded-xl" />
-        </div>
-      )}
     </Layout>
   );
 }
