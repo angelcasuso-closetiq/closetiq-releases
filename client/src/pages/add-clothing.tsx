@@ -155,6 +155,7 @@ export default function AddClothingPage() {
         season: form.season || null,
         style: form.style || null,
         pattern: form.pattern || null,
+        detectedType: detectedType || null,
       },
       {
         onSuccess: () => {

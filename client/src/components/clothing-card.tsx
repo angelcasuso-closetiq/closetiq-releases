@@ -18,6 +18,23 @@ export function ClothingCard({
   onClick,
 }: ClothingCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const detectedType = (item as any).detectedType;
+
+  const categoryLabel =
+    detectedType ||
+    (item.category === "tops"
+      ? "Top / Camiseta"
+      : item.category === "bottoms"
+        ? "Pantalón / Falda"
+        : item.category === "dresses"
+          ? "Vestido"
+          : item.category === "outerwear"
+            ? "Abrigo / Chaqueta"
+            : item.category === "shoes"
+              ? "Zapatos"
+              : item.category === "accessories"
+                ? "Accesorios"
+                : item.category);
 
   return (
     <>
@@ -35,7 +52,7 @@ export function ClothingCard({
             <div className="relative w-full h-64 bg-gray-100">
               <img
                 src={item.imageUrl}
-                alt={item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}
+                alt={categoryLabel}
                 className="w-full h-full object-cover"
               />
               <button
@@ -49,11 +66,12 @@ export function ClothingCard({
             {/* Detalles */}
             <div className="p-5">
               <h2 className="text-xl font-bold capitalize text-gray-900 mb-1">
-                {item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}
+                {categoryLabel}
               </h2>
               {item.color && (
                 <p className="text-sm text-gray-500 capitalize mb-4">
-                  {item.color} · {item.style || ""}
+                  {item.color}
+                  {item.style ? ` · ${item.style}` : ""}
                 </p>
               )}
 
@@ -114,7 +132,7 @@ export function ClothingCard({
                 : `https://style-assistant.replit.app${item.imageUrl}`
               : ""
           }
-          alt={`${item.color} ${item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}`}
+          alt={`${item.color} ${categoryLabel}`}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           loading="lazy"
         />
@@ -122,7 +140,7 @@ export function ClothingCard({
         {/* Info badge */}
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
           <p className="text-white text-xs font-semibold capitalize opacity-0 group-hover:opacity-100 transition-opacity">
-            {item.color} · {item.category === "tops" ? "Top / Camiseta" : item.category === "bottoms" ? "Pantalón / Falda" : item.category === "dresses" ? "Vestido" : item.category === "outerwear" ? "Abrigo / Chaqueta" : item.category === "shoes" ? "Zapatos" : item.category === "accessories" ? "Accesorios" : item.category}
+            {item.color} · {categoryLabel}
           </p>
         </div>
 

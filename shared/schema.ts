@@ -24,7 +24,8 @@ export const clothes = pgTable("clothes", {
   brand: text("brand"),
   season: text("season"), // summer, winter, fall, spring, all
   style: text("style"), // casual, formal, sport, etc.
-  pattern: text("pattern"), // solid, stripes, floral, denim, plaid, checkered, graphic, animal
+  pattern: text("pattern"),
+  detectedType: text("detected_type"), // solid, stripes, floral, denim, plaid, checkered, graphic, animal
   createdAt: timestamp("created_at").defaultNow(),
 });
 
