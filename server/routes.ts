@@ -299,5 +299,12 @@ Responde con JSON solamente, sin markdown.`,
     },
   );
 
+  // --- Profile Image Upload ---
+  app.post("/api/upload", upload.single("image"), async (req, res) => {
+    if (!req.file) return res.status(400).json({ message: "No file" });
+    const url = (req.file as any).path;
+    res.json({ url });
+  });
+
   return httpServer;
 }
