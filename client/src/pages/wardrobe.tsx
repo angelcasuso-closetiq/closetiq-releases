@@ -94,9 +94,14 @@ export default function WardrobePage() {
 
       {/* Filter Drawer */}
       {showFilters && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60" onClick={() => setShowFilters(false)}>
-          <div className="bg-background rounded-t-3xl w-full max-w-md h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="sticky top-0 bg-background px-6 pt-5 pb-3 flex items-center justify-between border-b border-border">
+        <div className="fixed inset-0 z-50 bg-black/60" onClick={() => setShowFilters(false)}>
+          <div 
+            className="absolute bottom-0 left-0 right-0 bg-background rounded-t-3xl"
+            style={{height: "85vh", display: "flex", flexDirection: "column"}}
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div style={{flexShrink: 0}} className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-border">
               <h3 className="text-lg font-bold">Filtros</h3>
               <div className="flex items-center gap-3">
                 {activeFilterCount > 0 && (
@@ -110,7 +115,8 @@ export default function WardrobePage() {
               </div>
             </div>
 
-            <div className="px-6 py-5 space-y-6 overflow-y-auto flex-1 pb-2">
+            {/* Scrollable content */}
+            <div style={{flex: 1, overflowY: "auto"}} className="px-6 py-5 space-y-6">
               {/* Tipo de prenda */}
               <div>
                 <p className="text-sm font-bold mb-3">Tipo de prenda</p>
@@ -123,7 +129,6 @@ export default function WardrobePage() {
                   ))}
                 </div>
               </div>
-
               {/* Colors */}
               <div>
                 <p className="text-sm font-bold mb-3">Color</p>
@@ -132,7 +137,7 @@ export default function WardrobePage() {
                     const active = pendingColors.includes(color);
                     return (
                       <button key={color} type="button" onClick={() => toggleColor(color)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${active ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary"}`}>
+                        className={"flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all " + (active ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary")}>
                         <span className="w-3 h-3 rounded-full border border-black/10" style={{backgroundColor: COLOR_HEX[color] || "#888"}} />
                         {color}
                         {active && <Check className="w-3 h-3" />}
@@ -141,40 +146,37 @@ export default function WardrobePage() {
                   })}
                 </div>
               </div>
-
               {/* Season */}
               <div>
                 <p className="text-sm font-bold mb-3">Temporada</p>
                 <div className="flex flex-wrap gap-2">
                   {SEASONS.map(([val, label]) => (
                     <button key={val} type="button" onClick={() => setPendingSeason(pendingSeason === val ? "" : val)}
-                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all ${pendingSeason === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
+                      className={"px-4 py-2 rounded-full text-xs font-medium border transition-all " + (pendingSeason === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border")}>
                       {label}
                     </button>
                   ))}
                 </div>
               </div>
-
               {/* Style */}
               <div>
                 <p className="text-sm font-bold mb-3">Estilo</p>
                 <div className="flex flex-wrap gap-2">
                   {STYLES.map(([val, label]) => (
                     <button key={val} type="button" onClick={() => setPendingStyle(pendingStyle === val ? "" : val)}
-                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all ${pendingStyle === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
+                      className={"px-4 py-2 rounded-full text-xs font-medium border transition-all " + (pendingStyle === val ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border")}>
                       {label}
                     </button>
                   ))}
                 </div>
               </div>
-
               {/* Fabric */}
               <div>
                 <p className="text-sm font-bold mb-3">Tipo de tela</p>
                 <div className="flex flex-wrap gap-2">
                   {FABRICS.map(f => (
                     <button key={f} type="button" onClick={() => setPendingFabric(pendingFabric === f ? "" : f)}
-                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all capitalize ${pendingFabric === f ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border"}`}>
+                      className={"px-4 py-2 rounded-full text-xs font-medium border transition-all capitalize " + (pendingFabric === f ? "bg-primary text-primary-foreground border-primary" : "bg-secondary border-border")}>
                       {f || "Todas"}
                     </button>
                   ))}
@@ -182,10 +184,11 @@ export default function WardrobePage() {
               </div>
             </div>
 
-            <div className="px-4 py-4 border-t border-border shrink-0">
+            {/* Footer button - always visible */}
+            <div style={{flexShrink: 0}} className="px-6 py-4 border-t border-border">
               <button type="button" onClick={applyFilters}
-                className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-bold text-sm">
-                Aplicar filtros
+                className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-bold text-base">
+                ✓ Aplicar filtros
               </button>
             </div>
           </div>
