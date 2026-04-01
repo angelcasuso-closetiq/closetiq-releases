@@ -185,7 +185,7 @@ export default function WardrobePage() {
             </div>
 
             {/* Footer button - always visible */}
-            <div style={{flexShrink: 0}} className="px-6 py-4 border-t border-border">
+            <div style={{flexShrink: 0}} className="px-6 pt-4 pb-24 border-t border-border">
               <button type="button" onClick={applyFilters}
                 className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-bold text-base">
                 ✓ Aplicar filtros
