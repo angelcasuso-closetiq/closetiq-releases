@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { Layout } from "@/components/layout";
 import { useProfile, useUpsertProfile } from "@/hooks/use-profile";
+import { queryClient } from "@/lib/queryClient";
 import { Button, Input, Label } from "@/components/ui-elements";
 import { Check, Sparkles, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -147,6 +148,8 @@ export default function ProfilePage() {
           profileImageUrl: data.url,
         }),
       });
+      // Invalidate profile cache so it reloads fresh
+      await queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
     } catch (err: any) {
       console.error("Error subiendo imagen:", err);
       alert("Error: " + err.message);
