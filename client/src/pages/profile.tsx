@@ -133,15 +133,19 @@ export default function ProfilePage() {
       const data = await res.json();
       if (!data.url) throw new Error("No URL returned");
       setImageUrl(data.url);
-      await upsertMutation.mutateAsync({
-        name: name || undefined,
-        preferredStyle: preferredStyle || undefined,
-        favoriteColors: selectedColors.length > 0 ? selectedColors.join(",") : undefined,
-        topSize: topSize || undefined,
-        bottomSize: bottomSize || undefined,
-        dressSize: dressSize || undefined,
-        shoeSize: shoeSize || undefined,
-        profileImageUrl: data.url,
+      await fetch("/api/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name || null,
+          preferredStyle: preferredStyle || null,
+          favoriteColors: selectedColors.length > 0 ? selectedColors.join(",") : null,
+          topSize: topSize || null,
+          bottomSize: bottomSize || null,
+          dressSize: dressSize || null,
+          shoeSize: shoeSize || null,
+          profileImageUrl: data.url,
+        }),
       });
     } catch (err: any) {
       console.error("Error subiendo imagen:", err);
