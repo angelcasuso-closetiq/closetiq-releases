@@ -101,18 +101,22 @@ export default function ProfilePage() {
 
   const handleSave = async () => {
     try {
-      await upsertMutation.mutateAsync({
-        name: name || undefined,
-        preferredStyle: preferredStyle || undefined,
-        favoriteColors:
-          selectedColors.length > 0 ? selectedColors.join(",") : undefined,
-        topSize: topSize || undefined,
-        bottomSize: bottomSize || undefined,
-        dressSize: dressSize || undefined,
-        shoeSize: shoeSize || undefined,
-        profileImageUrl: imageUrl ? imageUrl : undefined, // 🔥 MUY IMPORTANTE
+      const res = await fetch("/api/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name || null,
+          preferredStyle: preferredStyle || null,
+          favoriteColors: selectedColors.length > 0 ? selectedColors.join(",") : null,
+          topSize: topSize || null,
+          bottomSize: bottomSize || null,
+          dressSize: dressSize || null,
+          shoeSize: shoeSize || null,
+          profileImageUrl: imageUrl || null,
+        }),
       });
-
+      if (!res.ok) throw new Error("Error " + res.status);
+      await queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
       setShowSaved(true);
       setTimeout(() => setShowSaved(false), 2500);
     } catch (err: any) {
@@ -239,9 +243,7 @@ export default function ProfilePage() {
               )}
             </div>
           )}
-          <div className="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-md border-2 border-background">
-            <span className="text-base">📷</span>
-          </div>
+
         </div>
         <input type="file" accept="image/png,image/jpeg,image/jpg" className="hidden" onChange={handleImageUpload} />
       </label>
