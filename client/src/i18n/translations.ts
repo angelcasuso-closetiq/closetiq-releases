@@ -41,6 +41,7 @@ const en = {
       lenceria: "Lingerie",
       zapatos: "Shoes",
       accesorios: "Accessories",
+      bano: "Swimwear",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
     empty: {
@@ -89,6 +90,7 @@ const en = {
       lenceria: "Lingerie",
       zapatos: "Shoes",
       accesorios: "Accessories",
+      bano: "Swimwear",
     },
     seasons: {
       all: "All Seasons",
@@ -397,6 +399,7 @@ const es: Translations = {
       lenceria: "Lencería",
       zapatos: "Zapatos",
       accesorios: "Accesorios",
+      bano: "Ropa de Baño",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "prenda" : "prendas"}`,
     empty: {
@@ -444,6 +447,7 @@ const es: Translations = {
       lenceria: "Lencería",
       zapatos: "Zapatos",
       accesorios: "Accesorios",
+      bano: "Ropa de Baño",
     },
     seasons: {
       all: "Todas las temporadas",
@@ -750,6 +754,7 @@ const fr: Translations = {
       lenceria: "Lingerie",
       zapatos: "Chaussures",
       accesorios: "Accessoires",
+      bano: "Maillots de bain",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "article" : "articles"}`,
     empty: {
@@ -797,6 +802,7 @@ const fr: Translations = {
       lenceria: "Lingerie",
       zapatos: "Chaussures",
       accesorios: "Accessoires",
+      bano: "Maillots de bain",
     },
     seasons: {
       all: "Toutes saisons",
@@ -1106,6 +1112,7 @@ const pt: Translations = {
       lenceria: "Lingerie",
       zapatos: "Sapatos",
       accesorios: "Acessórios",
+      bano: "Roupa de Banho",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "peça" : "peças"}`,
     empty: {
@@ -1153,6 +1160,7 @@ const pt: Translations = {
       lenceria: "Lingerie",
       zapatos: "Sapatos",
       accesorios: "Acessórios",
+      bano: "Roupa de Banho",
     },
     seasons: {
       all: "Todas as estações",
