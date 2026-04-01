@@ -7,7 +7,7 @@ import { Input } from "@/components/ui-elements";
 import { Link } from "wouter";
 import { useT } from "@/i18n/LanguageContext";
 
-const CATEGORY_KEYS = ["all","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve"] as const;
+const CATEGORY_KEYS = ["all","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve","pijama"] as const;
 type CategoryKey = typeof CATEGORY_KEYS[number];
 const COLORS = ["negro","blanco","gris","beige","navy","rojo","rosa","verde","camel","azul","amarillo","naranja","morado","crema","khaki"];
 const SEASONS: [string,string][] = [["all","Todas"],["spring","Primavera"],["summer","Verano"],["fall","Otoño"],["winter","Invierno"]];
@@ -17,7 +17,8 @@ const COLOR_HEX: Record<string,string> = {negro:"#1a1a1a",blanco:"#f8f8f8",gris:
 const COLOR_ES_EN: Record<string,string[]> = {negro:["black","negro"],blanco:["white","blanco"],gris:["gray","grey","gris"],beige:["beige"],navy:["navy"],rojo:["red","rojo"],rosa:["pink","rosa"],verde:["green","verde"],camel:["camel","brown"],azul:["blue","azul"],amarillo:["yellow","amarillo"],naranja:["orange","naranja"],morado:["purple","morado"],crema:["cream","crema"],khaki:["khaki"]};
 const CAT_TR: Record<string,string[]> = {polos:["polos","polo","shirt","t-shirt","top","tops"],blusas:["blusas","blusa","shirt","top","tops"],casacas:["casacas","casaca","jacket","blazer","outerwear"],abrigos:["abrigos","abrigo","coat","outerwear"],pantalones:["pantalones","pantalon","pants","trousers","bottoms"],shorts:["shorts","short"],faldas:["faldas","falda","skirt"],vestidos:["vestidos","vestido","dress","dresses"],deportivo:["deportivo","sport","athletic"],lenceria:["lenceria","underwear"],zapatos:["zapatos","zapato","shoes","shoe","boots","sneakers"],accesorios:["accesorios","accesorio","accessories","bag","belt","hat"],
   playa:["playa","beach","bikini","swimwear","traje de bano"],
-  nieve:["nieve","snow","ski","snowboard"]};
+  nieve:["nieve","snow","ski","snowboard"],
+  pijama:["pijama","pajama","sleepwear","pjs"]};
 
 export default function WardrobePage() {
   const { data: clothes, isLoading } = useClothes();
@@ -70,7 +71,7 @@ export default function WardrobePage() {
               <div>
                 <p className="text-sm font-bold mb-3">Tipo de prenda</p>
                 <div className="flex flex-wrap gap-2">
-                  {[["","Todas"],["polos","Polos"],["blusas","Blusas"],["casacas","Casacas"],["abrigos","Abrigos"],["pantalones","Pantalones"],["shorts","Shorts"],["faldas","Faldas"],["vestidos","Vestidos"],["deportivo","Deportivo"],["lenceria","Lencería"],["zapatos","Zapatos"],["accesorios","Accesorios"],["playa","Playa"],["nieve","Nieve"]].map(([val,label]) => (
+                  {[["","Todas"],["polos","Polos"],["blusas","Blusas"],["casacas","Casacas"],["abrigos","Abrigos"],["pantalones","Pantalones"],["shorts","Shorts"],["faldas","Faldas"],["vestidos","Vestidos"],["deportivo","Deportivo"],["lenceria","Lencería"],["zapatos","Zapatos"],["accesorios","Accesorios"],["playa","Playa"],["nieve","Nieve"],["pijama","Pijama"]].map(([val,label]) => (
                     <button key={val} type="button" onClick={() => setPendingCategory(pendingCategory===val?"":val)} className={`px-4 py-2 rounded-full text-xs font-medium border ${pendingCategory===val?"bg-primary text-primary-foreground border-primary":"bg-secondary border-border"}`}>{label}</button>
                   ))}
                 </div>

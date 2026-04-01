@@ -192,6 +192,7 @@ export default function AddClothingPage() {
     { value: "accesorios", label: t.addClothing.categories.accesorios },
     { value: "playa", label: "Playa" },
     { value: "nieve", label: "Nieve" },
+    { value: "pijama", label: "Pijama" },
   ];
 
   const SEASONS = [
