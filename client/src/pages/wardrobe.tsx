@@ -50,7 +50,7 @@ export default function WardrobePage() {
     const msea = !filterSeason || filterSeason === "all" || item.season === filterSeason;
     const mst = !filterStyle || item.style === filterStyle;
     const mfab = !filterFabric || (item as any).fabric === filterFabric;
-    const mcat = !filterCategory || (CAT_TR[filterCategory]||[filterCategory]).some(tr => item.category.toLowerCase().includes(tr));
+    const mcat = !filterCategory || (CAT_TR[filterCategory]||[filterCategory]).some(tr => item.category.toLowerCase().includes(tr) || (item as any).category2?.toLowerCase().includes(tr));
     return mc && ms && mcol && msea && mst && mfab && mcat;
   });
 

@@ -31,6 +31,7 @@ export function ClothingCard({
     pattern: item.pattern || "",
     quantity: String((item as any).quantity || 1),
     fabric: (item as any).fabric || "",
+    category2: (item as any).category2 || "",
   });
   const detectedType = (item as any).detectedType;
 
@@ -336,6 +337,12 @@ export function ClothingCard({
               </select>
             </div>
             <div>
+              <label className="block text-sm font-medium mb-1">Categoría 2 (opcional)</label>
+              <select value={editForm.category2} onChange={e => setEditForm(p => ({...p, category2: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
+                {["","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve"].map(o => <option key={o} value={o}>{o || "-- Sin segunda categoría --"}</option>)}
+              </select>
+            </div>
+            <div>
               <label className="block text-sm font-medium mb-1">Color</label>
               <input value={editForm.color} onChange={e => setEditForm(p => ({...p, color: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm" placeholder="Color" />
             </div>
@@ -380,7 +387,7 @@ export function ClothingCard({
                   await fetch("/api/clothes/" + item.id, {
                     method: "PUT",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({...editForm, quantity: parseInt(editForm.quantity) || 1, fabric: editForm.fabric || null}),
+                    body: JSON.stringify({...editForm, quantity: parseInt(editForm.quantity) || 1, fabric: editForm.fabric || null, category2: editForm.category2 || null}),
                   });
                   setEditing(false);
                   window.location.reload();
