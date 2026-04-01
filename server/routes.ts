@@ -213,6 +213,7 @@ Respond with JSON only, no markdown, no explanation.`,
   app.post("/api/profile", async (req, res) => {
     try {
       console.log("BODY:", req.body);
+      console.log("IMAGE URL RECEIVED:", req.body.profileImageUrl);
 
       const updated = await storage.upsertProfile({
         name: req.body.name ?? null,
