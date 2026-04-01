@@ -27,6 +27,8 @@ type FormState = {
   style: string;
   pattern: string;
   quantity: string;
+  fabric: string;
+  category2: string;
 };
 
 const DEFAULT_FORM: FormState = {
@@ -37,6 +39,8 @@ const DEFAULT_FORM: FormState = {
   style: "casual",
   pattern: "solid",
   quantity: "1",
+  fabric: "",
+  category2: "",
 };
 
 type AIDetectedFields = Set<keyof FormState>;
@@ -157,6 +161,8 @@ export default function AddClothingPage() {
         season: form.season || null,
         style: form.style || null,
         pattern: form.pattern || null,
+        fabric: form.fabric || null,
+        category2: form.category2 || null,
         detectedType: detectedType || null,
       },
       {
@@ -545,6 +551,47 @@ export default function AddClothingPage() {
                 ))}
               </Select>
             </div>
+          </div>
+
+          {/* Cantidad */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Cantidad</label>
+            <input
+              type="number"
+              min="1"
+              max="99"
+              value={form.quantity}
+              onChange={(e) => setField("quantity", e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm"
+            />
+          </div>
+
+          {/* Tipo de tela */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Tipo de tela</label>
+            <Select
+              name="fabric"
+              value={form.fabric}
+              onChange={(e) => setField("fabric", e.target.value)}
+            >
+              {["","algodon","poliester","seda","lino","lana","denim","cuero","encaje","terciopelo","modal","viscosa"].map(f => (
+                <option key={f} value={f}>{f || "-- Sin especificar --"}</option>
+              ))}
+            </Select>
+          </div>
+
+          {/* Categoría 2 */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">Categoría 2 (opcional)</label>
+            <Select
+              name="category2"
+              value={form.category2}
+              onChange={(e) => setField("category2", e.target.value)}
+            >
+              {["","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve","pijama"].map(cat => (
+                <option key={cat} value={cat}>{cat || "-- Sin segunda categoría --"}</option>
+              ))}
+            </Select>
           </div>
 
           {/* Submit */}
