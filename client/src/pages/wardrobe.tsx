@@ -15,6 +15,24 @@ const SEASONS = [["all","Todas"],["spring","Primavera"],["summer","Verano"],["fa
 const STYLES = [["","Todos"],["casual","Casual"],["formal","Formal"],["sport","Deportivo"],["evening","Noche"],["work","Trabajo"]];
 const FABRICS = ["","algodon","poliester","seda","lino","lana","denim","cuero","encaje","terciopelo","modal","viscosa"];
 
+
+const COLOR_ES_EN: Record<string, string[]> = {
+  negro: ["black","negro"],
+  blanco: ["white","blanco"],
+  gris: ["gray","grey","gris"],
+  beige: ["beige"],
+  navy: ["navy"],
+  rojo: ["red","rojo"],
+  rosa: ["pink","rosa"],
+  verde: ["green","verde"],
+  camel: ["camel","brown","marron"],
+  azul: ["blue","azul"],
+  amarillo: ["yellow","amarillo"],
+  naranja: ["orange","naranja"],
+  morado: ["purple","morado","violet","violeta"],
+  crema: ["cream","crema"],
+  khaki: ["khaki","kaki"],
+};
 const COLOR_HEX: Record<string,string> = {
   negro:"#1a1a1a", blanco:"#f8f8f8", gris:"#8a8a8a", beige:"#d9c9a8",
   navy:"#1b2a4a", rojo:"#d03030", rosa:"#f06090", verde:"#3d9b5e",
@@ -81,7 +99,7 @@ export default function WardrobePage() {
       item.color?.toLowerCase().includes(search.toLowerCase()) ||
       item.brand?.toLowerCase().includes(search.toLowerCase()) ||
       item.category.toLowerCase().includes(search.toLowerCase());
-    const matchesColor = filterColors.length === 0 || filterColors.some(c => item.color?.toLowerCase().includes(c));
+    const matchesColor = filterColors.length === 0 || filterColors.some(fc => { const translations = COLOR_ES_EN[fc] || [fc]; return translations.some(t => item.color?.toLowerCase().includes(t)); });
     const matchesSeason = !filterSeason || item.season === filterSeason;
     const matchesStyle = !filterStyle || item.style === filterStyle;
     const matchesFabric = !filterFabric || (item as any).fabric === filterFabric;
