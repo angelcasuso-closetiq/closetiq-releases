@@ -70,7 +70,7 @@ export default function WardrobePage() {
               <div>
                 <p className="text-sm font-bold mb-3">Tipo de prenda</p>
                 <div className="flex flex-wrap gap-2">
-                  {[["","Todas"],["polos","Polos"],["blusas","Blusas"],["casacas","Casacas"],["abrigos","Abrigos"],["pantalones","Pantalones"],["shorts","Shorts"],["faldas","Faldas"],["vestidos","Vestidos"],["deportivo","Deportivo"],["lenceria","Lencería"],["zapatos","Zapatos"],["accesorios","Accesorios"]].map(([val,label]) => (
+                  {[["","Todas"],["polos","Polos"],["blusas","Blusas"],["casacas","Casacas"],["abrigos","Abrigos"],["pantalones","Pantalones"],["shorts","Shorts"],["faldas","Faldas"],["vestidos","Vestidos"],["deportivo","Deportivo"],["lenceria","Lencería"],["zapatos","Zapatos"],["accesorios","Accesorios"],["playa","Playa"],["nieve","Nieve"]].map(([val,label]) => (
                     <button key={val} type="button" onClick={() => setPendingCategory(pendingCategory===val?"":val)} className={`px-4 py-2 rounded-full text-xs font-medium border ${pendingCategory===val?"bg-primary text-primary-foreground border-primary":"bg-secondary border-border"}`}>{label}</button>
                   ))}
                 </div>
