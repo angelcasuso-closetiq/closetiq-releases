@@ -190,7 +190,8 @@ export default function AddClothingPage() {
     { value: "lenceria", label: t.addClothing.categories.lenceria },
     { value: "zapatos", label: t.addClothing.categories.zapatos },
     { value: "accesorios", label: t.addClothing.categories.accesorios },
-    { value: "bano", label: "Ropa de Baño" },
+    { value: "playa", label: "Playa" },
+    { value: "nieve", label: "Nieve" },
   ];
 
   const SEASONS = [

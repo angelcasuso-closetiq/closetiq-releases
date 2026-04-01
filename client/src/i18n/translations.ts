@@ -41,7 +41,8 @@ const en = {
       lenceria: "Lingerie",
       zapatos: "Shoes",
       accesorios: "Accessories",
-      bano: "Swimwear",
+      playa: "Beach",
+      nieve: "Snow",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
     empty: {
@@ -90,7 +91,8 @@ const en = {
       lenceria: "Lingerie",
       zapatos: "Shoes",
       accesorios: "Accessories",
-      bano: "Swimwear",
+      playa: "Beach",
+      nieve: "Snow",
     },
     seasons: {
       all: "All Seasons",
@@ -399,7 +401,8 @@ const es: Translations = {
       lenceria: "Lencería",
       zapatos: "Zapatos",
       accesorios: "Accesorios",
-      bano: "Ropa de Baño",
+      playa: "Playa",
+      nieve: "Nieve",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "prenda" : "prendas"}`,
     empty: {
@@ -447,7 +450,8 @@ const es: Translations = {
       lenceria: "Lencería",
       zapatos: "Zapatos",
       accesorios: "Accesorios",
-      bano: "Ropa de Baño",
+      playa: "Playa",
+      nieve: "Nieve",
     },
     seasons: {
       all: "Todas las temporadas",
@@ -754,7 +758,8 @@ const fr: Translations = {
       lenceria: "Lingerie",
       zapatos: "Chaussures",
       accesorios: "Accessoires",
-      bano: "Maillots de bain",
+      playa: "Plage",
+      nieve: "Neige",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "article" : "articles"}`,
     empty: {
@@ -802,7 +807,8 @@ const fr: Translations = {
       lenceria: "Lingerie",
       zapatos: "Chaussures",
       accesorios: "Accessoires",
-      bano: "Maillots de bain",
+      playa: "Plage",
+      nieve: "Neige",
     },
     seasons: {
       all: "Toutes saisons",
@@ -1112,7 +1118,8 @@ const pt: Translations = {
       lenceria: "Lingerie",
       zapatos: "Sapatos",
       accesorios: "Acessórios",
-      bano: "Roupa de Banho",
+      playa: "Praia",
+      nieve: "Neve",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "peça" : "peças"}`,
     empty: {
@@ -1160,7 +1167,8 @@ const pt: Translations = {
       lenceria: "Lingerie",
       zapatos: "Sapatos",
       accesorios: "Acessórios",
-      bano: "Roupa de Banho",
+      playa: "Praia",
+      nieve: "Neve",
     },
     seasons: {
       all: "Todas as estações",
