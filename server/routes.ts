@@ -12,29 +12,18 @@ import OpenAI from "openai";
 import { getAuth } from "@clerk/express";
 
 function getUserId(req: any): string {
-  // 1. Intentar via Clerk SDK (más confiable)
+  // 1. Intentar via Clerk SDK
   try {
     const { userId } = getAuth(req);
     if (userId) return userId;
   } catch (e) {}
 
-  // 2. Intentar decodificar JWT manualmente
-  try {
-    const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith("Bearer ")) {
-      const token = authHeader.split(" ")[1];
-      // Añadir padding si falta
-      const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-      const padded = base64 + "==".slice((2 - (base64.length % 4)) % 4);
-      const payload = JSON.parse(Buffer.from(padded, "base64").toString());
-      if (payload.sub) return payload.sub;
-    }
-  } catch (e) {}
-
-  // 3. Fallback a header directo
-  const userId = req.headers["x-user-id"];
+  // 2. Fallback a x-user-id header (case-insensitive)
+  const userId = req.headers["x-user-id"] || req.headers["X-User-Id"];
   if (userId) return userId as string;
 
+  // 3. Log para debug
+  console.log("AUTH FAIL - headers:", JSON.stringify(req.headers));
   throw new Error("Unauthorized");
 }
 
