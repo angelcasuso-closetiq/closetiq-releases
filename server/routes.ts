@@ -96,8 +96,10 @@ export async function registerRoutes(
   });
 
   app.post(api.outfits.create.path, async (req, res) => {
+    console.log("=== POST OUTFITS userId:", req.headers["x-user-id"]);
     try {
       const userId = getUserId(req);
+      console.log("=== POST getUserId result:", userId);
       const input = api.outfits.create.input.parse(req.body);
       const { clothingIds, ...outfitData } = input;
       const outfit = await storage.createOutfit(
