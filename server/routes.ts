@@ -14,6 +14,7 @@ import { getAuth } from "@clerk/express";
 
 function getUserId(req: any): string {
   const auth = getAuth(req);
+  console.log("AUTH:", JSON.stringify({userId: auth?.userId, headers: Object.keys(req.headers)}));
   const userId = auth?.userId;
   if (!userId) throw new Error("Unauthorized");
   return userId;
