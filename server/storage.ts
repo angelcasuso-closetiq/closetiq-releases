@@ -25,6 +25,7 @@ export interface IStorage {
   deleteClothing(id: number): Promise<void>;
   updateClothing(id: number, data: Partial<InsertClothing>): Promise<Clothing>;
   getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]>;
+  getOutfitsByUser(userId: string): Promise<(Outfit & { clothes: Clothing[] })[]>;
   getOutfit(
     id: number,
   ): Promise<(Outfit & { clothes: Clothing[] }) | undefined>;
@@ -34,6 +35,7 @@ export interface IStorage {
   ): Promise<Outfit & { clothes: Clothing[] }>;
   deleteOutfit(id: number): Promise<void>;
   getCalendarEntries(): Promise<CalendarEntry[]>;
+  getCalendarEntriesByUser(userId: string): Promise<CalendarEntry[]>;
   getCalendarEntry(date: string): Promise<CalendarEntry | undefined>;
   upsertCalendarEntry(entry: InsertCalendarEntry): Promise<CalendarEntry>;
   deleteCalendarEntry(date: string): Promise<void>;
@@ -72,7 +74,14 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
-  async getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]> {
+  async getOutfitsByUser(userId: string): Promise<(Outfit & { clothes: Clothing[] })[]> {
+    const allOutfits = await db.select().from(outfits).where(eq(outfits.userId, userId)).orderBy(desc(outfits.createdAt));
+    return Promise.all(allOutfits.map(async (outfit) => {
+      const outfitClothes = await db.select({ clothing: clothes }).from(outfitClothesTable).innerJoin(clothes, eq(outfitClothesTable.clothingId, clothes.id)).where(eq(outfitClothesTable.outfitId, outfit.id));
+      return { ...outfit, clothes: outfitClothes.map(r => r.clothing) };
+    }));
+  }
+    async getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]> {
     const allOutfits = await db
       .select()
       .from(outfits)
@@ -146,7 +155,10 @@ export class DatabaseStorage implements IStorage {
     await db.delete(outfits).where(eq(outfits.id, id));
   }
 
-  async getCalendarEntries(): Promise<CalendarEntry[]> {
+  async getCalendarEntriesByUser(userId: string): Promise<CalendarEntry[]> {
+    return await db.select().from(calendarEntries).where(eq(calendarEntries.userId, userId));
+  }
+    async getCalendarEntries(): Promise<CalendarEntry[]> {
     return await db
       .select()
       .from(calendarEntries)

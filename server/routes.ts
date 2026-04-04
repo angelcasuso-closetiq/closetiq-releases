@@ -68,16 +68,26 @@ export async function registerRoutes(
   });
 
   // --- Outfits ---
-  app.get(api.outfits.list.path, async (_req, res) => {
-    const outfits = await storage.getOutfits();
-    res.json(outfits);
+  app.get(api.outfits.list.path, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const outfits = await storage.getOutfitsByUser(userId);
+      res.json(outfits);
+    } catch {
+      res.status(401).json({ message: "Unauthorized" });
+    }
   });
 
   app.post(api.outfits.create.path, async (req, res) => {
-    const input = api.outfits.create.input.parse(req.body);
-    const { clothingIds, ...outfitData } = input;
-    const outfit = await storage.createOutfit(outfitData, clothingIds);
-    res.status(201).json(outfit);
+    try {
+      const userId = getUserId(req);
+      const input = api.outfits.create.input.parse(req.body);
+      const { clothingIds, ...outfitData } = input;
+      const outfit = await storage.createOutfit({ ...outfitData, userId }, clothingIds);
+      res.status(201).json(outfit);
+    } catch {
+      res.status(401).json({ message: "Unauthorized" });
+    }
   });
 
   // --- Image Upload ---
@@ -203,14 +213,24 @@ Respond with JSON only, no markdown, no explanation.`,
   });
 
   // --- Calendar ---
-  app.get("/api/calendar", async (_req, res) => {
-    const entries = await storage.getCalendarEntries();
-    res.json(entries);
+  app.get("/api/calendar", async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const entries = await storage.getCalendarEntriesByUser(userId);
+      res.json(entries);
+    } catch {
+      res.status(401).json({ message: "Unauthorized" });
+    }
   });
 
   app.post("/api/calendar", async (req, res) => {
-    const entry = await storage.upsertCalendarEntry(req.body);
-    res.json(entry);
+    try {
+      const userId = getUserId(req);
+      const entry = await storage.upsertCalendarEntry({ ...req.body, userId });
+      res.json(entry);
+    } catch {
+      res.status(401).json({ message: "Unauthorized" });
+    }
   });
 
   // --- Profile ---
