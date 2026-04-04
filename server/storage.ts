@@ -230,6 +230,7 @@ export class DatabaseStorage implements IStorage {
     const [created] = await db
       .insert(userProfile)
       .values({
+        userId: data.userId,
         name: data.name,
         preferredStyle: data.preferredStyle,
         favoriteColors: data.favoriteColors,
@@ -237,7 +238,7 @@ export class DatabaseStorage implements IStorage {
         bottomSize: data.bottomSize,
         dressSize: data.dressSize,
         shoeSize: data.shoeSize,
-        profile_image: data.profileImageUrl,
+        profileImageUrl: data.profileImageUrl,
       })
       .returning();
     return created;
