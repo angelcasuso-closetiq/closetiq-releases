@@ -77,8 +77,8 @@ export class DatabaseStorage implements IStorage {
   async getOutfitsByUser(userId: string): Promise<(Outfit & { clothes: Clothing[] })[]> {
     const allOutfits = await db.select().from(outfits).where(eq(outfits.userId, userId)).orderBy(desc(outfits.createdAt));
     return Promise.all(allOutfits.map(async (outfit) => {
-      const outfitClothes = await db.select({ clothing: clothes }).from(outfitClothesTable).innerJoin(clothes, eq(outfitClothesTable.clothingId, clothes.id)).where(eq(outfitClothesTable.outfitId, outfit.id));
-      return { ...outfit, clothes: outfitClothes.map(r => r.clothing) };
+      const outfitClothesRows = await db.select({ clothing: clothes }).from(outfitClothes).innerJoin(clothes, eq(outfitClothes.clothingId, clothes.id)).where(eq(outfitClothes.outfitId, outfit.id));
+      return { ...outfit, clothes: outfitClothesRows.map(r => r.clothing) };
     }));
   }
     async getOutfits(): Promise<(Outfit & { clothes: Clothing[] })[]> {
