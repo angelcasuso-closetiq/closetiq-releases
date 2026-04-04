@@ -100,7 +100,7 @@ export default function ProfilePage() {
     setBottomSize(profile.bottomSize ?? "");
     setDressSize(profile.dressSize ?? "");
     setShoeSize(profile.shoeSize ?? "");
-  }, [profile]);
+  }, [profile?.userId]);
 
   const handleSave = async () => {
     try {
