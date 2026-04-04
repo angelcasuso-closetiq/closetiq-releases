@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SignIn, useAuth } from "@clerk/clerk-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { setClerkToken, setClerkUserId } from "@/lib/queryClient";
 import NotFound from "@/pages/not-found";
 import WardrobePage from "@/pages/wardrobe";
@@ -17,22 +17,29 @@ import ProfilePage from "@/pages/profile";
 
 function ProtectedApp() {
   const { isSignedIn, isLoaded, getToken, userId } = useAuth();
+  const [tokenReady, setTokenReady] = useState(false); // ← NUEVO
 
   useEffect(() => {
     if (isSignedIn && userId) {
       setClerkUserId(userId);
-      getToken().then(token => setClerkToken(token));
+      // Esperar token antes de mostrar la app
+      getToken().then((token) => {
+        setClerkToken(token);
+        setTokenReady(true); // ← NUEVO
+      });
       const interval = setInterval(() => {
-        getToken().then(token => setClerkToken(token));
+        getToken().then((token) => setClerkToken(token));
       }, 50000);
       return () => clearInterval(interval);
     } else {
       setClerkToken(null);
       setClerkUserId(null);
+      setTokenReady(false); // ← NUEVO
     }
   }, [isSignedIn, userId, getToken]);
 
-  if (!isLoaded) {
+  if (!isLoaded || (isSignedIn && !tokenReady)) {
+    // ← NUEVO: esperar token
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -46,7 +53,9 @@ function ProtectedApp() {
         <div className="w-full max-w-sm space-y-4">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-foreground">✨ ClosetIQ</h1>
-            <p className="text-muted-foreground mt-2">Tu estilista personal con IA</p>
+            <p className="text-muted-foreground mt-2">
+              Tu estilista personal con IA
+            </p>
           </div>
           <SignIn routing="hash" />
         </div>

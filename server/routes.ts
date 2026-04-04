@@ -11,20 +11,30 @@ import { z } from "zod";
 import OpenAI from "openai";
 import { getAuth } from "@clerk/express";
 
-
 function getUserId(req: any): string {
-  // Try JWT token first
+  // 1. Intentar via Clerk SDK (más confiable)
+  try {
+    const { userId } = getAuth(req);
+    if (userId) return userId;
+  } catch (e) {}
+
+  // 2. Intentar decodificar JWT manualmente
   try {
     const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith("Bearer ")) {
+    if (authHeader?.startsWith("Bearer ")) {
       const token = authHeader.split(" ")[1];
-      const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+      // Añadir padding si falta
+      const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64 + "==".slice((2 - (base64.length % 4)) % 4);
+      const payload = JSON.parse(Buffer.from(padded, "base64").toString());
       if (payload.sub) return payload.sub;
     }
   } catch (e) {}
-  // Fallback to x-user-id header
+
+  // 3. Fallback a header directo
   const userId = req.headers["x-user-id"];
   if (userId) return userId as string;
+
   throw new Error("Unauthorized");
 }
 
@@ -93,7 +103,10 @@ export async function registerRoutes(
       const userId = getUserId(req);
       const input = api.outfits.create.input.parse(req.body);
       const { clothingIds, ...outfitData } = input;
-      const outfit = await storage.createOutfit({ ...outfitData, userId }, clothingIds);
+      const outfit = await storage.createOutfit(
+        { ...outfitData, userId } as any,
+        clothingIds,
+      );
       res.status(201).json(outfit);
     } catch {
       res.status(401).json({ message: "Unauthorized" });
