@@ -574,7 +574,7 @@ export default function AddClothingPage() {
               value={form.fabric}
               onChange={(e) => setField("fabric", e.target.value)}
             >
-              {["","algodon","poliester","seda","lino","lana","denim","cuero","encaje","terciopelo","modal","viscosa"].map(f => (
+              {["","algodon","poliester","seda","lino","lana","denim","cuero","encaje","terciopelo","modal","viscosa","lycra"].map(f => (
                 <option key={f} value={f}>{f || "-- Sin especificar --"}</option>
               ))}
             </Select>
