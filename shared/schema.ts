@@ -43,6 +43,14 @@ export const outfits = pgTable("outfits", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const inspirationPhotos = pgTable('inspiration_photos', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  imageUrl: text('image_url').notNull(),
+  title: text('title'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
 export const outfitClothes = pgTable("outfit_clothes", {
   id: serial("id").primaryKey(),
   outfitId: integer("outfit_id").notNull(),

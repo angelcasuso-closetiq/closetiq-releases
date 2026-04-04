@@ -245,4 +245,25 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
+// Inspiration photos
+export async function getInspirationByUser(userId: string) {
+  const { db } = await import('./db');
+  const { inspirationPhotos } = await import('../shared/schema');
+  const { desc } = await import('drizzle-orm');
+  return db.select().from(inspirationPhotos).where(eq(inspirationPhotos.userId, userId)).orderBy(desc(inspirationPhotos.createdAt));
+}
+
+export async function addInspirationPhoto(userId: string, imageUrl: string, title?: string) {
+  const { db } = await import('./db');
+  const { inspirationPhotos } = await import('../shared/schema');
+  const [created] = await db.insert(inspirationPhotos).values({ userId, imageUrl, title: title || null }).returning();
+  return created;
+}
+
+export async function deleteInspirationPhoto(id: number) {
+  const { db } = await import('./db');
+  const { inspirationPhotos } = await import('../shared/schema');
+  await db.delete(inspirationPhotos).where(eq(inspirationPhotos.id, id));
+}
+
 export const storage = new DatabaseStorage();

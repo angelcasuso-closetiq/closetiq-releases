@@ -397,6 +397,35 @@ Responde con JSON solamente, sin markdown.`,
     },
   );
 
+  // --- Inspiration Photos ---
+  app.get('/api/inspiration', async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { getInspirationByUser } = await import('./storage');
+      const photos = await getInspirationByUser(userId);
+      res.json(photos);
+    } catch { res.status(401).json({ message: 'Unauthorized' }); }
+  });
+
+  app.post('/api/inspiration', upload.single('image'), async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { addInspirationPhoto } = await import('./storage');
+      const imageUrl = (req.file as any).path;
+      const title = req.body.title || null;
+      const photo = await addInspirationPhoto(userId, imageUrl, title);
+      res.status(201).json(photo);
+    } catch (err) { res.status(500).json({ message: 'Error' }); }
+  });
+
+  app.delete('/api/inspiration/:id', async (req, res) => {
+    try {
+      const { deleteInspirationPhoto } = await import('./storage');
+      await deleteInspirationPhoto(parseInt(req.params.id));
+      res.status(204).send();
+    } catch { res.status(500).json({ message: 'Error' }); }
+  });
+
   // --- Profile Image Upload ---
   app.post("/api/upload", upload.single("image"), async (req, res) => {
     if (!req.file) return res.status(400).json({ message: "No file" });
