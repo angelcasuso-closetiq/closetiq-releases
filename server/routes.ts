@@ -258,6 +258,7 @@ Respond with JSON only, no markdown, no explanation.`,
 
   // --- Profile ---
   app.get("/api/profile", async (req, res) => {
+    console.log("GET PROFILE userId:", req.headers["x-user-id"]);
     try {
       const userId = getUserId(req);
       const profile = await storage.getProfileByUser(userId);
@@ -268,6 +269,7 @@ Respond with JSON only, no markdown, no explanation.`,
   });
 
   app.post("/api/profile", async (req, res) => {
+    console.log("POST PROFILE userId:", req.headers["x-user-id"]);
     try {
       console.log("BODY:", req.body);
       console.log("IMAGE URL RECEIVED:", req.body.profileImageUrl);
