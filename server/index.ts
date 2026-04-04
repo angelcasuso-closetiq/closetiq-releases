@@ -14,7 +14,6 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 app.use("/uploads", express.static(uploadDir));
-app.use(clerkMiddleware({ secretKey: process.env.CLERK_SECRET_KEY }));
 
 const httpServer = createServer(app);
 
