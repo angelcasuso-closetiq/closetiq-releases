@@ -113,6 +113,21 @@ export async function registerRoutes(
     }
   });
 
+  app.put('/api/outfits/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { name } = req.body;
+      const [updated] = await (await import('./db')).db
+        .update((await import('../shared/schema')).outfits)
+        .set({ name })
+        .where((await import('drizzle-orm')).eq((await import('../shared/schema')).outfits.id, id))
+        .returning();
+      res.json(updated);
+    } catch (err) {
+      res.status(500).json({ message: 'Error updating outfit' });
+    }
+  });
+
   app.delete('/api/outfits/:id', async (req, res) => {
     try {
       const id = parseInt(req.params.id);

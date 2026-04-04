@@ -1,13 +1,17 @@
 import { Layout } from "@/components/layout";
-import { useOutfits, useDeleteOutfit } from "@/hooks/use-outfits";
+import { useOutfits, useDeleteOutfit, useRenameOutfit } from "@/hooks/use-outfits";
 import { motion } from "framer-motion";
-import { Loader2, Plus, Trash2, CalendarHeart } from "lucide-react";
+import { Loader2, Plus, Trash2, CalendarHeart, Pencil } from "lucide-react";
 import { Link } from "wouter";
+import { useState } from "react";
 import { useT } from "@/i18n/LanguageContext";
 
 export default function OutfitsPage() {
   const { data: outfits, isLoading } = useOutfits();
   const deleteMutation = useDeleteOutfit();
+  const renameMutation = useRenameOutfit();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingName, setEditingName] = useState("");
   const { t } = useT();
 
   return (
@@ -69,7 +73,31 @@ export default function OutfitsPage() {
 
                 <div className="p-5 flex items-center justify-between">
                   <div>
-                    <h4 className="font-bold text-lg">{outfit.name || t.outfits.untitled}</h4>
+                    {editingId === outfit.id ? (
+                      <div className="flex gap-2 items-center">
+                        <input
+                          className="border rounded-xl px-2 py-1 text-sm font-bold w-full"
+                          value={editingName}
+                          onChange={e => setEditingName(e.target.value)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') {
+                              renameMutation.mutate({ id: outfit.id, name: editingName });
+                              setEditingId(null);
+                            }
+                            if (e.key === 'Escape') setEditingId(null);
+                          }}
+                          autoFocus
+                        />
+                        <button onClick={() => { renameMutation.mutate({ id: outfit.id, name: editingName }); setEditingId(null); }} className="text-primary font-bold text-sm">✓</button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-bold text-lg">{outfit.name || t.outfits.untitled}</h4>
+                        <button onClick={() => { setEditingId(outfit.id); setEditingName(outfit.name || ''); }} className="text-muted-foreground hover:text-primary">
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                     <p className="text-sm text-muted-foreground">
                       {new Date(outfit.date || outfit.createdAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
                     </p>
