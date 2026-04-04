@@ -6,6 +6,7 @@ import { queryClient } from "@/lib/queryClient";
 import { Button, Input, Label } from "@/components/ui-elements";
 import { Check, Sparkles, User } from "lucide-react";
 import { SignOutButton } from "@clerk/clerk-react";
+import { SignOutButton } from "@clerk/clerk-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
 import { apiRequest } from "@/lib/queryClient";
@@ -200,7 +201,8 @@ export default function ProfilePage() {
         <div className="p-6 text-center text-sm text-muted-foreground">
           Loading profile...
         </div>
-      </Layout>
+      <div className="px-6 pb-8"><SignOutButton redirectUrl="/"><button className="w-full py-3 rounded-2xl border-2 border-red-400 text-red-500 font-semibold text-sm">Cerrar sesión</button></SignOutButton></div>
+    </Layout>
     );
   }
   return (
@@ -451,6 +453,7 @@ export default function ProfilePage() {
           </AnimatePresence>
         </div>
       </div>
+    <div className="px-6 pb-8"><SignOutButton redirectUrl="/"><button className="w-full py-3 rounded-2xl border-2 border-red-400 text-red-500 font-semibold text-sm">Cerrar sesión</button></SignOutButton></div>
     </Layout>
   );
 }
