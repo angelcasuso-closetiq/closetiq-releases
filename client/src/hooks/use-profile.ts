@@ -14,8 +14,7 @@ function authHeaders() {
 export function useProfile() {
   return useQuery<UserProfile | null>({
     queryKey: ["/api/profile"],
-    staleTime: 60000,
-    placeholderData: (prev) => prev,
+    staleTime: 0,
     queryFn: async () => {
       const res = await fetch("/api/profile", {
         credentials: "include",
