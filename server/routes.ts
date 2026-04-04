@@ -12,16 +12,12 @@ import OpenAI from "openai";
 import { getAuth } from "@clerk/express";
 
 function getUserId(req: any): string {
-  // 1. Clerk SDK
-  try {
-    const { userId } = getAuth(req);
-    console.log("CLERK AUTH userId:", userId);
-    if (userId) return userId;
-  } catch (e) {
-    console.log("CLERK AUTH ERROR:", e);
-  }
+  // Saltar Clerk SDK completamente, ir directo a headers
+  // x-user-id
+  const userId = req.headers["x-user-id"];
+  if (userId && typeof userId === "string") return userId;
 
-  // 2. JWT manual
+  // JWT manual como segundo fallback
   try {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -29,17 +25,9 @@ function getUserId(req: any): string {
       const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
       const padded = base64 + "==".slice((2 - (base64.length % 4)) % 4);
       const payload = JSON.parse(Buffer.from(padded, "base64").toString());
-      console.log("JWT payload.sub:", payload.sub);
       if (payload.sub) return payload.sub;
     }
-  } catch (e) {
-    console.log("JWT ERROR:", e);
-  }
-
-  // 3. x-user-id
-  const userId = req.headers["x-user-id"];
-  console.log("X-USER-ID header:", userId);
-  if (userId) return userId as string;
+  } catch (e) {}
 
   throw new Error("Unauthorized");
 }
