@@ -12,7 +12,7 @@ export function useCalendar() {
   return useQuery<CalendarEntry[]>({
     queryKey: [api.calendar.list.path],
     queryFn: async () => {
-      const res = await fetch(api.calendar.list.path, { credentials: "include" });
+      const res = await fetch(api.calendar.list.path, { credentials: "include", headers: authHeaders() });
       if (!res.ok) throw new Error("Failed to load calendar");
       return res.json();
     },
@@ -25,7 +25,7 @@ export function useLogOutfit() {
     mutationFn: async (data: { date: string; outfitId: number | null; notes?: string | null }) => {
       const res = await fetch(api.calendar.upsert.path, {
         method: api.calendar.upsert.method,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify(data),
         credentials: "include",
       });
@@ -45,6 +45,7 @@ export function useRemoveLog() {
       const res = await fetch(`/api/calendar/${encodeURIComponent(date)}`, {
         method: "DELETE",
         credentials: "include",
+        headers: authHeaders(),
       });
       if (!res.ok && res.status !== 204) throw new Error("Failed to remove log");
     },
