@@ -19,7 +19,9 @@ export function setClerkUserId(userId: string | null) {
   clerkUserId = userId;
 }
 
-function getAuthHeaders(extra?: Record<string, string>): Record<string, string> {
+function getAuthHeaders(
+  extra?: Record<string, string>,
+): Record<string, string> {
   const headers: Record<string, string> = { ...extra };
   if (clerkToken) {
     headers["Authorization"] = `Bearer ${clerkToken}`;
@@ -76,3 +78,9 @@ export const queryClient = new QueryClient({
     },
   },
 });
+export function getClerkToken() {
+  return clerkToken;
+}
+export function getClerkUserId() {
+  return clerkUserId;
+}
