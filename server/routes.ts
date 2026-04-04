@@ -9,6 +9,14 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import OpenAI from "openai";
+import { getAuth } from "@clerk/express";
+
+
+function getUserId(req: any): string {
+  const { userId } = getAuth(req);
+  if (!userId) throw new Error("Unauthorized");
+  return userId;
+}
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -32,15 +40,21 @@ export async function registerRoutes(
   app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
   // --- Clothes ---
-  app.get(api.clothes.list.path, async (_req, res) => {
-    const clothes = await storage.getClothes();
-    res.json(clothes);
+  app.get(api.clothes.list.path, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const clothes = await storage.getClothesByUser(userId);
+      res.json(clothes);
+    } catch {
+      res.status(401).json({ message: "Unauthorized" });
+    }
   });
 
   app.post(api.clothes.create.path, async (req, res) => {
     try {
+      const userId = getUserId(req);
       const input = api.clothes.create.input.parse(req.body);
-      const clothing = await storage.createClothing(input);
+      const clothing = await storage.createClothing({ ...input, userId });
       res.status(201).json(clothing);
     } catch (err) {
       res.status(400).json({ message: "Error creating clothing" });
@@ -200,13 +214,13 @@ Respond with JSON only, no markdown, no explanation.`,
   });
 
   // --- Profile ---
-  app.get("/api/profile", async (_req, res) => {
+  app.get("/api/profile", async (req, res) => {
     try {
-      const profile = await storage.getProfile();
+      const userId = getUserId(req);
+      const profile = await storage.getProfileByUser(userId);
       res.json(profile || {});
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ message: "Error al obtener perfil" });
+      res.status(401).json({ message: "Unauthorized" });
     }
   });
 
@@ -215,7 +229,9 @@ Respond with JSON only, no markdown, no explanation.`,
       console.log("BODY:", req.body);
       console.log("IMAGE URL RECEIVED:", req.body.profileImageUrl);
 
+      const userId = getUserId(req);
       const updated = await storage.upsertProfile({
+        userId,
         name: req.body.name ?? null,
         preferredStyle: req.body.preferredStyle ?? null,
         favoriteColors: req.body.favoriteColors ?? null,

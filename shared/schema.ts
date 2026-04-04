@@ -12,7 +12,8 @@ export const userProfile = pgTable("user_profile", {
   bottomSize: text("bottom_size"),
   dressSize: text("dress_size"),
   shoeSize: text("shoe_size"),
-  profileImageUrl: text("profile_image"), // 👈 coma aquí
+  profileImageUrl: text("profile_image"),
+  userId: text("user_id"),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
@@ -25,7 +26,8 @@ export const clothes = pgTable("clothes", {
   season: text("season"), // summer, winter, fall, spring, all
   style: text("style"), // casual, formal, sport, etc.
   pattern: text("pattern"),
-  detectedType: text("detected_type"), // solid, stripes, floral, denim, plaid, checkered, graphic, animal
+  detectedType: text("detected_type"),
+  userId: text("user_id"),
   quantity: integer("quantity").default(1),
   fabric: text("fabric"),
   category2: text("category2"),

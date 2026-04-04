@@ -19,6 +19,7 @@ import { eq, inArray, desc } from "drizzle-orm";
 // 1. DEFINICIÓN DE LA INTERFACE (Solo los nombres de las funciones)
 export interface IStorage {
   getClothes(): Promise<Clothing[]>;
+  getClothesByUser(userId: string): Promise<Clothing[]>;
   getClothing(id: number): Promise<Clothing | undefined>;
   createClothing(clothing: InsertClothing): Promise<Clothing>;
   deleteClothing(id: number): Promise<void>;
@@ -37,11 +38,15 @@ export interface IStorage {
   upsertCalendarEntry(entry: InsertCalendarEntry): Promise<CalendarEntry>;
   deleteCalendarEntry(date: string): Promise<void>;
   getProfile(): Promise<UserProfile | undefined>;
+  getProfileByUser(userId: string): Promise<UserProfile | undefined>;
   upsertProfile(data: UpsertProfile): Promise<UserProfile>;
 }
 
 // 2. IMPLEMENTACIÓN DE LA CLASE (Aquí va toda la lógica)
 export class DatabaseStorage implements IStorage {
+  async getClothesByUser(userId: string): Promise<Clothing[]> {
+    return await db.select().from(clothes).where(eq(clothes.userId, userId)).orderBy(desc(clothes.createdAt));
+  }
   async getClothes(): Promise<Clothing[]> {
     return await db.select().from(clothes).orderBy(desc(clothes.createdAt));
   }
@@ -179,13 +184,19 @@ export class DatabaseStorage implements IStorage {
     await db.delete(calendarEntries).where(eq(calendarEntries.date, date));
   }
 
+  async getProfileByUser(userId: string): Promise<UserProfile | undefined> {
+    const [profile] = await db.select().from(userProfile).where(eq(userProfile.userId, userId)).limit(1);
+    return profile;
+  }
   async getProfile(): Promise<UserProfile | undefined> {
     const [profile] = await db.select().from(userProfile).limit(1);
     return profile;
   }
 
   async upsertProfile(data: UpsertProfile): Promise<UserProfile> {
-    const [existing] = await db.select().from(userProfile).limit(1);
+    const [existing] = data.userId 
+      ? await db.select().from(userProfile).where(eq(userProfile.userId, data.userId)).limit(1)
+      : await db.select().from(userProfile).limit(1);
     if (existing) {
       const [updated] = await db
         .update(userProfile)
