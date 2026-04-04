@@ -9,14 +9,23 @@ async function throwIfResNotOk(res: Response) {
 
 // Get Clerk token - stored globally after login
 let clerkToken: string | null = null;
+let clerkUserId: string | null = null;
+
 export function setClerkToken(token: string | null) {
   clerkToken = token;
+}
+
+export function setClerkUserId(userId: string | null) {
+  clerkUserId = userId;
 }
 
 function getAuthHeaders(extra?: Record<string, string>): Record<string, string> {
   const headers: Record<string, string> = { ...extra };
   if (clerkToken) {
     headers["Authorization"] = `Bearer ${clerkToken}`;
+  }
+  if (clerkUserId) {
+    headers["x-user-id"] = clerkUserId;
   }
   return headers;
 }

@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SignIn, useAuth } from "@clerk/clerk-react";
 import { useEffect } from "react";
-import { setClerkToken } from "@/lib/queryClient";
+import { setClerkToken, setClerkUserId } from "@/lib/queryClient";
 import NotFound from "@/pages/not-found";
 import WardrobePage from "@/pages/wardrobe";
 import AddClothingPage from "@/pages/add-clothing";
@@ -16,20 +16,21 @@ import CalendarPage from "@/pages/calendar";
 import ProfilePage from "@/pages/profile";
 
 function ProtectedApp() {
-  const { isSignedIn, isLoaded, getToken } = useAuth();
+  const { isSignedIn, isLoaded, getToken, userId } = useAuth();
 
   useEffect(() => {
-    if (isSignedIn) {
+    if (isSignedIn && userId) {
+      setClerkUserId(userId);
       getToken().then(token => setClerkToken(token));
-      // Refresh token every 50 seconds
       const interval = setInterval(() => {
         getToken().then(token => setClerkToken(token));
       }, 50000);
       return () => clearInterval(interval);
     } else {
       setClerkToken(null);
+      setClerkUserId(null);
     }
-  }, [isSignedIn, getToken]);
+  }, [isSignedIn, userId, getToken]);
 
   if (!isLoaded) {
     return (

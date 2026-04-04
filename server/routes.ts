@@ -13,21 +13,19 @@ import { getAuth } from "@clerk/express";
 
 
 function getUserId(req: any): string {
+  // Try JWT token first
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      throw new Error("No token");
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const token = authHeader.split(" ")[1];
+      const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+      if (payload.sub) return payload.sub;
     }
-    const token = authHeader.split(" ")[1];
-    // Decode JWT payload (middle part)
-    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
-    const userId = payload.sub;
-    if (!userId) throw new Error("No userId in token");
-    return userId;
-  } catch (e) {
-    console.log("getUserId error:", e);
-    throw new Error("Unauthorized");
-  }
+  } catch (e) {}
+  // Fallback to x-user-id header
+  const userId = req.headers["x-user-id"];
+  if (userId) return userId as string;
+  throw new Error("Unauthorized");
 }
 
 const openai = new OpenAI({
