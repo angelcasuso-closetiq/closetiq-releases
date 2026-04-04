@@ -39,6 +39,7 @@ export const outfits = pgTable("outfits", {
   imageUrl: text("image_url"), // For OOTD photos
   name: text("name"),
   date: timestamp("date").defaultNow(),
+  userId: text("user_id"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -50,8 +51,9 @@ export const outfitClothes = pgTable("outfit_clothes", {
 
 export const calendarEntries = pgTable("calendar_entries", {
   id: serial("id").primaryKey(),
-  date: text("date").notNull().unique(), // YYYY-MM-DD
-  outfitId: integer("outfit_id"), // nullable FK to outfits
+  date: text("date").notNull().unique(),
+  userId: text("user_id"),
+  outfitId: integer("outfit_id"),
   notes: text("notes"),
 });
 
