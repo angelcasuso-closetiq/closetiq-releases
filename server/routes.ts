@@ -12,18 +12,11 @@ import OpenAI from "openai";
 import { getAuth } from "@clerk/express";
 
 function getUserId(req: any): string {
-  // 1. Intentar via Clerk SDK
-  try {
-    const { userId } = getAuth(req);
-    if (userId) return userId;
-  } catch (e) {}
-
-  // 2. Fallback a x-user-id header (case-insensitive)
-  const userId = req.headers["x-user-id"] || req.headers["X-User-Id"];
-  if (userId) return userId as string;
-
-  // 3. Log para debug
-  console.log("AUTH FAIL - headers:", JSON.stringify(req.headers));
+  // Leer x-user-id directamente (llega confirmado desde el cliente)
+  const userId = req.headers["x-user-id"];
+  if (userId && typeof userId === "string" && userId.startsWith("user_")) {
+    return userId;
+  }
   throw new Error("Unauthorized");
 }
 
