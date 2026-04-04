@@ -5,6 +5,7 @@ import { useProfile, useUpsertProfile } from "@/hooks/use-profile";
 import { queryClient } from "@/lib/queryClient";
 import { Button, Input, Label } from "@/components/ui-elements";
 import { Check, Sparkles, User } from "lucide-react";
+import { SignOutButton } from "@clerk/clerk-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
 import { apiRequest } from "@/lib/queryClient";
