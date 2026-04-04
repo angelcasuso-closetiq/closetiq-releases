@@ -211,8 +211,9 @@ export default function OutfitsPage() {
               <button className="text-white p-2"><X className="w-6 h-6" /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3" onClick={e => e.stopPropagation()}>
+              const [zoomedCloth, setZoomedCloth] = useState(null);
               {selectedOutfit.clothes.map((c, i) => (
-                <div key={i} className="bg-white/10 rounded-2xl p-3 flex gap-3 items-center">
+                <div key={i} className="bg-white/10 rounded-2xl p-3 flex gap-3 items-center cursor-pointer" onClick={() => setZoomedCloth(c)}>
                   <img src={c.imageUrl} className="w-20 h-20 object-cover rounded-xl" alt="" />
                   <div className="text-white">
                     <p className="font-semibold capitalize">{c.detectedType || c.category}</p>
