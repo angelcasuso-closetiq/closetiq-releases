@@ -22,21 +22,27 @@ function ProtectedApp() {
   useEffect(() => {
     if (isSignedIn && userId) {
       setClerkUserId(userId);
-      // Esperar token antes de mostrar la app
-      getToken().then((token) => {
-        setClerkToken(token);
-        setTokenReady(true); // ← NUEVO
-      });
+      // Funciona aunque el token sea null
+      getToken()
+        .then((token) => {
+          setClerkToken(token);
+          setTokenReady(true); // siempre activar aunque token sea null
+        })
+        .catch(() => {
+          setTokenReady(true); // activar igual si falla
+        });
       const interval = setInterval(() => {
-        getToken().then((token) => setClerkToken(token));
+        getToken()
+          .then((token) => setClerkToken(token))
+          .catch(() => {});
       }, 50000);
       return () => clearInterval(interval);
-    } else {
+    } else if (isLoaded && !isSignedIn) {
       setClerkToken(null);
       setClerkUserId(null);
-      setTokenReady(false); // ← NUEVO
+      setTokenReady(false);
     }
-  }, [isSignedIn, userId, getToken]);
+  }, [isSignedIn, userId, getToken, isLoaded]);
 
   if (!isLoaded || (isSignedIn && !tokenReady)) {
     // ← NUEVO: esperar token
