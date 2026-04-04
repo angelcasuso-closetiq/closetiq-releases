@@ -1,4 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getClerkToken, getClerkUserId } from "@/lib/queryClient";
+function authHeaders() {
+  const token = getClerkToken();
+  const userId = getClerkUserId();
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(userId ? { "x-user-id": userId } : {}),
+  };
+}
 import { api } from "@shared/routes";
 
 export type CalendarEntry = {
