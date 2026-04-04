@@ -113,6 +113,16 @@ export async function registerRoutes(
     }
   });
 
+  app.delete('/api/outfits/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteOutfit(id);
+      res.status(204).send();
+    } catch (err) {
+      res.status(500).json({ message: 'Error deleting outfit' });
+    }
+  });
+
   // --- Image Upload ---
   app.post(
     api.uploads.uploadImage.path,
