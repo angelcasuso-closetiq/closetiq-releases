@@ -375,7 +375,7 @@ export function ClothingCard({
             <div>
               <label className="block text-sm font-medium mb-1">Tipo de tela</label>
               <select value={editForm.fabric} onChange={e => setEditForm(p => ({...p, fabric: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
-                {["","algodon","poliester","seda","lino","lana","denim","cuero","encaje","terciopelo","modal","viscosa"].map(o => <option key={o} value={o}>{o || "-- Sin especificar --"}</option>)}
+                {["","algodon","poliester","seda","lino","lana","denim","cuero","encaje","terciopelo","modal","viscosa","lycra"].map(o => <option key={o} value={o}>{o || "-- Sin especificar --"}</option>)}
               </select>
             </div>
             <button
