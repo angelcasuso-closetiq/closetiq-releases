@@ -82,6 +82,10 @@ export async function registerRoutes(
 
   // --- Outfits ---
   app.get(api.outfits.list.path, async (req, res) => {
+    console.log(
+      "=== GET OUTFITS HEADERS:",
+      JSON.stringify(req.headers["x-user-id"]),
+    );
     try {
       const userId = getUserId(req);
       const outfits = await storage.getOutfitsByUser(userId);
