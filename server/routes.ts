@@ -90,7 +90,8 @@ export async function registerRoutes(
       const userId = getUserId(req);
       const outfits = await storage.getOutfitsByUser(userId);
       res.json(outfits);
-    } catch {
+    } catch (err) {
+      console.log("=== GET OUTFITS ERROR:", err);
       res.status(401).json({ message: "Unauthorized" });
     }
   });
