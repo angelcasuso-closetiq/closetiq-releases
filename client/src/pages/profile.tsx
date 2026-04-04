@@ -7,6 +7,7 @@ import { Button, Input, Label } from "@/components/ui-elements";
 import { Check, Sparkles, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
+import { apiRequest } from "@/lib/queryClient";
 
 // ── Color palette ──────────────────────────────────────────────────────────────
 const PALETTE = [
@@ -101,19 +102,16 @@ export default function ProfilePage() {
 
   const handleSave = async () => {
     try {
-      const res = await fetch("/api/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name || null,
-          preferredStyle: preferredStyle || null,
-          favoriteColors: selectedColors.length > 0 ? selectedColors.join(",") : null,
-          topSize: topSize || null,
-          bottomSize: bottomSize || null,
-          dressSize: dressSize || null,
-          shoeSize: shoeSize || null,
-          profileImageUrl: imageUrl || null,
-        }),
+      const res = await apiRequest("POST", "/api/profile", {
+        name: name || null,
+        preferredStyle: preferredStyle || null,
+        favoriteColors:
+          selectedColors.length > 0 ? selectedColors.join(",") : null,
+        topSize: topSize || null,
+        bottomSize: bottomSize || null,
+        dressSize: dressSize || null,
+        shoeSize: shoeSize || null,
+        profileImageUrl: imageUrl || null,
       });
       if (!res.ok) throw new Error("Error " + res.status);
       await queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
@@ -138,19 +136,16 @@ export default function ProfilePage() {
       const data = await res.json();
       if (!data.url) throw new Error("No URL returned");
       setImageUrl(data.url);
-      await fetch("/api/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name || null,
-          preferredStyle: preferredStyle || null,
-          favoriteColors: selectedColors.length > 0 ? selectedColors.join(",") : null,
-          topSize: topSize || null,
-          bottomSize: bottomSize || null,
-          dressSize: dressSize || null,
-          shoeSize: shoeSize || null,
-          profileImageUrl: data.url,
-        }),
+      await apiRequest("POST", "/api/profile", {
+        name: name || null,
+        preferredStyle: preferredStyle || null,
+        favoriteColors:
+          selectedColors.length > 0 ? selectedColors.join(",") : null,
+        topSize: topSize || null,
+        bottomSize: bottomSize || null,
+        dressSize: dressSize || null,
+        shoeSize: shoeSize || null,
+        profileImageUrl: data.url,
       });
       // Invalidate profile cache so it reloads fresh
       await queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
@@ -223,32 +218,43 @@ export default function ProfilePage() {
           </div>
         )}
         {/* Avatar + AI badge */}
-<div className="flex flex-col items-center gap-3 pt-2">
-    <label className="relative cursor-pointer block">
-        <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary shadow-lg mx-auto">
-          {imageUrl || profile?.profileImageUrl ? (
-            <img
-              src={(imageUrl || profile?.profileImageUrl) ?? undefined}
-              className="w-full h-full object-cover"
-              alt="Foto de perfil"
-            />
-          ) : (
-            <div className="w-full h-full bg-primary/10 flex items-center justify-center">
-              {name ? (
-                <span className="text-3xl font-bold text-primary">
-                  {name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join("")}
-                </span>
+        <div className="flex flex-col items-center gap-3 pt-2">
+          <label className="relative cursor-pointer block">
+            <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-primary shadow-lg mx-auto">
+              {imageUrl || profile?.profileImageUrl ? (
+                <img
+                  src={(imageUrl || profile?.profileImageUrl) ?? undefined}
+                  className="w-full h-full object-cover"
+                  alt="Foto de perfil"
+                />
               ) : (
-                <User className="w-10 h-10 text-primary/60" />
+                <div className="w-full h-full bg-primary/10 flex items-center justify-center">
+                  {name ? (
+                    <span className="text-3xl font-bold text-primary">
+                      {name
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((w) => w[0]?.toUpperCase() ?? "")
+                        .join("")}
+                    </span>
+                  ) : (
+                    <User className="w-10 h-10 text-primary/60" />
+                  )}
+                </div>
               )}
             </div>
-          )}
-
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/jpg"
+              className="hidden"
+              onChange={handleImageUpload}
+            />
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Toca para cambiar tu foto
+          </p>
         </div>
-        <input type="file" accept="image/png,image/jpeg,image/jpg" className="hidden" onChange={handleImageUpload} />
-      </label>
-      <p className="text-xs text-muted-foreground">Toca para cambiar tu foto</p>
-</div>
 
         {/* Name */}
         <div className="space-y-2">
