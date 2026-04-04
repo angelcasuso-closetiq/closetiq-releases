@@ -1,21 +1,24 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
-import { apiRequest } from "@/lib/queryClient";
 import { getClerkToken, getClerkUserId } from "@/lib/queryClient";
 import { z } from "zod";
+
+function authHeaders() {
+  const token = getClerkToken();
+  const userId = getClerkUserId();
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(userId ? { "x-user-id": userId } : {}),
+  };
+}
 
 export function useOutfits() {
   return useQuery({
     queryKey: [api.outfits.list.path],
     queryFn: async () => {
-      const token = getClerkToken();
-      const userId = getClerkUserId();
       const res = await fetch(api.outfits.list.path, {
         credentials: "include",
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...(userId ? { "x-user-id": userId } : {}),
-        },
+        headers: authHeaders(),
       });
       if (!res.ok) throw new Error("Failed to fetch outfits");
       return await res.json();
@@ -31,7 +34,7 @@ export function useCreateOutfit() {
     mutationFn: async (data: CreateOutfitInput) => {
       const res = await fetch(api.outfits.create.path, {
         method: api.outfits.create.method,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify(data),
         credentials: "include",
       });
@@ -60,6 +63,7 @@ export function useDeleteOutfit() {
       const res = await fetch(url, {
         method: api.outfits.delete.method,
         credentials: "include",
+        headers: authHeaders(),
       });
       if (!res.ok && res.status !== 404)
         throw new Error("Failed to delete outfit");
