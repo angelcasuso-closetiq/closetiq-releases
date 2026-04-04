@@ -12,8 +12,7 @@ import OpenAI from "openai";
 import { getAuth } from "@clerk/express";
 
 function getUserId(req: any): string {
-  // Saltar Clerk SDK completamente, ir directo a headers
-  // x-user-id
+  // x-user-id primero
   const userId = req.headers["x-user-id"];
   if (userId && typeof userId === "string") return userId;
 
