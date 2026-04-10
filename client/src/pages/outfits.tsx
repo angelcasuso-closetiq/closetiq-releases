@@ -18,6 +18,7 @@ export default function OutfitsPage() {
   const [editingName, setEditingName] = useState("");
   const [selectedOutfit, setSelectedOutfit] = useState(null);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [zoomedCloth, setZoomedCloth] = useState(null);
   const [tab, setTab] = useState("looks");
   const fileRef = useRef(null);
   const { t } = useT();
@@ -211,7 +212,6 @@ export default function OutfitsPage() {
               <button className="text-white p-2"><X className="w-6 h-6" /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3" onClick={e => e.stopPropagation()}>
-              const [zoomedCloth, setZoomedCloth] = useState(null);
               {selectedOutfit.clothes.map((c, i) => (
                 <div key={i} className="bg-white/10 rounded-2xl p-3 flex gap-3 items-center cursor-pointer" onClick={() => setZoomedCloth(c)}>
                   <img src={c.imageUrl} className="w-20 h-20 object-cover rounded-xl" alt="" />
@@ -223,6 +223,42 @@ export default function OutfitsPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cloth Zoom Modal */}
+      <AnimatePresence>
+        {zoomedCloth && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] bg-black/95 flex flex-col"
+            onClick={() => setZoomedCloth(null)}
+          >
+            <button className="absolute top-4 right-4 text-white p-2 z-10" onClick={() => setZoomedCloth(null)}>
+              <X className="w-6 h-6" />
+            </button>
+            <div className="flex-1 flex items-center justify-center p-4 overflow-hidden" onClick={e => e.stopPropagation()}>
+              <img
+                src={zoomedCloth.imageUrl}
+                className="w-full object-contain rounded-2xl"
+                style={{ touchAction: 'pinch-zoom', maxHeight: '65vh' }}
+                alt=""
+              />
+            </div>
+            <div className="p-6 text-white space-y-2" onClick={e => e.stopPropagation()}>
+              <p className="font-bold text-xl capitalize">{zoomedCloth.detectedType || zoomedCloth.category}</p>
+              <div className="flex flex-wrap gap-2">
+                {zoomedCloth.color && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.color}</span>}
+                {zoomedCloth.style && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.style}</span>}
+                {zoomedCloth.brand && <span className="bg-white/20 px-3 py-1 rounded-full text-sm">{zoomedCloth.brand}</span>}
+                {zoomedCloth.fabric && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.fabric}</span>}
+                {zoomedCloth.season && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.season}</span>}
+                {zoomedCloth.pattern && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.pattern}</span>}
+              </div>
             </div>
           </motion.div>
         )}
