@@ -218,6 +218,8 @@ export default function CalendarPage() {
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
   const [pickerDate, setPickerDate] = useState<string | null>(null);
+  const [detailOutfit, setDetailOutfit] = useState<any>(null);
+  const [zoomedCloth, setZoomedCloth] = useState<any>(null);
 
   const { data: entries = [], isLoading } = useCalendar();
   const { data: outfits = [] } = useOutfits();
@@ -278,6 +280,11 @@ export default function CalendarPage() {
 
   const handleDayTap = (dayStr: string) => {
     if (dayStr > today) return;
+    const entry = entryByDate[dayStr];
+    if (entry?.outfitId) {
+      const outfit = outfits.find(o => o.id === entry.outfitId);
+      if (outfit) { setDetailOutfit(outfit); return; }
+    }
     setPickerDate(dayStr);
   };
 
@@ -467,6 +474,67 @@ export default function CalendarPage() {
           />
         )}
       </AnimatePresence>
+    {/* Outfit Detail Modal */}
+      <AnimatePresence>
+        {detailOutfit && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/80 flex flex-col"
+            onClick={() => setDetailOutfit(null)}
+          >
+            <div className="flex justify-between items-center p-4">
+              <h2 className="text-white font-bold text-lg">{detailOutfit.name || "Outfit"}</h2>
+              <button className="text-white p-2" onClick={() => setDetailOutfit(null)}><X className="w-6 h-6" /></button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-3" onClick={e => e.stopPropagation()}>
+              {detailOutfit.clothes.map((c: any, i: number) => (
+                <div key={i} className="bg-white/10 rounded-2xl p-3 flex gap-3 items-center cursor-pointer" onClick={() => setZoomedCloth(c)}>
+                  <img src={c.imageUrl} className="w-20 h-20 object-cover rounded-xl" alt="" />
+                  <div className="text-white">
+                    <p className="font-semibold capitalize">{c.detectedType || c.category}</p>
+                    <p className="text-sm text-white/70 capitalize">{c.color} · {c.style}</p>
+                    {c.brand && <p className="text-sm text-white/70">{c.brand}</p>}
+                    {c.fabric && <p className="text-sm text-white/70 capitalize">{c.fabric}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cloth Zoom Modal */}
+      <AnimatePresence>
+        {zoomedCloth && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] bg-black/95 flex flex-col"
+            onClick={() => setZoomedCloth(null)}
+          >
+            <button className="absolute top-4 right-4 text-white p-2 z-10" onClick={() => setZoomedCloth(null)}>
+              <X className="w-6 h-6" />
+            </button>
+            <div className="flex-1 flex items-center justify-center p-4 overflow-hidden" onClick={e => e.stopPropagation()}>
+              <img src={zoomedCloth.imageUrl} className="w-full object-contain rounded-2xl" style={{ touchAction: 'pinch-zoom', maxHeight: '65vh' }} alt="" />
+            </div>
+            <div className="p-6 text-white space-y-2" onClick={e => e.stopPropagation()}>
+              <p className="font-bold text-xl capitalize">{zoomedCloth.detectedType || zoomedCloth.category}</p>
+              <div className="flex flex-wrap gap-2">
+                {zoomedCloth.color && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.color}</span>}
+                {zoomedCloth.style && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.style}</span>}
+                {zoomedCloth.brand && <span className="bg-white/20 px-3 py-1 rounded-full text-sm">{zoomedCloth.brand}</span>}
+                {zoomedCloth.fabric && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.fabric}</span>}
+                {zoomedCloth.season && <span className="bg-white/20 px-3 py-1 rounded-full text-sm capitalize">{zoomedCloth.season}</span>}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </Layout>
   );
 }
