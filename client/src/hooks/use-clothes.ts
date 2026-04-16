@@ -39,6 +39,9 @@ export function useCreateClothing() {
         credentials: "include",
       });
       if (!res.ok) {
+        if (res.status === 403) {
+          throw new Error("LIMIT_REACHED");
+        }
         if (res.status === 400) {
           const error = api.clothes.create.responses[400].parse(
             await res.json(),

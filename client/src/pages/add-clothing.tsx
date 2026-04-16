@@ -605,11 +605,21 @@ export default function AddClothingPage() {
               {isUploading ? t.addClothing.scanning : t.addClothing.saveButton}
             </Button>
             {createMutation.isError && (
-              <p className="text-center text-sm text-destructive mt-3">
-                {createMutation.error instanceof Error
-                  ? createMutation.error.message
-                  : t.addClothing.uploadError}
-              </p>
+              <div className="mt-3">
+                {createMutation.error instanceof Error && createMutation.error.message === "LIMIT_REACHED" ? (
+                  <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-4 text-center space-y-2">
+                    <p className="text-sm font-semibold text-destructive">🔒 Límite alcanzado</p>
+                    <p className="text-xs text-muted-foreground">Has llegado al máximo de 20 prendas del plan gratuito.</p>
+                    <a href="/plans" className="inline-block bg-primary text-primary-foreground text-xs font-bold px-4 py-2 rounded-full mt-1">
+                      Ver Plan Premium
+                    </a>
+                  </div>
+                ) : (
+                  <p className="text-center text-sm text-destructive">
+                    {createMutation.error instanceof Error ? createMutation.error.message : t.addClothing.uploadError}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </form>

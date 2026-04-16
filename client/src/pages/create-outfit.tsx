@@ -73,6 +73,21 @@ export default function CreateOutfitPage() {
 
         {/* Fixed Action Bar */}
         <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background via-background to-transparent z-20 pb-28">
+          {createMutation.isError && (
+            <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-4 text-center space-y-2 mb-3">
+              {createMutation.error instanceof Error && createMutation.error.message === "LIMIT_REACHED" ? (
+                <>
+                  <p className="text-sm font-semibold text-destructive">🔒 Límite alcanzado</p>
+                  <p className="text-xs text-muted-foreground">Has llegado al máximo de 5 outfits del plan gratuito.</p>
+                  <a href="/plans" className="inline-block bg-primary text-primary-foreground text-xs font-bold px-4 py-2 rounded-full">
+                    Ver Plan Premium
+                  </a>
+                </>
+              ) : (
+                <p className="text-sm text-destructive">Error al guardar el outfit</p>
+              )}
+            </div>
+          )}
           <Button
             className="w-full shadow-2xl"
             onClick={handleSave}
