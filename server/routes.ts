@@ -37,7 +37,7 @@ async function getUserPlan(userId: string) {
 
 async function checkClothesLimit(userId: string): Promise<boolean> {
   const { plan, isActive } = await getUserPlan(userId);
-  if (plan === "premium" || (plan === "trial" && isActive)) return true;
+  if (plan === "premium") return true;
   const clothes = await storage.getClothesByUser(userId);
   return clothes.length < 1;
 }
