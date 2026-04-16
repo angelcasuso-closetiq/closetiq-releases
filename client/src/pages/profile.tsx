@@ -10,6 +10,7 @@ import { SignOutButton } from "@clerk/clerk-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/i18n/LanguageContext";
 import { apiRequest } from "@/lib/queryClient";
+import { usePlan, daysLeftInTrial } from "@/hooks/use-plan";
 
 // ── Color palette ──────────────────────────────────────────────────────────────
 const PALETTE = [
@@ -52,6 +53,7 @@ export default function ProfilePage() {
   const { t } = useT();
   const { data: profile, isLoading } = useProfile();
   const upsertMutation = useUpsertProfile();
+  const { data: planData } = usePlan();
 
   const [name, setName] = useState("");
   const [preferredStyle, setPreferredStyle] = useState("");
@@ -214,6 +216,54 @@ export default function ProfilePage() {
       )}
 
       <div className="px-6 py-6 pb-36 space-y-7">
+        {/* Plan Banner */}
+        {planData && (
+          <div className={`rounded-2xl p-4 ${
+            planData.plan === "premium" 
+              ? "bg-gradient-to-r from-violet-500 to-purple-600 text-white"
+              : planData.plan === "trial"
+              ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground"
+              : "bg-destructive/10 border border-destructive/30"
+          }`}>
+            {planData.plan === "premium" && (
+              <div className="flex items-center gap-2">
+                <span className="text-xl">👑</span>
+                <div>
+                  <p className="font-bold">Plan Premium</p>
+                  <p className="text-sm opacity-80">Acceso ilimitado a todo</p>
+                </div>
+              </div>
+            )}
+            {planData.plan === "trial" && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">⏳</span>
+                  <div>
+                    <p className="font-bold">Periodo de prueba</p>
+                    <p className="text-sm opacity-80">{daysLeftInTrial(planData.trialEndsAt)} días restantes</p>
+                  </div>
+                </div>
+                <button className="bg-white text-primary font-bold text-xs px-3 py-1.5 rounded-full">
+                  Ver planes
+                </button>
+              </div>
+            )}
+            {planData.plan === "free" && (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🔒</span>
+                  <div>
+                    <p className="font-bold text-destructive">Plan gratuito</p>
+                    <p className="text-sm text-muted-foreground">Máx 20 prendas · 5 outfits</p>
+                  </div>
+                </div>
+                <button className="bg-primary text-primary-foreground font-bold text-xs px-3 py-1.5 rounded-full">
+                  Upgrade
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {/* Loading */}
         {isLoading && (
           <div className="p-6 text-center text-sm text-muted-foreground">
