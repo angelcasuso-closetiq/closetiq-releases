@@ -1,4 +1,7 @@
 import { Layout } from "@/components/layout";
+import { useLocation } from "wouter";
+import { ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
 import { usePlan, daysLeftInTrial } from "@/hooks/use-plan";
 import { Check, Crown, Zap } from "lucide-react";
 import { motion } from "framer-motion";
@@ -21,10 +24,18 @@ const PREMIUM_FEATURES = [
 
 export default function PlansPage() {
   const { data: planData } = usePlan();
+  const [, navigate] = useLocation();
+  const [, navigate] = useLocation();
 
   return (
-    <Layout title="Planes">
+    <Layout title="Planes" showBack onBack={() => navigate("/profile")}>
       <div className="px-6 py-6 pb-32 space-y-6">
+
+        {/* Back button */}
+        <button onClick={() => navigate("/profile")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-5 h-5" />
+          <span className="text-sm">Volver</span>
+        </button>
 
         {/* Header */}
         <div className="text-center space-y-2 pt-2">
