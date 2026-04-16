@@ -25,10 +25,9 @@ const PREMIUM_FEATURES = [
 export default function PlansPage() {
   const { data: planData } = usePlan();
   const [, navigate] = useLocation();
-  const [, navigate] = useLocation();
 
   return (
-    <Layout title="Planes" showBack onBack={() => navigate("/profile")}>
+    <Layout title="Planes">
       <div className="px-6 py-6 pb-32 space-y-6">
 
         {/* Back button */}
