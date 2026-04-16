@@ -14,7 +14,6 @@ import { getAuth } from "@clerk/express";
 async function getUserPlan(userId: string) {
   const profile = await storage.getProfileByUser(userId);
   if (!profile) {
-    // New user - start trial
     await storage.upsertProfile({
       userId,
       plan: "trial",
@@ -24,8 +23,9 @@ async function getUserPlan(userId: string) {
   }
   if (profile.plan === "premium") return { plan: "premium", isActive: true };
   if (profile.plan === "trial") {
-      // Start trial now
+    if (!profile.trialEndsAt) {
       const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      await storage.upsertProfile({ userId: profile.userId!, trialEndsAt });
       return { plan: "trial", isActive: true };
     }
     const trialEndsAt = new Date(profile.trialEndsAt);

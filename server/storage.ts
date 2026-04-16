@@ -221,6 +221,8 @@ export class DatabaseStorage implements IStorage {
           dressSize: data.dressSize,
           shoeSize: data.shoeSize,
           profileImageUrl: data.profileImageUrl,
+          plan: data.plan ?? undefined,
+          trialEndsAt: data.trialEndsAt ?? undefined,
           updatedAt: new Date(),
         })
         .where(eq(userProfile.id, existing.id))
