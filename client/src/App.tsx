@@ -14,6 +14,7 @@ import CreateOutfitPage from "@/pages/create-outfit";
 import AssistantPage from "@/pages/assistant";
 import CalendarPage from "@/pages/calendar";
 import ProfilePage from "@/pages/profile";
+import PlansPage from "@/pages/plans";
 
 function ProtectedApp() {
   const { isSignedIn, isLoaded, getToken, userId } = useAuth();
@@ -78,6 +79,7 @@ function ProtectedApp() {
       <Route path="/calendar" component={CalendarPage} />
       <Route path="/assistant" component={AssistantPage} />
       <Route path="/profile" component={ProfilePage} />
+      <Route path="/plans" component={PlansPage} />
       <Route component={NotFound} />
     </Switch>
   );
