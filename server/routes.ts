@@ -433,6 +433,22 @@ Responde con JSON solamente, sin markdown.`,
     },
   );
 
+  // --- Plan ---
+  app.get('/api/plan', async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { plan, isActive } = await getUserPlan(userId);
+      const profile = await storage.getProfileByUser(userId);
+      res.json({
+        plan,
+        isActive,
+        trialEndsAt: profile?.trialEndsAt || null,
+      });
+    } catch {
+      res.status(401).json({ message: 'Unauthorized' });
+    }
+  });
+
   // --- Inspiration Photos ---
   app.get('/api/inspiration', async (req, res) => {
     try {
