@@ -37,9 +37,9 @@ async function getUserPlan(userId: string) {
 
 async function checkClothesLimit(userId: string): Promise<boolean> {
   const { plan, isActive } = await getUserPlan(userId);
-  if (plan === "premium") return true;
+  if (plan === "premium" || (plan === "trial" && isActive)) return true;
   const clothes = await storage.getClothesByUser(userId);
-  return clothes.length < 1;
+  return clothes.length < 20;
 }
 
 async function checkOutfitsLimit(userId: string): Promise<boolean> {
@@ -105,7 +105,6 @@ export async function registerRoutes(
     try {
       const userId = getUserId(req);
       const canAdd = await checkClothesLimit(userId);
-      console.log("CAN ADD CLOTHES:", canAdd, "userId:", userId);
       if (!canAdd) return res.status(403).json({ message: "LIMIT_REACHED", type: "clothes" });
       const input = api.clothes.create.input.parse(req.body);
       const clothing = await storage.createClothing({ ...input, userId });
