@@ -24,8 +24,12 @@ async function getUserPlan(userId: string) {
   }
   if (profile.plan === "premium") return { plan: "premium", isActive: true };
   if (profile.plan === "trial") {
-    const trialEndsAt = profile.trialEndsAt ? new Date(profile.trialEndsAt) : null;
-    if (trialEndsAt && trialEndsAt > new Date()) return { plan: "trial", isActive: true };
+      // Start trial now
+      const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      return { plan: "trial", isActive: true };
+    }
+    const trialEndsAt = new Date(profile.trialEndsAt);
+    if (trialEndsAt > new Date()) return { plan: "trial", isActive: true };
     return { plan: "free", isActive: false };
   }
   return { plan: "free", isActive: false };
