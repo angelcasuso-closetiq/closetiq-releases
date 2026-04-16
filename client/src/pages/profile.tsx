@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Layout } from "@/components/layout";
 import { useProfile, useUpsertProfile } from "@/hooks/use-profile";
 import { queryClient } from "@/lib/queryClient";
@@ -243,9 +243,7 @@ export default function ProfilePage() {
                     <p className="text-sm opacity-80">{daysLeftInTrial(planData.trialEndsAt)} días restantes</p>
                   </div>
                 </div>
-                <button className="bg-white text-primary font-bold text-xs px-3 py-1.5 rounded-full">
-                  Ver planes
-                </button>
+                <Link href="/plans" className="bg-white text-primary font-bold text-xs px-3 py-1.5 rounded-full">Ver planes</Link>
               </div>
             )}
             {planData.plan === "free" && (
@@ -257,9 +255,7 @@ export default function ProfilePage() {
                     <p className="text-sm text-muted-foreground">Máx 20 prendas · 5 outfits</p>
                   </div>
                 </div>
-                <button className="bg-primary text-primary-foreground font-bold text-xs px-3 py-1.5 rounded-full">
-                  Upgrade
-                </button>
+                <Link href="/plans" className="bg-primary text-primary-foreground font-bold text-xs px-3 py-1.5 rounded-full">Upgrade</Link>
               </div>
             )}
           </div>
