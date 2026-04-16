@@ -105,6 +105,7 @@ export async function registerRoutes(
     try {
       const userId = getUserId(req);
       const canAdd = await checkClothesLimit(userId);
+      console.log("CAN ADD CLOTHES:", canAdd, "userId:", userId);
       if (!canAdd) return res.status(403).json({ message: "LIMIT_REACHED", type: "clothes" });
       const input = api.clothes.create.input.parse(req.body);
       const clothing = await storage.createClothing({ ...input, userId });
