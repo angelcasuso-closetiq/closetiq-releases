@@ -14,6 +14,8 @@ export const userProfile = pgTable("user_profile", {
   shoeSize: text("shoe_size"),
   profileImageUrl: text("profile_image"),
   userId: text("user_id"),
+  plan: text("plan").default("trial"),
+  trialEndsAt: timestamp("trial_ends_at"),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 

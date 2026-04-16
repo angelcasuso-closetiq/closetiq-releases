@@ -11,6 +11,40 @@ import { z } from "zod";
 import OpenAI from "openai";
 import { getAuth } from "@clerk/express";
 
+async function getUserPlan(userId: string) {
+  const profile = await storage.getProfileByUser(userId);
+  if (!profile) {
+    // New user - start trial
+    await storage.upsertProfile({
+      userId,
+      plan: "trial",
+      trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+    });
+    return { plan: "trial", isActive: true };
+  }
+  if (profile.plan === "premium") return { plan: "premium", isActive: true };
+  if (profile.plan === "trial") {
+    const trialEndsAt = profile.trialEndsAt ? new Date(profile.trialEndsAt) : null;
+    if (trialEndsAt && trialEndsAt > new Date()) return { plan: "trial", isActive: true };
+    return { plan: "free", isActive: false };
+  }
+  return { plan: "free", isActive: false };
+}
+
+async function checkClothesLimit(userId: string): Promise<boolean> {
+  const { plan, isActive } = await getUserPlan(userId);
+  if (plan === "premium" || (plan === "trial" && isActive)) return true;
+  const clothes = await storage.getClothesByUser(userId);
+  return clothes.length < 20;
+}
+
+async function checkOutfitsLimit(userId: string): Promise<boolean> {
+  const { plan, isActive } = await getUserPlan(userId);
+  if (plan === "premium" || (plan === "trial" && isActive)) return true;
+  const outfits = await storage.getOutfitsByUser(userId);
+  return outfits.length < 5;
+}
+
 function getUserId(req: any): string {
   // x-user-id primero
   const userId = req.headers["x-user-id"];
@@ -66,6 +100,8 @@ export async function registerRoutes(
   app.post(api.clothes.create.path, async (req, res) => {
     try {
       const userId = getUserId(req);
+      const canAdd = await checkClothesLimit(userId);
+      if (!canAdd) return res.status(403).json({ message: "LIMIT_REACHED", type: "clothes" });
       const input = api.clothes.create.input.parse(req.body);
       const clothing = await storage.createClothing({ ...input, userId });
       res.status(201).json(clothing);
@@ -97,10 +133,10 @@ export async function registerRoutes(
   });
 
   app.post(api.outfits.create.path, async (req, res) => {
-    console.log("=== POST OUTFITS userId:", req.headers["x-user-id"]);
     try {
       const userId = getUserId(req);
-      console.log("=== POST getUserId result:", userId);
+      const canAdd = await checkOutfitsLimit(userId);
+      if (!canAdd) return res.status(403).json({ message: "LIMIT_REACHED", type: "outfits" });
       const input = api.outfits.create.input.parse(req.body);
       const { clothingIds, ...outfitData } = input;
       const outfit = await storage.createOutfit(
