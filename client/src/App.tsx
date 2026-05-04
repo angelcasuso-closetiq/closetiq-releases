@@ -81,8 +81,8 @@ function ProtectedApp() {
             ))}
           </div>
         </div>
-        <div className="px-4 pb-8">
-          <div className="rounded-3xl overflow-hidden shadow-2xl" style={{background: "rgba(255,255,255,0.95)"}}>
+        <div className="px-4 pb-8 flex justify-center">
+          <div className="w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl" style={{background: "rgba(255,255,255,0.95)"}}>
             <SignIn routing="hash" />
           </div>
         </div>
