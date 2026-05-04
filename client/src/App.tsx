@@ -56,15 +56,35 @@ function ProtectedApp() {
 
   if (!isSignedIn) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <div className="w-full max-w-sm space-y-4">
+      <div className="min-h-screen flex flex-col" style={{background: "linear-gradient(135deg, #2d1b69 0%, #7c3aed 40%, #db2777 75%, #f9a8d4 100%)"}}>
+        <div className="flex-1 flex flex-col items-center justify-center px-6 pt-12 pb-6">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-foreground">✨ ClosetIQ</h1>
-            <p className="text-muted-foreground mt-2">
-              Tu estilista personal con IA
-            </p>
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-4 shadow-2xl" style={{background: "rgba(255,255,255,0.15)", backdropFilter: "blur(10px)"}}>
+              <span className="text-4xl">✨</span>
+            </div>
+            <h1 className="text-4xl font-bold text-white tracking-tight">ClosetIQ</h1>
+            <p className="text-white/80 mt-2 text-lg">Tu estilista personal con IA</p>
           </div>
-          <SignIn routing="hash" />
+          <div className="w-full max-w-sm space-y-3 mb-8">
+            {[
+              { icon: "👗", title: "Organiza tu armario", desc: "Escanea y cataloga tus prendas con IA" },
+              { icon: "✨", title: "Outfits perfectos", desc: "Combina looks con inteligencia artificial" },
+              { icon: "📅", title: "Calendario de estilo", desc: "Registra tus looks diarios" },
+            ].map((f, i) => (
+              <div key={i} className="flex items-center gap-4 rounded-2xl px-4 py-3" style={{background: "rgba(255,255,255,0.12)", backdropFilter: "blur(10px)"}}>
+                <span className="text-2xl">{f.icon}</span>
+                <div>
+                  <p className="text-white font-semibold text-sm">{f.title}</p>
+                  <p className="text-white/70 text-xs">{f.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="px-4 pb-8">
+          <div className="rounded-3xl overflow-hidden shadow-2xl" style={{background: "rgba(255,255,255,0.95)"}}>
+            <SignIn routing="hash" />
+          </div>
         </div>
       </div>
     );
