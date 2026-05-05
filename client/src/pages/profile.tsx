@@ -252,7 +252,7 @@ export default function ProfilePage() {
                   <span className="text-xl">🔒</span>
                   <div>
                     <p className="font-bold text-destructive">Plan gratuito</p>
-                    <p className="text-sm text-muted-foreground">Máx 20 prendas · 5 outfits</p>
+                    <p className="text-sm text-muted-foreground">Máx 90 prendas · 5 outfits</p>
                   </div>
                 </div>
                 <Link href="/plans" className="bg-primary text-primary-foreground font-bold text-xs px-3 py-1.5 rounded-full">Upgrade</Link>
