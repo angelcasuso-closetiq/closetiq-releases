@@ -71,7 +71,7 @@ function colorToHex(name: string): string {
   return "#888888";
 }
 
-type Occasion = "any" | "casual" | "work" | "formal" | "evening" | "sport";
+type Occasion = "any" | "casual" | "work" | "formal" | "evening" | "sport" | "party";
 const OCCASION_VALUES: Occasion[] = [
   "any",
   "casual",
@@ -79,6 +79,7 @@ const OCCASION_VALUES: Occasion[] = [
   "formal",
   "evening",
   "sport",
+  "party",
 ];
 
 // ── Category badge label for clothing items ──────────────────────────────────

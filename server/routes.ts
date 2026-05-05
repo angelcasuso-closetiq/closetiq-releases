@@ -205,7 +205,7 @@ export async function registerRoutes(
   "detectedType": "short description of the item (e.g. white lace blouse)",
   "detectedCategory": one of: "polos"|"blusas"|"casacas"|"abrigos"|"pantalones"|"shorts"|"faldas"|"vestidos"|"deportivo"|"lenceria"|"zapatos"|"accesorios"
   "detectedColor": "main color in English (e.g. white, navy blue, black)",
-  "detectedStyle": one of: "casual"|"formal"|"sport"|"evening"|"work",
+  "detectedStyle": one of: "casual"|"formal"|"sport"|"evening"|"work"|"party",
   "detectedSeason": one of: "all"|"spring"|"summer"|"fall"|"winter",
   "detectedPattern": one of: "solid"|"stripes"|"floral"|"denim"|"plaid"|"checkered"|"graphic"|"animal"
 }
@@ -401,7 +401,7 @@ ${wardrobeDesc}
 Responde SOLO con este JSON:
 {
   "outfitDescription": "descripción del outfit de la imagen en español",
-  "outfitStyle": "estilo del outfit (casual/formal/sport/evening)",
+  "outfitStyle": "estilo del outfit (casual/formal/sport/evening/party)",
   "matches": [
     {
       "clothingIds": [1, 2, 3],

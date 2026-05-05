@@ -359,7 +359,7 @@ export function ClothingCard({
             <div>
               <label className="block text-sm font-medium mb-1">Estilo</label>
               <select value={editForm.style} onChange={e => setEditForm(p => ({...p, style: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
-                {["casual","formal","sport","evening","work"].map(o => <option key={o} value={o}>{o}</option>)}
+                {["casual","formal","sport","evening","work","party"].map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div>
