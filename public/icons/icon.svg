@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="55%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE87A"/>
+      <stop offset="45%" stop-color="#F5C518"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+    <linearGradient id="goldS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF0A0"/>
+      <stop offset="100%" stop-color="#D4A017"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Big center star -->
+  <g transform="translate(256,208)">
+    <path d="M0,-118 C1.5,-13 13,-1.5 118,0 C13,1.5 1.5,13 0,118 C-1.5,13 -13,1.5 -118,0 C-13,-1.5 -1.5,-13 0,-118Z" fill="url(#gold)"/>
+  </g>
+  <!-- Medium star top-right -->
+  <g transform="translate(323,143)">
+    <path d="M0,-56 C0.9,-6 6,-0.9 56,0 C6,0.9 0.9,6 0,56 C-0.9,6 -6,0.9 -56,0 C-6,-0.9 -0.9,-6 0,-56Z" fill="url(#goldS)"/>
+  </g>
+  <!-- Small star left -->
+  <g transform="translate(200,264)">
+    <path d="M0,-33 C0.6,-4 4,-0.6 33,0 C4,0.6 0.6,4 0,33 C-0.6,4 -4,0.6 -33,0 C-4,-0.6 -0.6,-4 0,-33Z" fill="url(#goldS)" opacity="0.88"/>
+  </g>
+  <!-- C -->
+  <text x="200" y="472"
+    font-family="'Cormorant Garamond', Georgia, serif"
+    font-size="164" font-weight="700"
+    fill="white" fill-opacity="0.97"
+    text-anchor="middle" dominant-baseline="auto">C</text>
+  <!-- IQ -->
+  <text x="261" y="472"
+    font-family="'Cormorant Garamond', Georgia, serif"
+    font-size="92" font-weight="600"
+    fill="#F9A8D4"
+    text-anchor="start" dominant-baseline="auto">IQ</text>
+</svg>
