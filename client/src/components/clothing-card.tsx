@@ -172,7 +172,11 @@ export function ClothingCard({
                     className="text-xl font-bold border-b-2 border-primary outline-none bg-transparent w-full capitalize text-gray-900"
                     value={nameValue}
                     onChange={e => setNameValue(e.target.value)}
-                    onBlur={async () => {
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
                       await fetch("/api/clothes/" + item.id, {
                         method: "PUT",
                         headers: {"Content-Type": "application/json", ...authHeaders()},
@@ -181,8 +185,10 @@ export function ClothingCard({
                       queryClient.invalidateQueries({ queryKey: ["/api/clothes"] });
                       setEditingName(false);
                     }}
-                    autoFocus
-                  />
+                    className="shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center"
+                  >
+                    <Check className="w-4 h-4" />
+                  </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2 mb-1 cursor-pointer" onClick={() => setEditingName(true)}>
