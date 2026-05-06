@@ -21,6 +21,7 @@ export const userProfile = pgTable("user_profile", {
 
 export const clothes = pgTable("clothes", {
   id: serial("id").primaryKey(),
+  name: text("name"),
   imageUrl: text("image_url").notNull(),
   category: text("category").notNull(), // shirt, pants, dress, shoes, jacket, etc.
   color: text("color"),
