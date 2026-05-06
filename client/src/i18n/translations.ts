@@ -44,6 +44,7 @@ const en = {
       playa: "Beach",
       nieve: "Snow",
       pijama: "Pajamas",
+      fiesta: "Party",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
     empty: {
@@ -95,6 +96,7 @@ const en = {
       playa: "Beach",
       nieve: "Snow",
       pijama: "Pajamas",
+      fiesta: "Party",
     },
     seasons: {
       all: "All Seasons",
@@ -406,6 +408,7 @@ const es: Translations = {
       playa: "Playa",
       nieve: "Nieve",
       pijama: "Pijama",
+      fiesta: "Fiesta",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "prenda" : "prendas"}`,
     empty: {
@@ -456,6 +459,7 @@ const es: Translations = {
       playa: "Playa",
       nieve: "Nieve",
       pijama: "Pijama",
+      fiesta: "Fiesta",
     },
     seasons: {
       all: "Todas las temporadas",
@@ -765,6 +769,7 @@ const fr: Translations = {
       playa: "Plage",
       nieve: "Neige",
       pijama: "Pyjama",
+      fiesta: "Fête",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "article" : "articles"}`,
     empty: {
@@ -815,6 +820,7 @@ const fr: Translations = {
       playa: "Plage",
       nieve: "Neige",
       pijama: "Pyjama",
+      fiesta: "Fête",
     },
     seasons: {
       all: "Toutes saisons",
@@ -1127,6 +1133,7 @@ const pt: Translations = {
       playa: "Praia",
       nieve: "Neve",
       pijama: "Pijama",
+      fiesta: "Fiesta",
     },
     itemCount: (n: number) => `${n} ${n === 1 ? "peça" : "peças"}`,
     empty: {
@@ -1177,6 +1184,7 @@ const pt: Translations = {
       playa: "Praia",
       nieve: "Neve",
       pijama: "Pijama",
+      fiesta: "Fiesta",
     },
     seasons: {
       all: "Todas as estações",
