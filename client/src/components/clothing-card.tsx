@@ -32,6 +32,7 @@ export function ClothingCard({
   const [expanded, setExpanded] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameValue, setNameValue] = useState("");
+  const [displayName, setDisplayName] = useState((item as any).name || "");
   const [zoomed, setZoomed] = useState(false);
   const [scale, setScale] = useState(1);
   const [editing, setEditing] = useState(false);
@@ -183,6 +184,7 @@ export function ClothingCard({
                         body: JSON.stringify({ name: nameValue }),
                       });
                       queryClient.invalidateQueries({ queryKey: ["/api/clothes"] });
+                      setDisplayName(nameValue);
                       setEditingName(false);
                     }}
                     className="shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center"
@@ -193,7 +195,7 @@ export function ClothingCard({
               ) : (
                 <div className="flex items-center gap-2 mb-1 cursor-pointer" onClick={() => setEditingName(true)}>
                   <h2 className="text-xl font-bold capitalize text-gray-900">
-                    {(item as any).name || categoryLabel}
+                    {displayName || categoryLabel}
                   </h2>
                   <Pencil className="w-3.5 h-3.5 text-gray-400" />
                 </div>
