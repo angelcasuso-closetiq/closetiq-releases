@@ -30,6 +30,8 @@ export function ClothingCard({
 }: ClothingCardProps) {
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameValue, setNameValue] = useState((item as any).name || "");
   const [zoomed, setZoomed] = useState(false);
   const [scale, setScale] = useState(1);
   const [editing, setEditing] = useState(false);
@@ -163,9 +165,32 @@ export function ClothingCard({
 
             {/* Detalles */}
             <div className="p-5">
-              <h2 className="text-xl font-bold capitalize text-gray-900 mb-1">
-                {categoryLabel}
-              </h2>
+              {editingName ? (
+                <div className="flex gap-2 items-center mb-1">
+                  <input
+                    className="text-xl font-bold border-b-2 border-primary outline-none bg-transparent w-full capitalize text-gray-900"
+                    value={nameValue}
+                    onChange={e => setNameValue(e.target.value)}
+                    onBlur={async () => {
+                      await fetch("/api/clothes/" + item.id, {
+                        method: "PUT",
+                        headers: {"Content-Type": "application/json", ...authHeaders()},
+                        body: JSON.stringify({ name: nameValue }),
+                      });
+                      queryClient.invalidateQueries({ queryKey: ["/api/clothes"] });
+                      setEditingName(false);
+                    }}
+                    autoFocus
+                  />
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 mb-1 cursor-pointer" onClick={() => setEditingName(true)}>
+                  <h2 className="text-xl font-bold capitalize text-gray-900">
+                    {nameValue || categoryLabel}
+                  </h2>
+                  <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                </div>
+              )}
               {item.color && (
                 <p className="text-sm text-gray-500 capitalize mb-4">
                   {item.color}
@@ -203,6 +228,30 @@ export function ClothingCard({
                     <p className="text-xs text-gray-400 mb-0.5">Estilo</p>
                     <p className="text-sm font-semibold capitalize text-gray-800">
                       {item.style}
+                    </p>
+                  </div>
+                )}
+                {(item as any).fabric && (
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-xs text-gray-400 mb-0.5">Tela</p>
+                    <p className="text-sm font-semibold capitalize text-gray-800">
+                      {(item as any).fabric}
+                    </p>
+                  </div>
+                )}
+                {(item as any).quantity > 1 && (
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-xs text-gray-400 mb-0.5">Cantidad</p>
+                    <p className="text-sm font-semibold text-gray-800">
+                      {(item as any).quantity}
+                    </p>
+                  </div>
+                )}
+                {(item as any).category2 && (
+                  <div className="bg-gray-50 rounded-xl p-3">
+                    <p className="text-xs text-gray-400 mb-0.5">Categoría 2</p>
+                    <p className="text-sm font-semibold capitalize text-gray-800">
+                      {(item as any).category2}
                     </p>
                   </div>
                 )}
