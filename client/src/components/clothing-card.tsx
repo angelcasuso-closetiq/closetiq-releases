@@ -1,3 +1,13 @@
+import { getClerkToken, getClerkUserId } from "@/lib/queryClient";
+
+function authHeaders() {
+  const token = getClerkToken();
+  const userId = getClerkUserId();
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(userId ? { "x-user-id": userId } : {}),
+  };
+}
 import { Trash2, X, Maximize2, ZoomIn, Pencil, Check } from "lucide-react";
 import { type Clothing } from "@shared/schema";
 import { useState } from "react";
@@ -386,7 +396,7 @@ export function ClothingCard({
                 try {
                   await fetch("/api/clothes/" + item.id, {
                     method: "PUT",
-                    headers: {"Content-Type": "application/json"},
+                    headers: {"Content-Type": "application/json", ...authHeaders()},
                     body: JSON.stringify({...editForm, quantity: parseInt(editForm.quantity) || 1, fabric: editForm.fabric || null, category2: editForm.category2 || null}),
                   });
                   setEditing(false);

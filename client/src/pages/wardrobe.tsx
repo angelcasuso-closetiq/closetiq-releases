@@ -18,7 +18,8 @@ const COLOR_ES_EN: Record<string,string[]> = {negro:["black","negro"],blanco:["w
 const CAT_TR: Record<string,string[]> = {polos:["polos","polo","shirt","t-shirt","top","tops"],blusas:["blusas","blusa","shirt","top","tops"],casacas:["casacas","casaca","jacket","blazer","outerwear"],abrigos:["abrigos","abrigo","coat","outerwear"],pantalones:["pantalones","pantalon","pants","trousers","bottoms"],shorts:["shorts","short"],faldas:["faldas","falda","skirt"],vestidos:["vestidos","vestido","dress","dresses"],deportivo:["deportivo","sport","athletic"],lenceria:["lenceria","underwear"],zapatos:["zapatos","zapato","shoes","shoe","boots","sneakers"],accesorios:["accesorios","accesorio","accessories","bag","belt","hat"],
   playa:["playa","beach","bikini","swimwear","traje de bano"],
   nieve:["nieve","snow","ski","snowboard"],
-  pijama:["pijama","pajama","sleepwear","pjs"]};
+  pijama:["pijama","pajama","sleepwear","pjs"],
+  fiesta:["fiesta","party","cocktail","gala","noche"]};
 
 export default function WardrobePage() {
   const { data: clothes, isLoading } = useClothes();
