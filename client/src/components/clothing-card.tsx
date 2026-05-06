@@ -333,13 +333,13 @@ export function ClothingCard({
             <div>
               <label className="block text-sm font-medium mb-1">Categoria</label>
               <select value={editForm.category} onChange={e => setEditForm(p => ({...p, category: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
-                {["polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios"].map(o => <option key={o} value={o}>{o}</option>)}
+                {["polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","fiesta"].map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Categoría 2 (opcional)</label>
               <select value={editForm.category2} onChange={e => setEditForm(p => ({...p, category2: e.target.value}))} className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm">
-                {["","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve"].map(o => <option key={o} value={o}>{o || "-- Sin segunda categoría --"}</option>)}
+                {["","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve","fiesta"].map(o => <option key={o} value={o}>{o || "-- Sin segunda categoría --"}</option>)}
               </select>
             </div>
             <div>

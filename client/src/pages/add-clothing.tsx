@@ -199,6 +199,7 @@ export default function AddClothingPage() {
     { value: "playa", label: "Playa" },
     { value: "nieve", label: "Nieve" },
     { value: "pijama", label: "Pijama" },
+    { value: "fiesta", label: "Fiesta" },
   ];
 
   const SEASONS = [
@@ -588,7 +589,7 @@ export default function AddClothingPage() {
               value={form.category2}
               onChange={(e) => setField("category2", e.target.value)}
             >
-              {["","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve","pijama"].map(cat => (
+              {["","polos","blusas","casacas","abrigos","pantalones","shorts","faldas","vestidos","deportivo","lenceria","zapatos","accesorios","playa","nieve","pijama","fiesta"].map(cat => (
                 <option key={cat} value={cat}>{cat || "-- Sin segunda categoría --"}</option>
               ))}
             </Select>
