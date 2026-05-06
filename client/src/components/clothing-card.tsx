@@ -31,7 +31,7 @@ export function ClothingCard({
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const [editingName, setEditingName] = useState(false);
-  const [nameValue, setNameValue] = useState((item as any).name || "");
+  const [nameValue, setNameValue] = useState("");
   const [zoomed, setZoomed] = useState(false);
   const [scale, setScale] = useState(1);
   const [editing, setEditing] = useState(false);
@@ -187,7 +187,7 @@ export function ClothingCard({
               ) : (
                 <div className="flex items-center gap-2 mb-1 cursor-pointer" onClick={() => setEditingName(true)}>
                   <h2 className="text-xl font-bold capitalize text-gray-900">
-                    {nameValue || categoryLabel}
+                    {(item as any).name || categoryLabel}
                   </h2>
                   <Pencil className="w-3.5 h-3.5 text-gray-400" />
                 </div>
