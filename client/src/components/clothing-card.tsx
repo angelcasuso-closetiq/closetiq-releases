@@ -11,6 +11,7 @@ function authHeaders() {
 import { Trash2, X, Maximize2, ZoomIn, Pencil, Check } from "lucide-react";
 import { type Clothing } from "@shared/schema";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface ClothingCardProps {
   item: Clothing;
@@ -27,6 +28,7 @@ export function ClothingCard({
   selected,
   onClick,
 }: ClothingCardProps) {
+  const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [scale, setScale] = useState(1);
@@ -400,7 +402,7 @@ export function ClothingCard({
                     body: JSON.stringify({...editForm, quantity: parseInt(editForm.quantity) || 1, fabric: editForm.fabric || null, category2: editForm.category2 || null}),
                   });
                   setEditing(false);
-                  window.location.reload();
+                  queryClient.invalidateQueries({ queryKey: ["/api/clothes"] });
                 } catch (err) {
                   alert("Error guardando");
                 } finally {

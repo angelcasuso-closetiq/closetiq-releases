@@ -293,9 +293,8 @@ Respond with JSON only, no markdown, no explanation.`,
   app.put("/api/clothes/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const { category, color, brand, season, style, pattern, quantity, fabric, category2 } = req.body;
-      console.log("PUT clothes id:", id, "category:", category, "body:", req.body);
-      const updated = await storage.updateClothing(id, { category, color, brand, season, style, pattern, quantity, fabric, category2 });
+      console.log("PUT clothes id:", id, "body:", JSON.stringify(req.body));
+      const updated = await storage.updateClothing(id, req.body);
       res.json(updated);
     } catch (err) {
       console.error("PUT clothes error:", err);
