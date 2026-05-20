@@ -444,6 +444,8 @@ Responde con JSON solamente, sin markdown.`,
     try {
       const userId = getUserId(req);
       console.log('PLAN userId:', userId);
+      const dbProfile = await storage.getProfileByUser(userId);
+      console.log('PLAN profile found:', JSON.stringify(dbProfile));
       const { plan, isActive } = await getUserPlan(userId);
       const profile = await storage.getProfileByUser(userId);
       res.json({
