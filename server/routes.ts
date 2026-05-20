@@ -458,6 +458,18 @@ Responde con JSON solamente, sin markdown.`,
     }
   });
 
+  // --- Admin temporal ---
+  app.post('/api/admin/reset-trial', async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      await storage.upsertProfile({ userId, plan: "trial", trialEndsAt });
+      res.json({ ok: true, trialEndsAt });
+    } catch (err) {
+      res.status(500).json({ message: "Error" });
+    }
+  });
+
   // --- Inspiration Photos ---
   app.get('/api/inspiration', async (req, res) => {
     try {
