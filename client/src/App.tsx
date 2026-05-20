@@ -4,6 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SignIn, useAuth, SignOutButton } from "@clerk/clerk-react";
+import { usePlan, daysLeftInTrial } from "@/hooks/use-plan";
+import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import { setClerkToken, setClerkUserId } from "@/lib/queryClient";
 import NotFound from "@/pages/not-found";
@@ -15,6 +17,29 @@ import AssistantPage from "@/pages/assistant";
 import CalendarPage from "@/pages/calendar";
 import ProfilePage from "@/pages/profile";
 import PlansPage from "@/pages/plans";
+
+
+function TrialBanner() {
+  const { data: planData } = usePlan();
+  if (!planData || planData.plan !== "trial") return null;
+  const days = daysLeftInTrial(planData.trialEndsAt);
+  if (days > 3) return null;
+  return (
+    <div className="fixed top-0 left-0 right-0 z-[999] bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 flex items-center justify-between shadow-lg">
+      <div className="flex items-center gap-2">
+        <span className="text-lg">⏳</span>
+        <p className="text-sm font-semibold">
+          {days === 0
+            ? "¡Tu periodo de prueba vence hoy!"
+            : `Tu prueba vence en ${days} día${days === 1 ? "" : "s"}`}
+        </p>
+      </div>
+      <Link href="/plans" className="bg-white text-orange-500 font-bold text-xs px-3 py-1.5 rounded-full shrink-0">
+        Ver planes
+      </Link>
+    </div>
+  );
+}
 
 function ProtectedApp() {
   const { isSignedIn, isLoaded, getToken, userId } = useAuth();
@@ -91,7 +116,9 @@ function ProtectedApp() {
   }
 
   return (
-    <Switch>
+    <>
+      <TrialBanner />
+      <Switch>
       <Route path="/" component={WardrobePage} />
       <Route path="/add" component={AddClothingPage} />
       <Route path="/outfits" component={OutfitsPage} />
@@ -102,6 +129,7 @@ function ProtectedApp() {
       <Route path="/plans" component={PlansPage} />
       <Route component={NotFound} />
     </Switch>
+    </>
   );
 }
 
