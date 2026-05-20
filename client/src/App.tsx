@@ -23,7 +23,7 @@ function TrialBanner() {
   const { data: planData } = usePlan();
   if (!planData || planData.plan !== "trial") return null;
   const days = daysLeftInTrial(planData.trialEndsAt);
-  if (days > 14) return null;
+  if (days > 3) return null;
   return (
     <div className="fixed top-0 left-0 right-0 z-[999] bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 flex items-center justify-between shadow-lg">
       <div className="flex items-center gap-2">
