@@ -443,6 +443,7 @@ Responde con JSON solamente, sin markdown.`,
   app.get('/api/plan', async (req, res) => {
     try {
       const userId = getUserId(req);
+      console.log('PLAN userId:', userId);
       const { plan, isActive } = await getUserPlan(userId);
       const profile = await storage.getProfileByUser(userId);
       res.json({
