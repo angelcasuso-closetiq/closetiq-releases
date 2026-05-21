@@ -492,6 +492,23 @@ Responde con JSON solamente, sin markdown.`,
     }
   });
 
+  // --- Admin delete user ---
+  app.post('/api/admin/delete-user', async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      if (!ADMIN_IDS.includes(userId)) return res.status(403).json({ message: 'No autorizado' });
+      const { targetUserId } = req.body;
+      const { Pool } = await import('pg');
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+      const result = await pool.query('DELETE FROM user_profile WHERE user_id = $1', [targetUserId]);
+      await pool.end();
+      res.json({ deleted: result.rowCount });
+    } catch (err) {
+      res.status(500).json({ message: 'Error' });
+    }
+  });
+
   // --- Admin temporal ---
   app.post('/api/admin/reset-trial', async (req, res) => {
     try {
