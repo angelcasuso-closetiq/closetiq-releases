@@ -509,6 +509,29 @@ Responde con JSON solamente, sin markdown.`,
     }
   });
 
+  // --- Admin change plan ---
+  app.post('/api/admin/change-plan', async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      if (!ADMIN_IDS.includes(userId)) return res.status(403).json({ message: 'No autorizado' });
+      const { targetUserId, plan } = req.body;
+      const { Pool } = await import('pg');
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+      const trialEndsAt = plan === 'trial' 
+        ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) 
+        : null;
+      await pool.query(
+        'UPDATE user_profile SET plan = $1, trial_ends_at = $2 WHERE user_id = $3',
+        [plan, trialEndsAt, targetUserId]
+      );
+      await pool.end();
+      res.json({ ok: true, plan, targetUserId });
+    } catch (err) {
+      res.status(500).json({ message: 'Error' });
+    }
+  });
+
   // --- Admin temporal ---
   app.post('/api/admin/reset-trial', async (req, res) => {
     try {

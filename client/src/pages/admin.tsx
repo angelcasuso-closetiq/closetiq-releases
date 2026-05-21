@@ -31,6 +31,23 @@ export default function AdminPage() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [changing, setChanging] = useState<string | null>(null);
+
+  const changePlan = async (targetUserId: string, plan: string) => {
+    setChanging(targetUserId + plan);
+    try {
+      await fetch("/api/admin/change-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ targetUserId, plan }),
+      });
+      // Recargar stats
+      const r = await fetch("/api/admin/stats", { headers: authHeaders() });
+      setStats(await r.json());
+    } finally {
+      setChanging(null);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/admin/stats", { headers: authHeaders() })
@@ -121,6 +138,7 @@ export default function AdminPage() {
                   <th className="text-left px-4 py-3 font-semibold text-muted-foreground">Trial</th>
                   <th className="text-center px-4 py-3 font-semibold text-muted-foreground">Prendas</th>
                   <th className="text-center px-4 py-3 font-semibold text-muted-foreground">Outfits</th>
+                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground">Cambiar plan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -144,6 +162,24 @@ export default function AdminPage() {
                     </td>
                     <td className="px-4 py-3 text-center font-semibold">{u.clothesCount}</td>
                     <td className="px-4 py-3 text-center font-semibold">{u.outfitsCount}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-1 flex-wrap">
+                        {["trial","free","premium"].map(p => (
+                          <button
+                            key={p}
+                            onClick={() => changePlan(u.userId, p)}
+                            disabled={u.plan === p || changing === u.userId + p}
+                            className={`px-2 py-1 rounded-full text-xs font-semibold transition-all ${
+                              u.plan === p
+                                ? "bg-primary text-primary-foreground cursor-default"
+                                : "bg-secondary text-foreground hover:bg-primary/20"
+                            }`}
+                          >
+                            {changing === u.userId + p ? "..." : p}
+                          </button>
+                        ))}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
