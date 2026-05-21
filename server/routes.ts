@@ -484,7 +484,7 @@ Responde con JSON solamente, sin markdown.`,
       if (!ADMIN_IDS.includes(userId)) return res.status(403).json({ message: 'No autorizado' });
       const { Pool } = await import('pg');
       const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-      const result = await pool.query("DELETE FROM user_profile WHERE user_id IS NULL OR user_id IN ('user_test_123', 'test123')");
+      const result = await pool.query("DELETE FROM user_profile WHERE user_id IS NULL OR user_id IN ('user_test_123', 'test123', 'cleanup')");
       await pool.end();
       res.json({ deleted: result.rowCount });
     } catch (err) {
