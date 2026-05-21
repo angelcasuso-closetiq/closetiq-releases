@@ -17,6 +17,7 @@ import AssistantPage from "@/pages/assistant";
 import CalendarPage from "@/pages/calendar";
 import ProfilePage from "@/pages/profile";
 import PlansPage from "@/pages/plans";
+import AdminPage from "@/pages/admin";
 
 
 function TrialBanner() {
@@ -127,6 +128,7 @@ function ProtectedApp() {
       <Route path="/assistant" component={AssistantPage} />
       <Route path="/profile" component={ProfilePage} />
       <Route path="/plans" component={PlansPage} />
+      <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
     </>

@@ -40,6 +40,7 @@ export interface IStorage {
   upsertCalendarEntry(entry: InsertCalendarEntry): Promise<CalendarEntry>;
   deleteCalendarEntry(date: string): Promise<void>;
   getProfile(): Promise<UserProfile | undefined>;
+  getAdminStats(): Promise<any>;
   getProfileByUser(userId: string): Promise<UserProfile | undefined>;
   upsertProfile(data: UpsertProfile): Promise<UserProfile>;
 }
@@ -266,6 +267,45 @@ export async function deleteInspirationPhoto(id: number) {
   const { db } = await import('./db');
   const { inspirationPhotos } = await import('../shared/schema');
   await db.delete(inspirationPhotos).where(eq(inspirationPhotos.id, id));
+}
+
+export async function getAdminStats() {
+
+    const { Pool } = await import('pg');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    try {
+      const [totalUsers, byPlan, totalClothes, totalOutfits, users] = await Promise.all([
+        pool.query('SELECT COUNT(*) FROM user_profile'),
+        pool.query('SELECT plan, COUNT(*) as count FROM user_profile GROUP BY plan'),
+        pool.query('SELECT COUNT(*) FROM clothes'),
+        pool.query('SELECT COUNT(*) FROM outfits'),
+        pool.query('SELECT id, user_id, name, plan, trial_ends_at FROM user_profile ORDER BY id DESC'),
+      ]);
+      const usersWithCounts = await Promise.all(users.rows.map(async (u: any) => {
+        const [c, o] = await Promise.all([
+          pool.query('SELECT COUNT(*) FROM clothes WHERE user_id = $1', [u.user_id || '']),
+          pool.query('SELECT COUNT(*) FROM outfits WHERE user_id = $1', [u.user_id || '']),
+        ]);
+        return {
+          id: u.id,
+          userId: u.user_id,
+          name: u.name,
+          plan: u.plan,
+          trialEndsAt: u.trial_ends_at,
+          clothesCount: Number(c.rows[0].count),
+          outfitsCount: Number(o.rows[0].count),
+        };
+      }));
+      return {
+        totalUsers: Number(totalUsers.rows[0].count),
+        byPlan: byPlan.rows.map((p: any) => ({ plan: p.plan, count: Number(p.count) })),
+        totalClothes: Number(totalClothes.rows[0].count),
+        totalOutfits: Number(totalOutfits.rows[0].count),
+        users: usersWithCounts,
+      };
+    } finally {
+      await pool.end();
+    }
 }
 
 export const storage = new DatabaseStorage();

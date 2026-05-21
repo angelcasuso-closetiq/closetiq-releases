@@ -458,6 +458,24 @@ Responde con JSON solamente, sin markdown.`,
     }
   });
 
+
+  // --- Admin stats ---
+  app.get('/api/admin/stats', async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      if (!ADMIN_IDS.includes(userId)) {
+        return res.status(403).json({ message: 'No autorizado' });
+      }
+      const { getAdminStats } = await import("./storage");
+      const stats = await getAdminStats();
+      res.json(stats);
+    } catch (err) {
+      console.error('Admin stats error:', err);
+      res.status(500).json({ message: 'Error' });
+    }
+  });
+
   // --- Admin temporal ---
   app.post('/api/admin/reset-trial', async (req, res) => {
     try {
