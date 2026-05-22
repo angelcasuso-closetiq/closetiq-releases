@@ -278,7 +278,7 @@ export async function getAdminStats() {
         pool.query('SELECT COUNT(*) FROM user_profile'),
         pool.query('SELECT plan, COUNT(*) as count FROM user_profile GROUP BY plan'),
         pool.query('SELECT COUNT(*) FROM clothes'),
-        pool.query('SELECT COUNT(*) FROM outfits'),
+        pool.query("SELECT COUNT(*) FROM outfits WHERE user_id IS NOT NULL"),
         pool.query('SELECT id, user_id, name, plan, trial_ends_at FROM user_profile ORDER BY id DESC'),
       ]);
       const usersWithCounts = await Promise.all(users.rows.map(async (u: any) => {
