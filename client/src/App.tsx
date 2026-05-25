@@ -84,7 +84,13 @@ function ProtectedApp() {
   }
 
   if (!isSignedIn) {
-    return <LandingPage />;
+    return (
+      <Switch>
+        <Route path="/terms" component={TermsPage} />
+        <Route path="/privacy" component={PrivacyPage} />
+        <Route component={LandingPage} />
+      </Switch>
+    );
   }
 
   return (
