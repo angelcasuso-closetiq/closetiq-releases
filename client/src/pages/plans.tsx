@@ -19,17 +19,24 @@ import { Check, Crown, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 
 const FREE_FEATURES = [
-  "Todas las funciones Premium",
+  "Acceso completo por 15 días",
+  "Todas las funciones Premium incluidas",
   "Sin límite de prendas ni outfits",
-  "IA Estilista completa",
   "Sin tarjeta de crédito requerida",
+];
+
+const AFTER_TRIAL_FEATURES = [
+  "Máx 10 prendas en tu armario",
+  "Máx 2 outfits guardados",
+  "Sin acceso a IA Estilista",
+  "Actualiza a Premium para continuar",
 ];
 
 const PREMIUM_FEATURES = [
   "Prendas ilimitadas",
   "Outfits ilimitados",
   "Calendario completo",
-  "IA Estilista completa",
+  "IA Estilista completa incluida",
   "Galería de inspiración ilimitada",
   "Soporte prioritario",
 ];
@@ -86,8 +93,8 @@ export default function PlansPage() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold">Prueba gratuita 14 días</h3>
-              <p className="text-muted-foreground text-sm">Acceso completo por 14 días</p>
+              <h3 className="text-lg font-bold">Prueba gratuita 15 días</h3>
+              <p className="text-muted-foreground text-sm">Acceso completo por 15 días</p>
             </div>
             <div className="text-right">
               <p className="text-3xl font-bold">$0</p>
@@ -95,13 +102,19 @@ export default function PlansPage() {
             </div>
           </div>
           <div className="space-y-2">
-            {FREE_FEATURES.map((f, i) => (
+            {(planData?.plan === "free" ? AFTER_TRIAL_FEATURES : FREE_FEATURES).map((f, i) => (
               <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Check className="w-4 h-4 text-muted-foreground shrink-0" />
                 {f}
               </div>
             ))}
           </div>
+          {planData?.plan === "free" && (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+              <p className="text-xs text-amber-700 font-semibold">⏰ Tu periodo de prueba ha vencido</p>
+              <p className="text-xs text-amber-600 mt-1">Suscríbete a Premium para continuar</p>
+            </div>
+          )}
           {planData?.plan === "free" && (
             <div className="w-full py-3 rounded-2xl bg-secondary text-center text-sm font-semibold text-muted-foreground">
               Plan actual
