@@ -482,7 +482,7 @@ Responde con JSON solamente, sin markdown.`,
             type: 'checkouts',
             attributes: {
               checkout_data: {
-                email: email,
+                ...(email ? { email } : {}),
                 custom: { user_id: userId },
               },
               checkout_options: {
