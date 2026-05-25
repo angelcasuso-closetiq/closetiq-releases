@@ -17,14 +17,14 @@ async function getUserPlan(userId: string) {
     await storage.upsertProfile({
       userId,
       plan: "trial",
-      trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+      trialEndsAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
     });
     return { plan: "trial", isActive: true };
   }
   if (profile.plan === "premium") return { plan: "premium", isActive: true };
   if (profile.plan === "trial") {
     if (!profile.trialEndsAt) {
-      const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      const trialEndsAt = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000);
       await storage.upsertProfile({ userId: profile.userId!, trialEndsAt });
       return { plan: "trial", isActive: true };
     }
@@ -39,14 +39,19 @@ async function checkClothesLimit(userId: string): Promise<boolean> {
   const { plan, isActive } = await getUserPlan(userId);
   if (plan === "premium" || (plan === "trial" && isActive)) return true;
   const clothes = await storage.getClothesByUser(userId);
-  return clothes.length < 90;
+  return clothes.length < 10;
 }
 
 async function checkOutfitsLimit(userId: string): Promise<boolean> {
   const { plan, isActive } = await getUserPlan(userId);
   if (plan === "premium" || (plan === "trial" && isActive)) return true;
   const outfits = await storage.getOutfitsByUser(userId);
-  return outfits.length < 5;
+  return outfits.length < 2;
+}
+
+async function requirePremiumOrTrial(userId: string): Promise<boolean> {
+  const { plan, isActive } = await getUserPlan(userId);
+  return plan === "premium" || (plan === "trial" && isActive);
 }
 
 function getUserId(req: any): string {
@@ -254,6 +259,7 @@ Respond with JSON only, no markdown, no explanation.`,
 
   // --- AI: Suggest Outfits ---
   app.get("/api/ai/suggest-outfits", async (req, res) => {
+    try { const uid = getUserId(req); if (!await requirePremiumOrTrial(uid)) return res.status(403).json({ message: "PREMIUM_REQUIRED" }); } catch {}
     try {
       const clothes = await storage.getClothes();
       const response = await openai.chat.completions.create({
@@ -276,6 +282,7 @@ Respond with JSON only, no markdown, no explanation.`,
 
   // --- AI: Mix & Match ---
   app.post("/api/ai/mix-match", async (req, res) => {
+    try { const uid = getUserId(req); if (!await requirePremiumOrTrial(uid)) return res.status(403).json({ message: "PREMIUM_REQUIRED" }); } catch {}
     try {
       const { clothingId } = req.body;
       const response = await openai.chat.completions.create({
@@ -610,7 +617,7 @@ Responde con JSON solamente, sin markdown.`,
       const { Pool } = await import('pg');
       const pool = new Pool({ connectionString: process.env.DATABASE_URL });
       const trialEndsAt = plan === 'trial' 
-        ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) 
+        ? new Date(Date.now() + 15 * 24 * 60 * 60 * 1000) 
         : null;
       await pool.query(
         'UPDATE user_profile SET plan = $1, trial_ends_at = $2 WHERE user_id = $3',
@@ -643,7 +650,7 @@ Responde con JSON solamente, sin markdown.`,
   app.post('/api/admin/reset-trial', async (req, res) => {
     try {
       const { userId } = req.body;
-      const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      const trialEndsAt = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000);
       await storage.upsertProfile({ userId, plan: "trial", trialEndsAt });
       res.json({ ok: true, trialEndsAt });
     } catch (err) {
