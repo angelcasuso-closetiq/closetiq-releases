@@ -19,10 +19,10 @@ import { Check, Crown, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 
 const FREE_FEATURES = [
-  "Hasta 20 prendas en tu armario",
-  "Hasta 5 outfits guardados",
-  "Calendario básico",
-  "IA Estilista limitada",
+  "Todas las funciones Premium",
+  "Sin límite de prendas ni outfits",
+  "IA Estilista completa",
+  "Sin tarjeta de crédito requerida",
 ];
 
 const PREMIUM_FEATURES = [
@@ -86,8 +86,8 @@ export default function PlansPage() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold">Plan Gratuito</h3>
-              <p className="text-muted-foreground text-sm">Para empezar</p>
+              <h3 className="text-lg font-bold">Prueba gratuita 14 días</h3>
+              <p className="text-muted-foreground text-sm">Acceso completo por 14 días</p>
             </div>
             <div className="text-right">
               <p className="text-3xl font-bold">$0</p>
@@ -143,16 +143,16 @@ export default function PlansPage() {
               👑 Plan actual
             </div>
           ) : (
-            <button className="w-full py-3 rounded-2xl bg-white text-purple-600 font-bold text-sm flex items-center justify-center gap-2">
+            <button onClick={handleSubscribe} disabled={loading} className="w-full py-3 rounded-2xl bg-white text-purple-600 font-bold text-sm flex items-center justify-center gap-2">
               <Zap className="w-4 h-4" />
-              Suscribirse — $4.99/mes
+              {loading ? "Procesando..." : "Suscribirse — $4.99/mes"}
             </button>
           )}
         </motion.div>
 
         {/* Note */}
         <p className="text-center text-xs text-muted-foreground px-4">
-          Próximamente disponible pago con tarjeta. Por ahora disfruta tu periodo de prueba gratuito.
+          Cancela cuando quieras. Sin compromisos.
         </p>
 
       </div>
