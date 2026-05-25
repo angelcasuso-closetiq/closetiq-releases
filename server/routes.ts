@@ -459,6 +459,96 @@ Responde con JSON solamente, sin markdown.`,
   });
 
 
+
+  // --- Lemon Squeezy Checkout ---
+  app.post('/api/subscribe', async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const profile = await storage.getProfileByUser(userId);
+      const email = req.body.email || '';
+      
+      const variantId = process.env.LEMONSQUEEZY_VARIANT_ID;
+      const apiKey = process.env.LEMONSQUEEZY_API_KEY;
+      
+      const response = await fetch('https://api.lemonsqueezy.com/v1/checkouts', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/vnd.api+json',
+          'Accept': 'application/vnd.api+json',
+        },
+        body: JSON.stringify({
+          data: {
+            type: 'checkouts',
+            attributes: {
+              checkout_data: {
+                email: email,
+                custom: { user_id: userId },
+              },
+              checkout_options: {
+                embed: false,
+              },
+              product_options: {
+                redirect_url: 'https://style-assistant.replit.app/plans?success=true',
+              },
+            },
+            relationships: {
+              store: { data: { type: 'stores', id: process.env.LEMONSQUEEZY_STORE_ID || '1084988' } },
+              variant: { data: { type: 'variants', id: variantId } },
+            },
+          },
+        }),
+      });
+      
+      const data = await response.json();
+      const checkoutUrl = data?.data?.attributes?.url;
+      if (!checkoutUrl) {
+        console.error('Lemon Squeezy error:', JSON.stringify(data));
+        return res.status(500).json({ message: 'Error creando checkout' });
+      }
+      res.json({ url: checkoutUrl });
+    } catch (err) {
+      console.error('Subscribe error:', err);
+      res.status(500).json({ message: 'Error' });
+    }
+  });
+
+  // --- Lemon Squeezy Webhook ---
+  app.post('/api/webhooks/lemonsqueezy', express.raw({ type: 'application/json' }), async (req, res) => {
+    try {
+      const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET || '';
+      const signature = req.headers['x-signature'] as string;
+      const crypto = await import('crypto');
+      const hmac = crypto.createHmac('sha256', secret);
+      hmac.update(req.body);
+      const digest = hmac.digest('hex');
+      
+      if (signature !== digest) {
+        return res.status(401).json({ message: 'Invalid signature' });
+      }
+      
+      const payload = JSON.parse(req.body.toString());
+      const eventName = payload.meta?.event_name;
+      const userId = payload.meta?.custom_data?.user_id;
+      
+      if (!userId) return res.status(200).json({ ok: true });
+      
+      if (eventName === 'subscription_created' || eventName === 'subscription_updated') {
+        const status = payload.data?.attributes?.status;
+        if (status === 'active') {
+          await storage.upsertProfile({ userId, plan: 'premium', trialEndsAt: null });
+        }
+      } else if (eventName === 'subscription_cancelled' || eventName === 'subscription_expired') {
+        await storage.upsertProfile({ userId, plan: 'free', trialEndsAt: null });
+      }
+      
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('Webhook error:', err);
+      res.status(500).json({ message: 'Error' });
+    }
+  });
+
   // --- Admin stats ---
   app.get('/api/admin/stats', async (req, res) => {
     try {

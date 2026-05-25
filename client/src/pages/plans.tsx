@@ -3,6 +3,18 @@ import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { usePlan, daysLeftInTrial } from "@/hooks/use-plan";
+import { useAuth } from "@clerk/clerk-react";
+import { useState } from "react";
+import { getClerkToken, getClerkUserId } from "@/lib/queryClient";
+
+function authHeaders() {
+  const token = getClerkToken();
+  const userId = getClerkUserId();
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(userId ? { "x-user-id": userId } : {}),
+  };
+}
 import { Check, Crown, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -25,6 +37,25 @@ const PREMIUM_FEATURES = [
 export default function PlansPage() {
   const { data: planData } = usePlan();
   const [, navigate] = useLocation();
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(false);
+
+  const handleSubscribe = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify({ email: user?.primaryEmailAddress?.emailAddress || "" }),
+      });
+      const data = await res.json();
+      if (data.url) window.location.href = data.url;
+    } catch (err) {
+      alert("Error al procesar. Intenta de nuevo.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Layout title="Planes">
