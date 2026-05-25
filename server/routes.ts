@@ -493,7 +493,7 @@ Responde con JSON solamente, sin markdown.`,
               },
             },
             relationships: {
-              store: { data: { type: 'stores', id: process.env.LEMONSQUEEZY_STORE_ID || '1084988' } },
+              store: { data: { type: 'stores', id: process.env.LEMONSQUEEZY_STORE_ID || '386399' } },
               variant: { data: { type: 'variants', id: variantId } },
             },
           },
