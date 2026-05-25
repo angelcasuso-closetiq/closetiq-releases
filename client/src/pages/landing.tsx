@@ -180,6 +180,17 @@ export default function LandingPage() {
           <span style={{ fontSize: 18, fontWeight: 500 }}>ClosetIQ</span>
         </div>
         <p style={{ fontSize: 13, color: "rgba(245,240,235,0.3)", fontFamily: "'DM Sans', sans-serif", margin: 0 }}>{t.footer}</p>
+        <div style={{ marginTop: 16, display: "flex", gap: 24, justifyContent: "center" }}>
+          <a href="/terms" style={{ fontSize: 12, color: "rgba(245,240,235,0.3)", fontFamily: "'DM Sans', sans-serif", textDecoration: "none" }}>
+            {lang === "en" ? "Terms of Service" : "Términos de Servicio"}
+          </a>
+          <a href="/privacy" style={{ fontSize: 12, color: "rgba(245,240,235,0.3)", fontFamily: "'DM Sans', sans-serif", textDecoration: "none" }}>
+            {lang === "en" ? "Privacy Policy" : "Política de Privacidad"}
+          </a>
+          <a href="mailto:romerodoven@gmail.com" style={{ fontSize: 12, color: "rgba(245,240,235,0.3)", fontFamily: "'DM Sans', sans-serif", textDecoration: "none" }}>
+            {lang === "en" ? "Contact" : "Contacto"}
+          </a>
+        </div>
       </footer>
 
       {/* LOGIN MODAL */}

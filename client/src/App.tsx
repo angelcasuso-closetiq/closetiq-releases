@@ -19,6 +19,8 @@ import ProfilePage from "@/pages/profile";
 import PlansPage from "@/pages/plans";
 import LandingPage from "@/pages/landing";
 import AdminPage from "@/pages/admin";
+import TermsPage from "@/pages/terms";
+import PrivacyPage from "@/pages/privacy";
 
 
 function TrialBanner() {
@@ -98,6 +100,8 @@ function ProtectedApp() {
       <Route path="/profile" component={ProfilePage} />
       <Route path="/plans" component={PlansPage} />
       <Route path="/admin" component={AdminPage} />
+      <Route path="/terms" component={TermsPage} />
+      <Route path="/privacy" component={PrivacyPage} />
       <Route component={NotFound} />
     </Switch>
     </>
