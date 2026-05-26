@@ -631,6 +631,7 @@ export default function AssistantPage() {
     "idle",
   );
   const rateFileInputRef = useRef<HTMLInputElement>(null);
+  const tryonCameraInputRef = useRef<HTMLInputElement>(null);
   const rateCameraInputRef = useRef<HTMLInputElement>(null);
 
   // ── Mix & Match tab state ─────────────────────────────────────────────────
@@ -2157,6 +2158,23 @@ export default function AssistantPage() {
                         tryonMutation.reset();
                       }}
                     />
+                    <input
+                      ref={tryonCameraInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setTryonUserFile(file);
+                        const reader = new FileReader();
+                        reader.onload = (ev) =>
+                          setTryonUserPreview(ev.target?.result as string);
+                        reader.readAsDataURL(file);
+                        tryonMutation.reset();
+                      }}
+                    />
                     {tryonUserPreview ? (
                       <div className="relative rounded-2xl overflow-hidden bg-secondary/20 border border-border/50">
                         <img
@@ -2174,19 +2192,30 @@ export default function AssistantPage() {
                         </button>
                       </div>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => tryonFileInputRef.current?.click()}
-                        data-testid="button-tryon-upload"
-                        className="w-full flex flex-col items-center justify-center gap-3 py-10 rounded-2xl border-2 border-dashed border-border/60 bg-secondary/20 active:bg-secondary/40 transition-colors"
-                      >
+                      <div className="w-full flex flex-col items-center justify-center gap-3 py-10 rounded-2xl border-2 border-dashed border-border/60 bg-secondary/20">
                         <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
                           <Camera className="w-6 h-6 text-primary" />
                         </div>
                         <span className="text-sm font-semibold text-foreground">
                           {t.assistant.tryon.uploadBtn}
                         </span>
-                      </button>
+                        <div className="flex gap-3">
+                          <button
+                            type="button"
+                            onClick={() => tryonFileInputRef.current?.click()}
+                            className="flex items-center gap-2 bg-secondary text-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-secondary/70"
+                          >
+                            <Upload className="w-4 h-4" /> Galería
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => tryonCameraInputRef.current?.click()}
+                            className="flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-primary/70"
+                          >
+                            📷 Cámara
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </div>
 
