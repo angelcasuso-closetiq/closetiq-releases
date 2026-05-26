@@ -561,7 +561,7 @@ Responde con JSON solamente, sin markdown.`,
   app.get('/api/admin/stats', async (req, res) => {
     try {
       const userId = getUserId(req);
-      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      const ADMIN_IDS = ['user_3EF4vwxLSEiT5V8TCWA4D9xyHgm'];
       if (!ADMIN_IDS.includes(userId)) {
         return res.status(403).json({ message: 'No autorizado' });
       }
@@ -578,7 +578,7 @@ Responde con JSON solamente, sin markdown.`,
   app.post('/api/admin/cleanup', async (req, res) => {
     try {
       const userId = getUserId(req);
-      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      const ADMIN_IDS = ['user_3EF4vwxLSEiT5V8TCWA4D9xyHgm'];
       if (!ADMIN_IDS.includes(userId)) return res.status(403).json({ message: 'No autorizado' });
       const { Pool } = await import('pg');
       const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -594,7 +594,7 @@ Responde con JSON solamente, sin markdown.`,
   app.post('/api/admin/delete-user', async (req, res) => {
     try {
       const userId = getUserId(req);
-      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      const ADMIN_IDS = ['user_3EF4vwxLSEiT5V8TCWA4D9xyHgm'];
       if (!ADMIN_IDS.includes(userId)) return res.status(403).json({ message: 'No autorizado' });
       const { targetUserId } = req.body;
       const { Pool } = await import('pg');
@@ -611,7 +611,7 @@ Responde con JSON solamente, sin markdown.`,
   app.post('/api/admin/change-plan', async (req, res) => {
     try {
       const userId = getUserId(req);
-      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      const ADMIN_IDS = ['user_3EF4vwxLSEiT5V8TCWA4D9xyHgm'];
       if (!ADMIN_IDS.includes(userId)) return res.status(403).json({ message: 'No autorizado' });
       const { targetUserId, plan } = req.body;
       const { Pool } = await import('pg');
@@ -634,7 +634,7 @@ Responde con JSON solamente, sin markdown.`,
   app.post('/api/admin/cleanup-outfits', async (req, res) => {
     try {
       const userId = getUserId(req);
-      const ADMIN_IDS = ['user_3BsK6nbsROdaJKEHfJ24XTlO5cc'];
+      const ADMIN_IDS = ['user_3EF4vwxLSEiT5V8TCWA4D9xyHgm'];
       if (!ADMIN_IDS.includes(userId)) return res.status(403).json({ message: 'No autorizado' });
       const { Pool } = await import('pg');
       const pool = new Pool({ connectionString: process.env.DATABASE_URL });
