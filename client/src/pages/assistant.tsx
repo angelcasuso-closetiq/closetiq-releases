@@ -1148,7 +1148,6 @@ export default function AssistantPage() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                capture="environment"
                 className="hidden"
                 onChange={handleFileChange}
                 data-testid="input-photo-file"
@@ -1451,7 +1450,6 @@ export default function AssistantPage() {
                 ref={rateFileInputRef}
                 type="file"
                 accept="image/*"
-                capture="environment"
                 className="hidden"
                 onChange={handleRateFileChange}
                 data-testid="input-rate-photo-file"
