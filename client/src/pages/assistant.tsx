@@ -652,6 +652,7 @@ export default function AssistantPage() {
   const [recrearResult, setRecrearResult] = useState<any>(null);
   const [recrearLoading, setRecrearLoading] = useState(false);
   const recrearFileInputRef = useRef<HTMLInputElement>(null);
+  const recrearCameraInputRef = useRef<HTMLInputElement>(null);
   const { data: clothes = [] } = useClothes();
   const suggestMutation = useSuggestOutfit();
   const photoMutation = useOutfitFromPhoto();
@@ -2411,13 +2412,10 @@ export default function AssistantPage() {
               </div>
 
               <div
-                onClick={() =>
-                  !recrearPreview && recrearFileInputRef.current?.click()
-                }
                 className={`relative w-full aspect-[3/4] max-h-80 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition-all ${
                   recrearPreview
                     ? "border-transparent pointer-events-none"
-                    : "border-border bg-secondary/30 cursor-pointer"
+                    : "border-border bg-secondary/30"
                 }`}
               >
                 {recrearPreview ? (
@@ -2451,12 +2449,42 @@ export default function AssistantPage() {
                     <p className="text-sm text-muted-foreground">
                       De revista, Instagram o Pinterest
                     </p>
+                    <div className="flex gap-3 mt-1">
+                      <button
+                        type="button"
+                        onClick={() => recrearFileInputRef.current?.click()}
+                        className="flex items-center gap-2 bg-secondary text-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-secondary/70"
+                      >
+                        <Upload className="w-4 h-4" /> Galería
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => recrearCameraInputRef.current?.click()}
+                        className="flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-primary/70"
+                      >
+                        📷 Cámara
+                      </button>
+                    </div>
                   </div>
                 )}
                 <input
                   ref={recrearFileInputRef}
                   type="file"
                   accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setRecrearFile(file);
+                    setRecrearPreview(URL.createObjectURL(file));
+                    setRecrearResult(null);
+                  }}
+                />
+                <input
+                  ref={recrearCameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
