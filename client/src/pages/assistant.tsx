@@ -631,6 +631,7 @@ export default function AssistantPage() {
     "idle",
   );
   const rateFileInputRef = useRef<HTMLInputElement>(null);
+  const rateCameraInputRef = useRef<HTMLInputElement>(null);
 
   // ── Mix & Match tab state ─────────────────────────────────────────────────
   const [mmSelected, setMmSelected] = useState<number | null>(null);
@@ -1425,12 +1426,7 @@ export default function AssistantPage() {
 
               {/* Upload area */}
               {!ratePreview ? (
-                <button
-                  type="button"
-                  onClick={() => rateFileInputRef.current?.click()}
-                  data-testid="rate-upload-area"
-                  className="w-full aspect-[4/3] rounded-3xl border-2 border-dashed border-border bg-secondary/20 flex flex-col items-center justify-center gap-3 text-muted-foreground transition-colors active:bg-secondary/40"
-                >
+                <div className="w-full aspect-[4/3] rounded-3xl border-2 border-dashed border-border bg-secondary/20 flex flex-col items-center justify-center gap-4 text-muted-foreground">
                   <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center">
                     <Upload className="w-7 h-7" />
                   </div>
@@ -1440,7 +1436,23 @@ export default function AssistantPage() {
                     </p>
                     <p className="text-xs mt-1">{t.assistant.rate.photoHint}</p>
                   </div>
-                </button>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => rateFileInputRef.current?.click()}
+                      className="flex items-center gap-2 bg-secondary text-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-secondary/70"
+                    >
+                      <Upload className="w-4 h-4" /> Galería
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => rateCameraInputRef.current?.click()}
+                      className="flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-primary/70"
+                    >
+                      📷 Cámara
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <div className="relative rounded-3xl overflow-hidden aspect-[4/3] bg-secondary/30">
                   <img
@@ -1474,6 +1486,14 @@ export default function AssistantPage() {
                 className="hidden"
                 onChange={handleRateFileChange}
                 data-testid="input-rate-photo-file"
+              />
+              <input
+                ref={rateCameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleRateFileChange}
               />
 
               {ratePreview && !rateMutation.data && (
