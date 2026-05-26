@@ -6,6 +6,7 @@ import { useImageUpload, type UploadResult } from "@/hooks/use-upload";
 import { useLocation } from "wouter";
 import {
   X,
+  Upload,
   Camera,
   CheckCircle2,
   Sparkles,
@@ -60,6 +61,7 @@ export default function AddClothingPage() {
   const [showAiBanner, setShowAiBanner] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const setField = (key: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -237,11 +239,10 @@ export default function AddClothingPage() {
           <div className="space-y-2">
             <Label>{t.addClothing.photo}</Label>
             <div
-              onClick={() => !preview && fileInputRef.current?.click()}
               className={`
                 relative w-full aspect-[3/4] max-h-96 rounded-2xl border-2 border-dashed
                 flex flex-col items-center justify-center transition-all duration-300
-                ${preview ? "border-transparent" : uploadError ? "border-destructive/50 bg-destructive/5" : "border-border bg-secondary/30 cursor-pointer"}
+                ${preview ? "border-transparent" : uploadError ? "border-destructive/50 bg-destructive/5" : "border-border bg-secondary/30"}
               `}
             >
               {preview ? (
@@ -323,6 +324,22 @@ export default function AddClothingPage() {
                         <Sparkles className="w-3.5 h-3.5 text-primary" />
                         <span>{t.addClothing.poweredByAI}</span>
                       </div>
+                      <div className="flex gap-3 mt-1">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="flex items-center gap-2 bg-secondary text-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-secondary/70"
+                        >
+                          <Upload className="w-4 h-4" /> Galería
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cameraInputRef.current?.click()}
+                          className="flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-primary/70"
+                        >
+                          📷 Cámara
+                        </button>
+                      </div>
                     </>
                   )}
                 </div>
@@ -332,6 +349,14 @@ export default function AddClothingPage() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/png,image/jpeg"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/png,image/jpeg"
+                capture="environment"
                 onChange={handleFileChange}
                 className="hidden"
               />
