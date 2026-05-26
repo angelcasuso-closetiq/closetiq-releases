@@ -620,6 +620,7 @@ export default function AssistantPage() {
   );
   const [photoSavingIndex, setPhotoSavingIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [zoomImage, setZoomImage] = useState<string | null>(null);
 
   // ── Rate My Outfit tab state ──────────────────────────────────────────────
@@ -1094,12 +1095,7 @@ export default function AssistantPage() {
 
               {/* Upload area */}
               {!photoPreview ? (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  data-testid="upload-photo-area"
-                  className="w-full aspect-[4/3] rounded-3xl border-2 border-dashed border-border bg-secondary/20 flex flex-col items-center justify-center gap-3 text-muted-foreground transition-colors active:bg-secondary/40"
-                >
+                <div className="w-full aspect-[4/3] rounded-3xl border-2 border-dashed border-border bg-secondary/20 flex flex-col items-center justify-center gap-4 text-muted-foreground">
                   <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center">
                     <Upload className="w-7 h-7" />
                   </div>
@@ -1111,7 +1107,23 @@ export default function AssistantPage() {
                       {t.assistant.fromPhoto.photoHint}
                     </p>
                   </div>
-                </button>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex items-center gap-2 bg-secondary text-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-secondary/70"
+                    >
+                      <Upload className="w-4 h-4" /> Galería
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full active:bg-primary/70"
+                    >
+                      📷 Cámara
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <div className="relative rounded-3xl overflow-hidden aspect-[4/3] bg-secondary/30">
                   <img
@@ -1151,6 +1163,15 @@ export default function AssistantPage() {
                 className="hidden"
                 onChange={handleFileChange}
                 data-testid="input-photo-file"
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleFileChange}
+                data-testid="input-camera-file"
               />
 
               {photoPreview && !photoResult && (
