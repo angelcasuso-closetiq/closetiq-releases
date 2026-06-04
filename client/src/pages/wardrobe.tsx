@@ -1,3 +1,4 @@
+import { OnboardingScreen } from "@/components/onboarding";
 import { useState } from "react";
 import { Layout } from "@/components/layout";
 import { ClothingCard } from "@/components/clothing-card";
@@ -141,12 +142,7 @@ export default function WardrobePage() {
         {isLoading ? (
           <div className="flex justify-center items-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
         ) : filteredClothes?.length === 0 ? (
-          <div className="text-center py-20 px-4">
-            <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4"><Sparkles className="w-10 h-10 text-muted-foreground" /></div>
-            <h3 className="text-xl font-semibold mb-2">{t.wardrobe.empty.title}</h3>
-            <p className="text-muted-foreground mb-6">{t.wardrobe.empty.subtitle}</p>
-            <Link href="/add" className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground rounded-xl font-medium" data-testid="link-add-first-item">{t.wardrobe.empty.addButton}</Link>
-          </div>
+          <OnboardingScreen />
         ) : (
           <div className="grid grid-cols-2 gap-4">
             {filteredClothes?.map((item) => (
