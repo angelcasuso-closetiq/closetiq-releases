@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout";
 import { useOutfits, useDeleteOutfit, useRenameOutfit } from "@/hooks/use-outfits";
 import { useInspiration, useAddInspiration, useDeleteInspiration } from "@/hooks/use-inspiration";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Plus, Trash2, CalendarHeart, Pencil, X, ZoomIn, Images, BookOpen } from "lucide-react";
+import { Loader2, Plus, Trash2, CalendarHeart, Pencil, X, ZoomIn, Images, BookOpen, Share2 } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useRef } from "react";
 import { useT } from "@/i18n/LanguageContext";
@@ -22,6 +22,33 @@ export default function OutfitsPage() {
   const [tab, setTab] = useState("looks");
   const fileRef = useRef(null);
   const { t } = useT();
+
+  const handleShare = async (outfit: any) => {
+    const text = `Mira mi look "${outfit.name || 'Mi outfit'}" creado con ClosetIQ ✨
+https://closetiq.online`;
+    if (navigator.share) {
+      try {
+        const shareData: any = { title: 'ClosetIQ — Mi Look', text };
+        if (outfit.imageUrl) {
+          const res = await fetch(outfit.imageUrl);
+          const blob = await res.blob();
+          const file = new File([blob], 'look.jpg', { type: blob.type });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            shareData.files = [file];
+          }
+        }
+        await navigator.share(shareData);
+      } catch (e) {
+        if ((e as any)?.name !== 'AbortError') {
+          await navigator.clipboard.writeText(text);
+          alert('Link copiado al portapapeles');
+        }
+      }
+    } else {
+      await navigator.clipboard.writeText(text);
+      alert('Link copiado al portapapeles');
+    }
+  };
 
   const handleInspoUpload = (e) => {
     const file = e.target.files?.[0];
@@ -136,6 +163,12 @@ export default function OutfitsPage() {
                           {new Date(outfit.date || outfit.createdAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
                         </p>
                       </div>
+                      <button
+                        onClick={() => handleShare(outfit)}
+                        className="p-3 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full transition-colors"
+                      >
+                        <Share2 className="w-5 h-5" />
+                      </button>
                       <button
                         onClick={() => { if (confirm(t.outfits.deleteConfirm)) deleteMutation.mutate(outfit.id); }}
                         className="p-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full transition-colors"
