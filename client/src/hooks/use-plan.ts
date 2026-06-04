@@ -25,7 +25,7 @@ export function usePlan() {
         trialEndsAt: string | null;
       }>;
     },
-    staleTime: 60000,
+    staleTime: 0,
   });
 }
 
