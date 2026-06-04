@@ -20,6 +20,7 @@ import PlansPage from "@/pages/plans";
 import LandingPage from "@/pages/landing";
 import AdminPage from "@/pages/admin";
 import TermsPage from "@/pages/terms";
+import { PwaInstallBanner } from "@/components/pwa-install-banner";
 import PrivacyPage from "@/pages/privacy";
 
 
@@ -97,6 +98,7 @@ function ProtectedApp() {
   return (
     <>
       <TrialBanner />
+      <PwaInstallBanner />
       <Switch>
       <Route path="/" component={WardrobePage} />
       <Route path="/add" component={AddClothingPage} />

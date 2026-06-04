@@ -16,6 +16,7 @@ if (!fs.existsSync(uploadDir)) {
 app.use("/uploads", express.static(uploadDir));
 app.use("/icons", express.static(process.cwd() + "/public/icons"));
 app.use("/manifest.json", (_req, res) => res.sendFile(process.cwd() + "/public/manifest.json"));
+app.use("/sw.js", (_req, res) => res.sendFile(process.cwd() + "/public/sw.js"));
 app.use(clerkMiddleware({ secretKey: process.env.CLERK_SECRET_KEY }));
 
 const httpServer = createServer(app);
