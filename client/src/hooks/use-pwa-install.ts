@@ -5,14 +5,19 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+declare global {
+  interface Window {
+    __pwaPrompt: BeforeInstallPromptEvent | null;
+  }
+}
+
 const DISMISSED_KEY = "pwa_prompt_dismissed_at";
 const DISMISS_DAYS = 30;
 
 function wasDismissedRecently(): boolean {
   const ts = localStorage.getItem(DISMISSED_KEY);
   if (!ts) return false;
-  const diff = Date.now() - parseInt(ts, 10);
-  return diff < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+  return Date.now() - parseInt(ts, 10) < DISMISS_DAYS * 24 * 60 * 60 * 1000;
 }
 
 export function usePwaInstall() {
@@ -22,32 +27,40 @@ export function usePwaInstall() {
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Ya instalada como PWA
     if (window.matchMedia("(display-mode: standalone)").matches) {
       setIsInstalled(true);
       return;
     }
 
-    // Detectar iOS Safari
+    if (wasDismissedRecently()) return;
+
+    // iOS Safari
     const ua = navigator.userAgent;
     const ios = /iphone|ipad|ipod/i.test(ua);
     const safari = /safari/i.test(ua) && !/chrome|crios|fxios/i.test(ua);
-    if (ios && safari && !wasDismissedRecently()) {
+    if (ios && safari) {
       setIsIos(true);
-      // Mostrar después de 20s en iOS
       const t = setTimeout(() => setShowBanner(true), 20000);
       return () => clearTimeout(t);
     }
 
-    // Android / Chrome
-    const handler = (e: Event) => {
-      e.preventDefault();
-      if (wasDismissedRecently()) return;
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      // Mostrar después de 15s
-      setTimeout(() => setShowBanner(true), 15000);
+    // Android/Chrome — leer prompt capturado en index.html
+    const tryPrompt = () => {
+      const p = window.__pwaPrompt;
+      if (p) {
+        setDeferredPrompt(p);
+        setTimeout(() => setShowBanner(true), 3000);
+      }
     };
 
+    // Intentar inmediatamente y también escuchar si llega después
+    tryPrompt();
+    const handler = (e: Event) => {
+      e.preventDefault();
+      window.__pwaPrompt = e as BeforeInstallPromptEvent;
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      setTimeout(() => setShowBanner(true), 3000);
+    };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
@@ -56,11 +69,10 @@ export function usePwaInstall() {
     if (!deferredPrompt) return;
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      setIsInstalled(true);
-    }
+    if (outcome === "accepted") setIsInstalled(true);
     setShowBanner(false);
     setDeferredPrompt(null);
+    window.__pwaPrompt = null;
   };
 
   const dismiss = () => {
