@@ -46,7 +46,7 @@ export default function PlansPage() {
       const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...authHeaders() },
-        body: JSON.stringify({ email: user?.primaryEmailAddress?.emailAddress || "" }),
+        body: JSON.stringify({ email: user?.primaryEmailAddress?.emailAddress || "", plan: "monthly" }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
@@ -61,7 +61,7 @@ export default function PlansPage() {
     { q: "¿Puedo cancelar cuando quiera?", a: "Sí, cancelas en cualquier momento sin penalización. Tu acceso Premium continúa hasta el fin del periodo pagado." },
     { q: "¿Qué pasa con mis datos si cancelo?", a: "Tus prendas y outfits se conservan. Solo pasas al plan Free con las limitaciones correspondientes." },
     { q: "¿Hay descuento anual?", a: "Próximamente lanzaremos el plan anual con 2 meses gratis. ¡Mantente atenta!" },
-    { q: "¿Cómo funciona el pago?", a: "El pago es seguro a través de Lemon Squeezy. Aceptamos todas las tarjetas de crédito y débito principales." },
+    { q: "¿Cómo funciona el pago?", a: "El pago es seguro a través de Mercado Pago. Aceptamos tarjetas de crédito, débito y otros medios de pago locales." },
   ];
 
   return (
