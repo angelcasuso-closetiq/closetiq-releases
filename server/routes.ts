@@ -477,7 +477,7 @@ Responde con JSON solamente, sin markdown.`,
         ? process.env.MP_ACCESS_TOKEN_TEST
         : process.env.MP_ACCESS_TOKEN_PROD;
 
-      const price = plan === 'annual' ? 59.90 : 6.99;
+      const price = plan === 'annual' ? 119.90 : 14.90;
       const frequency = plan === 'annual' ? 12 : 1;
       const planName = plan === 'annual' ? 'ClosetIQ Pro Anual' : 'ClosetIQ Pro Mensual';
 

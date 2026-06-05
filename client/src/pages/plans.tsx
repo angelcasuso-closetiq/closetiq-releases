@@ -122,7 +122,7 @@ export default function PlansPage() {
                 <p className="text-white/70 text-sm">Todo ilimitado, sin restricciones</p>
               </div>
               <div className="text-right">
-                <p className="text-4xl font-bold text-white">$4.99</p>
+                <p className="text-4xl font-bold text-white">S/ 14.90</p>
                 <p className="text-xs text-white/70">por mes</p>
               </div>
             </div>
@@ -144,7 +144,7 @@ export default function PlansPage() {
               className="w-full py-4 rounded-2xl bg-white text-purple-700 font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
             >
               <Zap className="w-5 h-5" />
-              {loading ? "Procesando..." : "Suscribirse — $4.99/mes"}
+              {loading ? "Procesando..." : "Suscribirse — S/ 14.90/mes"}
             </button>
 
             {/* Trust */}
@@ -234,7 +234,7 @@ export default function PlansPage() {
             className="w-full py-4 rounded-2xl bg-primary text-primary-foreground font-bold text-base flex items-center justify-center gap-2 active:scale-95 transition-transform"
           >
             <Zap className="w-5 h-5" />
-            {loading ? "Procesando..." : "Empezar Premium — $4.99/mes"}
+            {loading ? "Procesando..." : "Empezar Premium — S/ 14.90/mes"}
           </button>
         )}
 
