@@ -467,51 +467,53 @@ Responde con JSON solamente, sin markdown.`,
 
 
 
-  // --- Lemon Squeezy Checkout ---
+  // --- Mercado Pago Checkout ---
   app.post('/api/subscribe', async (req, res) => {
     try {
       const userId = getUserId(req);
-      const profile = await storage.getProfileByUser(userId);
-      const email = req.body.email || '';
-      
-      const variantId = process.env.LEMONSQUEEZY_VARIANT_ID;
-      const apiKey = process.env.LEMONSQUEEZY_API_KEY;
-      
-      const response = await fetch('https://api.lemonsqueezy.com/v1/checkouts', {
+      const email = req.body.email || 'cliente@closetiq.online';
+      const plan = req.body.plan || 'monthly';
+      const isTest = process.env.NODE_ENV !== 'production';
+      const accessToken = isTest
+        ? process.env.MP_ACCESS_TOKEN_TEST
+        : process.env.MP_ACCESS_TOKEN_PROD;
+
+      const price = plan === 'annual' ? 59.90 : 6.99;
+      const frequency = plan === 'annual' ? 12 : 1;
+      const planName = plan === 'annual' ? 'ClosetIQ Pro Anual' : 'ClosetIQ Pro Mensual';
+
+      const planRes = await fetch('https://api.mercadopago.com/preapproval_plan', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/vnd.api+json',
-          'Accept': 'application/vnd.api+json',
-        },
+        headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          data: {
-            type: 'checkouts',
-            attributes: {
-              checkout_data: {
-                ...(email ? { email } : {}),
-                custom: { user_id: userId },
-              },
-              checkout_options: {
-                embed: false,
-              },
-              product_options: {
-                redirect_url: 'https://style-assistant.replit.app/plans?success=true',
-              },
-            },
-            relationships: {
-              store: { data: { type: 'stores', id: process.env.LEMONSQUEEZY_STORE_ID || '386399' } },
-              variant: { data: { type: 'variants', id: variantId } },
-            },
-          },
+          reason: planName,
+          auto_recurring: { frequency, frequency_type: 'months', transaction_amount: price, currency_id: 'PEN' },
+          back_url: 'https://closetiq.online/plans?success=true',
         }),
       });
-      
-      const data = await response.json();
-      const checkoutUrl = data?.data?.attributes?.url;
+      const planData = await planRes.json();
+      if (!planData.id) {
+        console.error('MP plan error:', JSON.stringify(planData));
+        return res.status(500).json({ message: 'Error creando plan' });
+      }
+
+      const subRes = await fetch('https://api.mercadopago.com/preapproval', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          preapproval_plan_id: planData.id,
+          reason: planName,
+          payer_email: email,
+          external_reference: userId,
+          back_url: 'https://closetiq.online/plans?success=true',
+          auto_recurring: { frequency, frequency_type: 'months', transaction_amount: price, currency_id: 'PEN' },
+        }),
+      });
+      const subData = await subRes.json();
+      const checkoutUrl = subData.init_point || subData.sandbox_init_point;
       if (!checkoutUrl) {
-        console.error('Lemon Squeezy error:', JSON.stringify(data));
-        return res.status(500).json({ message: 'Error creando checkout' });
+        console.error('MP subscription error:', JSON.stringify(subData));
+        return res.status(500).json({ message: 'Error creando suscripcion' });
       }
       res.json({ url: checkoutUrl });
     } catch (err) {
@@ -520,39 +522,33 @@ Responde con JSON solamente, sin markdown.`,
     }
   });
 
-  // --- Lemon Squeezy Webhook ---
-  app.post('/api/webhooks/lemonsqueezy', express.raw({ type: '*/*' }), async (req, res) => {
+  // --- Mercado Pago Webhook ---
+  app.post('/api/webhooks/mercadopago', express.json(), async (req, res) => {
     try {
-      const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET || '';
-      const signature = req.headers['x-signature'] as string;
-      const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body));
-      const crypto = await import('crypto');
-      const hmac = crypto.createHmac('sha256', secret);
-      hmac.update(rawBody);
-      const digest = hmac.digest('hex');
-      
-      if (signature && signature !== digest) {
-        console.log('Webhook signature mismatch - continuing anyway for testing');
-      }
-      
-      const payload = JSON.parse(rawBody.toString());
-      const eventName = payload.meta?.event_name;
-      const userId = payload.meta?.custom_data?.user_id;
-      
+      const { type, data } = req.body;
+      if (type !== 'subscription_preapproval') return res.status(200).json({ ok: true });
+
+      const accessToken = process.env.MP_ACCESS_TOKEN_PROD || process.env.MP_ACCESS_TOKEN_TEST;
+      const subRes = await fetch('https://api.mercadopago.com/preapproval/' + data.id, {
+        headers: { 'Authorization': 'Bearer ' + accessToken },
+      });
+      const sub = await subRes.json();
+      const userId = sub.external_reference;
+      const status = sub.status;
+
       if (!userId) return res.status(200).json({ ok: true });
-      
-      if (eventName === 'subscription_created' || eventName === 'subscription_updated') {
-        const status = payload.data?.attributes?.status;
-        if (status === 'active') {
-          await storage.upsertProfile({ userId, plan: 'premium', trialEndsAt: null });
-        }
-      } else if (eventName === 'subscription_cancelled' || eventName === 'subscription_expired') {
+
+      if (status === 'authorized') {
+        await storage.upsertProfile({ userId, plan: 'premium', trialEndsAt: null });
+        console.log('Usuario升级 a premium:', userId);
+      } else if (status === 'cancelled' || status === 'paused') {
         await storage.upsertProfile({ userId, plan: 'free', trialEndsAt: null });
+        console.log('Usuario bajado a free:', userId);
       }
-      
+
       res.status(200).json({ ok: true });
     } catch (err) {
-      console.error('Webhook error:', err);
+      console.error('MP Webhook error:', err);
       res.status(500).json({ message: 'Error' });
     }
   });
