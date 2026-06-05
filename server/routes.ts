@@ -471,7 +471,6 @@ Responde con JSON solamente, sin markdown.`,
   app.post('/api/subscribe', async (req, res) => {
     try {
       const userId = getUserId(req);
-      const email = req.body.email || 'cliente@closetiq.online';
       const plan = req.body.plan || 'monthly';
       const isTest = process.env.NODE_ENV !== 'production';
       const accessToken = isTest
@@ -489,31 +488,15 @@ Responde con JSON solamente, sin markdown.`,
           reason: planName,
           auto_recurring: { frequency, frequency_type: 'months', transaction_amount: price, currency_id: 'PEN' },
           back_url: 'https://closetiq.online/plans?success=true',
+          external_reference: userId,
         }),
       });
       const planData = await planRes.json();
-      if (!planData.id) {
-        console.error('MP plan error:', JSON.stringify(planData));
-        return res.status(500).json({ message: 'Error creando plan' });
-      }
-
-      const subRes = await fetch('https://api.mercadopago.com/preapproval', {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          preapproval_plan_id: planData.id,
-          reason: planName,
-          payer_email: email,
-          external_reference: userId,
-          back_url: 'https://closetiq.online/plans?success=true',
-          auto_recurring: { frequency, frequency_type: 'months', transaction_amount: price, currency_id: 'PEN' },
-        }),
-      });
-      const subData = await subRes.json();
-      const checkoutUrl = subData.init_point || subData.sandbox_init_point;
+      console.log('MP plan response:', JSON.stringify(planData));
+      
+      const checkoutUrl = planData.init_point || planData.sandbox_init_point;
       if (!checkoutUrl) {
-        console.error('MP subscription error:', JSON.stringify(subData));
-        return res.status(500).json({ message: 'Error creando suscripcion' });
+        return res.status(500).json({ message: 'Error creando plan de pago' });
       }
       res.json({ url: checkoutUrl });
     } catch (err) {
